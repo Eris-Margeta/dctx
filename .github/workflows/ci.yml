@@ -80,6 +80,11 @@ jobs:
         with:
           go-version: stable
 
+      - name: Evidence architecture boundaries
+        run: |
+          python3 -B scripts/architecture_health.py
+          python3 -B -m unittest -v scripts.test_architecture_health
+
       - name: Install pinned CI toolchain
         run: |
           source tools/release/toolchain.env

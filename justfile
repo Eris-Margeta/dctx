@@ -12,6 +12,17 @@ fmt-check:
 test:
     cargo test -p dctx-core -p dctx-cli
 
+# Check evidence architecture and its fixtures without Cargo or network access.
+architecture-check:
+    python3 -B scripts/architecture_health.py
+    python3 -B -m unittest -v scripts.test_architecture_health
+
+# Check evidence changes through the facade and CLI, without desktop setup.
+# Cargo uses locally cached dependencies in offline mode.
+evidence-check: architecture-check fmt-check
+    cargo clippy --locked --offline -p dctx -p dctx-cli --all-targets -- -D warnings
+    cargo test --locked --offline -p dctx -p dctx-cli
+
 # Run clippy lints (core + CLI only)
 lint:
     cargo clippy -p dctx-core -p dctx-cli -- -D warnings
@@ -132,10 +143,10 @@ msrv-check: desktop-frontend
     print(f"MSRV check passed on Rust {version}")
 
 # Check everything including desktop app
-check-all: test-win-latency fmt-check lint desktop-lint msrv-check
+check-all: architecture-check test-win-latency fmt-check lint desktop-lint msrv-check
 
 # Run CI checks locally, starting with the Python latency harness
-ci: test-win-latency fmt-check lint test desktop-lint msrv-check
+ci: architecture-check test-win-latency fmt-check lint test desktop-lint msrv-check
 
 # Run the Windows latency workflow's unit tests on the local host.
 test-win-latency:

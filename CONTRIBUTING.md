@@ -41,6 +41,26 @@ crates should not acquire filesystem, network or process effects. The
 [plugin guide](docs/guides/PLUGINS.md) describes effect boundaries and current
 runtime limitations.
 
+## Evidence engine changes
+
+Use the [code guidelines](docs/standards/CODE-GUIDELINES.md),
+[Rust standards](docs/standards/RUST-STANDARDS.md) and
+[evidence contracts](docs/design/evidence-v1/README.md) together. In
+`crates/dctx/src/evidence/`, keep value types and invariants in `domain/`,
+use cases in `application/`, effect contracts in `ports.rs`, and concrete
+effect implementations in `adapters/`. Keep public entry points in the facade.
+Application code coordinates ports. It passes verified facts, explicit times
+and limits to domain rules. The CLI parses inputs, delegates to the facade and
+formats results.
+
+Review every evidence operation from its public entry point. Check that authority
+and scope precede source reads and cache hits, and that failures preserve typed
+refusals and omission reasons. Keep budgets, selection, cache validity, identity
+and provenance in the engine. A CLI branch that implements one of those decisions
+needs to move behind the facade. Verify both the accepted path and the refusal
+through each changed entry point. Existing compatibility fixtures should retain
+their expected outputs unless the change explicitly revises the contract.
+
 ## Validation
 
 Start with the CLI and facade checks (some tests validate documentation):
@@ -48,6 +68,17 @@ Start with the CLI and facade checks (some tests validate documentation):
 ```sh
 cargo test -p dctx-cli -p dctx --locked
 ```
+
+For evidence changes, `just architecture-check` runs the source boundary lint
+and its fixtures with Python 3.11+ and no third-party packages. It checks the
+evidence domain for common ambient effects and outward imports, and evidence CLI
+modules for direct imports of lower-level engine APIs. Rust visibility and code
+review still govern re-exports, macro expansion, application-to-port boundaries
+and duplicated policy. `just evidence-check` adds formatting, warning-denied
+Clippy and locked, offline facade and CLI tests. Cargo needs its dependencies
+cached for the offline command. When changing a feature boundary, also exercise
+the affected nondefault feature configuration with the commands in
+[Testing](docs/TESTING.md).
 
 For documentation changes, install the Python dependencies using
 [the website setup](tools/website/README.md), then run
