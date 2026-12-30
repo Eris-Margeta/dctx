@@ -9,10 +9,10 @@
       "publisher_key_fingerprint": "21fe31dfa154a261626bf854046fd2271b7bed4b6abe45aa58877ef47f9721b9",
       "releases": [
         {
-          "version": "1.3.2",
+          "version": "1.4.0",
           "release_sequence": 1,
-          "manifest_url": "https://example.invalid/dctx-plugin-git/1.3.2/plugin.json",
-          "manifest_sha256": "a1cf5a775360627d2697a4d2d89ff44862ccb808bdc4bb66fa72ee39bb83a0e6"
+          "manifest_url": "https://example.invalid/dctx-plugin-git/1.4.0/plugin.json",
+          "manifest_sha256": "bd720b53ff608f787b7765413566e0d532298b86d7a91b40fda61e4889851864"
         }
       ]
     },
@@ -23,10 +23,10 @@
       "publisher_key_fingerprint": "21fe31dfa154a261626bf854046fd2271b7bed4b6abe45aa58877ef47f9721b9",
       "releases": [
         {
-          "version": "1.3.2",
+          "version": "1.4.0",
           "release_sequence": 1,
-          "manifest_url": "https://example.invalid/other/1.3.2/plugin.json",
-          "manifest_sha256": "a1cf5a775360627d2697a4d2d89ff44862ccb808bdc4bb66fa72ee39bb83a0e6"
+          "manifest_url": "https://example.invalid/other/1.4.0/plugin.json",
+          "manifest_sha256": "bd720b53ff608f787b7765413566e0d532298b86d7a91b40fda61e4889851864"
         }
       ]
     }

@@ -4,8 +4,8 @@
 
 dctx is the Deterministic Evidence and Context Engine. Start with
 [What dctx is](START.md) and choose a workflow that fits your task. The current
-release is v1.3.2. The [exact source evidence guide](EVIDENCE.md) identifies
-features that require a current source build. Design documents also cover
+release is v1.4.0. The [exact source evidence guide](EVIDENCE.md) covers
+the CLI commands added in 1.4. Design documents also cover
 proposed behavior.
 
 ## Start

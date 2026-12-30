@@ -1,10 +1,10 @@
 {
  "schema": 1,
  "note": "The one facts source: the llms files (llms.py, facts_markdown), /for-ai-evaluators/, the home notice, the choose-your-path selector and /start/ pages (facts.py). Schema: tools/website/README.md. check.py fails if version differs from VERSION, if released differs from CHANGELOG.md or the release tag, or if a removed command appears outside the removed list. Honesty rule: only what ships in the current release is stated as existing; everything else says planned or publishing soon.",
- "version": "1.3.2",
- "released": "2026-11-22",
- "release_tag": "v1.3.2",
- "is": "dctx is the Deterministic Evidence and Context Engine, an Apache-2.0 Rust tool for local code exploration. The released CLI assembles context packs, searches structural maps and renders templates. Source builds also support verified evidence packets.",
+ "version": "1.4.0",
+ "released": "2026-12-30",
+ "release_tag": "v1.4.0",
+ "is": "dctx is the Deterministic Evidence and Context Engine, an Apache-2.0 Rust tool for local code exploration. The CLI returns verified evidence packets, assembles context packs, searches structural maps and renders templates.",
  "is_not": [
   "No RAG: no embeddings, no vector search, and the engine never calls a model.",
   "No network: pack, map and cache make no network calls; the release check counts socket calls under strace and fails on any.",
@@ -15,13 +15,13 @@
   "available": "Prebuilt GitHub release archives for the supported Linux and macOS x64/ARM64 targets have a SHA256SUMS file.",
   "command": "sha256sum --check --ignore-missing SHA256SUMS",
   "planned": "Releases from 1.3.0 also ship keyless cosign signatures, CycloneDX SBOMs, build provenance and offline bundles; see [verification](https://github.com/Eris-Margeta/dctx/blob/main/docs/VERIFYING.md).",
-  "link": "https://github.com/Eris-Margeta/dctx/releases/tag/v1.3.2"
+  "link": "https://github.com/Eris-Margeta/dctx/releases/tag/v1.4.0"
  },
  "modalities": [
   {
    "name": "CLI",
    "status": "available",
-   "line": "`dctx pack PATH` for one structured block (clipboard, file or stdout); `dctx map find|read|neighbors|skeleton|...` for bounded symbol answers.",
+   "line": "`dctx evidence` for exact source, `dctx pack PATH` for a structured block, `dctx map find|read|neighbors|skeleton|...` for bounded symbol answers.",
    "link": "/cli/"
   },
   {
@@ -51,7 +51,7 @@
   {
    "name": "Python, Node and Go wrappers",
    "status": "Node on npm, Python wheels from CI, Go from source",
-   "line": "Thin `dctx rpc` wrappers tested in CI. Install Node with `npm install @tejl/dctx@1.3.2 --save-exact` for the matching pinned `@tejl/dctx-<platform>` optional dependency. Install Python from matching wrapper and platform CI wheels. Use Go from a `v1.3.2` source checkout with a local `replace` in `go.mod` and supply the matching `1.3.2` engine via `DCTX_BIN`.",
+   "line": "Thin `dctx rpc` wrappers tested in CI. Install Node with `npm install @tejl/dctx@1.3.2 --save-exact` for the matching pinned `@tejl/dctx-<platform>` optional dependency. Install Python from matching wrapper and platform CI wheels. Use Go from a `v1.4.0` source checkout with a local `replace` in `go.mod` and supply the matching `1.4.0` engine via `DCTX_BIN`.",
    "link": "/docs/modalities/#python-node-and-go-wrappers"
   }
  ],
@@ -303,9 +303,9 @@
    "name": "Agent builder embedding a library",
    "gets": "Stable ids and the exact source bytes inside your own app, from the same engine as the CLI.",
    "who": "You build an agent, editor or tool and want dctx inside it.",
-   "modality": "Install Node with `npm install @tejl/dctx@1.3.2 --save-exact` or Python with matching wrapper and platform CI wheels. For Go, use a `v1.3.2` source checkout with a local `replace` in `go.mod` and supply the matching `1.3.2` engine via `DCTX_BIN`. You can also embed the Rust facade from a tagged Git dependency or use `--json` with a pinned CLI binary.",
+   "modality": "Install Node with `npm install @tejl/dctx@1.3.2 --save-exact` or Python with matching wrapper and platform CI wheels. For Go, use a `v1.4.0` source checkout with a local `replace` in `go.mod` and supply the matching `1.4.0` engine via `DCTX_BIN`. You can also embed the Rust facade from a tagged Git dependency or use `--json` with a pinned CLI binary.",
    "setup": [
-    "Pin one version in your project, for example the Rust facade: `dctx = { git = \"https://github.com/Eris-Margeta/dctx\", tag = \"v1.3.2\" }`.",
+    "Pin one version in your project, for example the Rust facade: `dctx = { git = \"https://github.com/Eris-Margeta/dctx\", tag = \"v1.4.0\" }`.",
     "Pass your own ignore rules: the library does not load `.gitignore` by itself; the host supplies selection policy, storage limits and the clock.",
     "Move ids, not text: call `find`, keep the returned ids, call `read` with them."
    ],
@@ -354,7 +354,7 @@
  ],
  "install": {
   "system": "Download the archive for your OS from GitHub Releases, verify it against SHA256SUMS, extract it and put `dctx` on PATH. Supported archives cover Linux and macOS on x64 and ARM64.",
-  "project": "Install Node with `npm install @tejl/dctx@1.3.2 --save-exact`. It pins the matching `@tejl/dctx-<platform>` optional dependency. Install Python from matching wrapper and platform CI wheels. Use Go from a `v1.3.2` source checkout with a local `replace` in `go.mod` and supply the matching `1.3.2` engine via `DCTX_BIN`. The Rust facade is available as a tagged Git dependency."
+  "project": "Install Node with `npm install @tejl/dctx@1.3.2 --save-exact`. It pins the matching `@tejl/dctx-<platform>` optional dependency. Install Python from matching wrapper and platform CI wheels. Use Go from a `v1.4.0` source checkout with a local `replace` in `go.mod` and supply the matching `1.4.0` engine via `DCTX_BIN`. The Rust facade is available as a tagged Git dependency."
  },
  "philosophy": "The binary is everything. One file holds the engine and the CLI; there is no service to run, no account and no model behind it. It works offline and makes zero network calls. The same tree and the same question give the same bytes, so answers can be compared, cached and trusted."
 }

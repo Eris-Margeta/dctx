@@ -139,7 +139,7 @@ def body() -> str:
  <div class="wrap cols cols-2">
   <div class="measure">
    <h2 id="evidence-h">Verify a claim against source</h2>
-   <p>When you already know the file and offsets, request the exact bytes. This example reads bytes 0 through 13 of <code>src/lib.rs</code>. Use a <a href="/docs/readme/#from-source">source build</a> at a project root where that file has at least 14 bytes.</p>
+   <p>When you already know the file and offsets, request the exact bytes. This example reads bytes 0 through 13 of <code>src/lib.rs</code>. Run the command with dctx 1.4 or later at a project root where that file has at least 14 bytes.</p>
    <p><a href="/docs/evidence/">Evidence command, output and limits</a></p>
   </div>
   <div>

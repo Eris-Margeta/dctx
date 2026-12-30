@@ -46,7 +46,7 @@ and retain the same verified bytes through installation.
 
 ```sh
 set -eu
-TAG=v1.3.2
+TAG=v1.4.0
 TARGET=x86_64-unknown-linux-musl
 bash ../consumer/verify-offline-provenance.sh "$TAG" "$TARGET" \
   ../trust/trusted_root.json ../trust/gh-trusted-root.jsonl

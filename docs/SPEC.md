@@ -70,14 +70,14 @@ dctx retrieves exact source evidence and assembles bounded project context
 locally. An evidence packet establishes its requested file-local claims with
 witnesses and citations. Context workflows select and format material for
 exploration, review or transfer. The [evidence guide](EVIDENCE.md) covers the
-current source build. The [evidence v1 design](design/evidence-v1/README.md)
+CLI and the Rust library. The [evidence v1 design](design/evidence-v1/README.md)
 marks broader guarantees and capabilities that still need qualification.
 
 It is one engine for every way software is built today:
 
 | Workflow | dctx instrument | What "efficient" means there |
 |---|---|---|
-| Check one precise source claim | `dctx evidence` in the current source build | Verified bytes and locations under explicit bounds |
+| Check one precise source claim | `dctx evidence` in the CLI | Verified bytes and locations under explicit bounds |
 | Hand-coding, reading a new codebase | `dctx map` outline, `find`, `read`; desktop app (free) | Fast orientation without opening forty files |
 | Copy-paste into a chat assistant | `dctx pack` (full / diff), templates, clipboard | Fewest bytes that still let a human and a model share one view; re-send only what changed |
 | Tab completion and IDE assistants | library facade (`crates/dctx`), bindings | Freshness in ≤50 ms, span reads in milliseconds, for the editor's own context budget |

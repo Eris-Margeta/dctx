@@ -14,6 +14,8 @@ and distribution plans below do not describe the current release.
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-30
+
 - Add source evidence packets, exact Rust function lookups and a reusable
   local stream. Return signatures or parsed facts when a body is unnecessary.
 - Add a separate host profile for sealed inputs, bounded offline grants,
@@ -529,7 +531,11 @@ The original tool, written in pure C (`legacy-c/`).
 - A three-tier ignore system (built-in defaults, a global ignore file and a
   per-project `.dircontxtignore`) and a global configuration file.
 
-[Unreleased]: https://github.com/Eris-Margeta/dctx/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/Eris-Margeta/dctx/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/Eris-Margeta/dctx/compare/v1.3.2...v1.4.0
+[1.3.2]: https://github.com/Eris-Margeta/dctx/compare/v1.3.1...v1.3.2
+[1.3.1]: https://github.com/Eris-Margeta/dctx/compare/v1.3.0...v1.3.1
+[1.3.0]: https://github.com/Eris-Margeta/dctx/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/Eris-Margeta/dctx/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/Eris-Margeta/dctx/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/Eris-Margeta/dctx/compare/v0.25.0...v1.0.0

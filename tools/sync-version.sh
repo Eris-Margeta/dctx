@@ -53,6 +53,7 @@ mentions = [
     ("docs/MODALITIES.md", GIT_TAG_PIN, 1),
     ("docs/START.md", RELEASE_LINK, 1),
     ("docs/START.md", r"(?m)(^TAG=v)" + V + r"()", 1),
+    ("RELEASING.md", r"(?m)(^TAG=v)" + V + r"()", 1),
     ("docs/VERIFYING.md", r"(?m)(^TAG=v)" + V + r"()", 1),
     ("docs/README.md", r"(current\s+release is\s+v?)" + V + r"()", 1),
     ("packages/go/README.md", RELEASE_LINK, 1),

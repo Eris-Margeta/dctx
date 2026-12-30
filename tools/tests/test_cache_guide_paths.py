@@ -17,6 +17,7 @@ import markdown
 
 
 ROOT = Path(__file__).resolve().parents[2]
+FAMILY = (ROOT / "VERSION").read_text().strip().rsplit(".", 1)[0]
 MAP_GUIDE = "docs/guides/MAP-MODE.md"
 SCOPES = "docs/SCOPES.md"
 PARENTS = (
@@ -55,15 +56,15 @@ class CacheGuidePathsTest(unittest.TestCase):
             self.fail(f"Invalid cache table in {json.dumps(guide)} ({json.dumps(str(error))})")
 
         headers = [cell.text for cell in table.findall("./thead/tr/th")]
-        equal(headers, ["Platform", "Cache parent", "Active cache directory (1.3)",
-                        "Active ledger (1.3)"], f"{guide} rendered headings")
+        equal(headers, ["Platform", "Cache parent", f"Active cache directory ({FAMILY})",
+                        f"Active ledger ({FAMILY})"], f"{guide} rendered headings")
         rows = table.findall("./tbody/tr")
         equal(len(rows), len(PARENTS), f"{guide} rendered platform count")
         for row, (platform, parent) in zip(rows, PARENTS):
             cells = row.findall("td")
             equal(len(cells), 4, f"{guide} {platform} column count")
             equal("".join(cells[0].itertext()), platform, f"{guide} platform label")
-            root = parent / "1.3"
+            root = parent / FAMILY
             paths = [cell.findtext("code") for cell in cells[1:]]
             equal(paths, [str(parent), str(root), str(root / "ledger.v1")],
                   f"{guide} {platform} rendered paths")
@@ -75,7 +76,7 @@ class CacheGuidePathsTest(unittest.TestCase):
         self.check_rendered_table(SCOPES)
 
     def test_prose_describes_override_and_patch_sharing(self):
-        root = OVERRIDE / "1.3"
+        root = OVERRIDE / FAMILY
         for guide in (MAP_GUIDE, SCOPES):
             prose = " ".join(read_guide(guide).split())
             for phrase in (
@@ -99,7 +100,7 @@ class CacheGuidePathsTest(unittest.TestCase):
                 "`<cache-parent>/ledger.v1`",
                 "leaves the unscoped ledger in place",
                 "builds an index in its own child directory on first use",
-                "copy the whole `1.3` directory",
+                f"copy the whole `{FAMILY}` directory",
             ):
                 self.assertTrue(phrase in prose, f"{json.dumps(guide)} missing {json.dumps(phrase)}")
         prose = " ".join(read_guide(SCOPES).split())

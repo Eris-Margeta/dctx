@@ -170,14 +170,14 @@ dependencies = [
 
 [[package]]
 name = "dctx-ed25519"
-version = "1.3.2"
+version = "1.4.0"
 dependencies = [
  "ed25519-dalek",
 ]
 
 [[package]]
 name = "dctx-hash"
-version = "1.3.2"
+version = "1.4.0"
 
 [[package]]
 name = "der"

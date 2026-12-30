@@ -6,13 +6,13 @@
       "path": "fixtures/valid/manifest-git.json",
       "encoding": "exact-file-bytes",
       "bytes": 2969,
-      "sha256": "a1cf5a775360627d2697a4d2d89ff44862ccb808bdc4bb66fa72ee39bb83a0e6"
+      "sha256": "bd720b53ff608f787b7765413566e0d532298b86d7a91b40fda61e4889851864"
     },
     {
       "path": "fixtures/valid/dts-plan.json",
       "encoding": "canonical-json",
       "bytes": 1303,
-      "sha256": "7ed2b5be69c3076c8452f07d5b9013ce335ea4648f57e4b72c06a1e660352b78"
+      "sha256": "1a8a1f764b39363a41f8001811312ac7528c9b3d1e76e4096ebdb987fb94b7d5"
     }
   ],
   "selection_fixture": {

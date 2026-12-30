@@ -8,7 +8,7 @@ import (
 	"encoding/json"
 )
 
-const Version = "1.3.2"
+const Version = "1.4.0"
 const schemaSHA256 = "84ee13a59535d8ad9928b7f4c53f5c7ac6ba2d6808a9921c5e3674c70b033570"
 
 // Verb is an engine operation. Arguments retain CLI spelling.

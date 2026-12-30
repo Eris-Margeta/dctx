@@ -9,8 +9,7 @@ selected them. Use [map](guides/MAP-MODE.md) to discover candidates, [named
 context](CONTEXT.md) to gather related records, or [packs and templates](../README.md#which-mode)
 to prepare a document.
 
-The examples require the current [source build](../README.md#from-source) with
-evidence and Rust syntax support. The v1.3.2 release archives and wrappers
+Use the 1.4 CLI or a [source build](../README.md#from-source) with Rust syntax support. The v1.3.2 release archives and wrappers
 using those binaries predate this command. Run `dctx evidence --help` against
 the binary you intend to use.
 
