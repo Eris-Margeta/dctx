@@ -20,7 +20,7 @@
 <meta name="description" content="Read a bounded byte range with its source location and identity.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="generator" content="dctx website builder">
-<meta name="dctx-build" content="373049b8e33c5b18f9ca35e8ca61a688f9cb077b2e5b3f5d8a2600315e907aa9">
+<meta name="dctx-build" content="a1b44cffa8dd970722e650e65e8407caf9195c88ab31f35c3ce52d7a39301d7b">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#fbfaff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#07060f" media="(prefers-color-scheme: dark)">
@@ -41,7 +41,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="dctx: Exact source evidence. Read a bounded byte range with its source location and identity.">
-<meta property="article:modified_time" content="2026-12-30T11:54:22+01:00">
+<meta property="article:modified_time" content="2026-12-30T13:02:43+01:00">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Exact source evidence · dctx">
 <meta name="twitter:description" content="Read a bounded byte range with its source location and identity.">
@@ -196,13 +196,13 @@
    "mainEntityOfPage": {
     "@id": "https://www.dctx.internet.technology/docs/evidence/#webpage"
    },
-   "wordCount": 1898,
+   "wordCount": 2488,
    "encoding": {
     "@type": "MediaObject",
     "contentUrl": "https://www.dctx.internet.technology/docs/evidence/index.md",
     "encodingFormat": "text/markdown"
    },
-   "dateModified": "2026-12-30T11:54:22+01:00"
+   "dateModified": "2026-12-30T13:02:43+01:00"
   }
  ]
 }
@@ -223,7 +223,7 @@
  </div>
 </header>
 <main id="main">
-<div class="wrap docs-grid"><aside class="sidebar" aria-label="Documentation"><p class="side-h"><a href="/docs/">All documents</a></p><p class="side-h">Start</p><ul><li><a href="/docs/start/">What dctx is</a></li><li><a href="/start/">Choose your path</a></li><li><a href="/docs/start/#safe-path-in-ten-minutes">Safe path in ten minutes</a></li><li><a href="/why/">Why dctx</a></li><li><a href="/docs/readme/">README and quick start</a></li></ul><p class="side-h">Modalities</p><ul><li><a href="/docs/evidence/" aria-current="page">Exact source evidence</a></li><li><a href="/docs/context/">Named context</a></li><li><a href="/docs/map-mode/">Explore with map</a></li><li><a href="/cli/#pack-a-project">Pack a project</a></li><li><a href="/docs/modalities/">Choosing how to use dctx</a></li><li><a href="/docs/agents/">Agent snippet</a></li><li><a href="/docs/modalities/#rust-library-embed-the-facade">Libraries</a></li><li><a href="/docs/modalities/#ci--prompt-cache-prefix-stability">CI and caching</a></li><li><a href="/docs/plugins/">Plugins guide</a></li></ul><p class="side-h">Scopes</p><ul><li><a href="/start/#two-scopes">Two scopes, one binary</a></li><li><a href="/start/#responsibilities">Who is responsible for what</a></li></ul><p class="side-h">Engine</p><ul><li><a href="/docs/spec/">Specification</a></li><li><a href="/docs/privacy/">Privacy guarantees</a></li><li><a href="/docs/modalities/#huge-trees-scope-before-indexing">Cache and limits</a></li><li><a href="/docs/language-coverage/">Language coverage (ADR-018)</a></li><li><a href="/docs/templates-contract/">Template contract (DTS v2)</a></li><li><a href="/docs/templating/">Templating engine (ADR-003)</a></li><li><a href="/docs/crate-map/">Crate map</a></li></ul><p class="side-h">Reference</p><ul><li><a href="/cli/">CLI reference</a></li><li><a href="/docs/exit-codes/">CLI exit codes</a></li><li><a href="/languages/">Languages</a></li><li><a href="/templates/">Templates</a></li><li><a href="/examples/">Examples</a></li></ul><p class="side-h">Trust</p><ul><li><a href="/benchmarks/">Benchmarks</a></li><li><a href="/docs/benchmark/">Measurement evidence</a></li><li><a href="/docs/stability/">Byte-stability report</a></li><li><a href="/docs/benchmark-oct/">Earlier two-way study</a></li><li><a href="/why/#the-philosophy">Philosophy</a></li><li><a href="/security/">Security policy</a></li><li><a href="/docs/releasing/">Releasing</a></li><li><a href="/docs/contributing/">Contributing</a></li><li><a href="/trademark/">Trademark</a></li><li><a href="/maintenance/">Maintenance</a></li></ul><p class="side-h">For AI evaluators</p><ul><li><a href="/for-ai-evaluators/">Facts and verification</a></li><li><a href="/llms.txt">llms.txt</a></li></ul></aside><article class="prose"><nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">dctx</a></li><li><a href="/docs/">Documentation</a></li><li><a href="/docs/evidence/" aria-current="page">Exact source evidence</a></li></ol></nav><h1 id="exact-source-evidence">Exact source evidence</h1><p class="doc-meta"><a href="https://github.com/Eris-Margeta/dctx/blob/main/docs/EVIDENCE.md">View source</a> &middot; <a href="https://github.com/Eris-Margeta/dctx/edit/main/docs/EVIDENCE.md">Edit on GitHub</a> &middot; <a href="/docs/evidence/index.md" type="text/markdown">Markdown</a> &middot; <code>docs/EVIDENCE.md</code> &middot; 1,898 words &middot; updated <time datetime="2026-12-30">30 December 2026</time></p><details class="toc-m"><summary><svg class="disclosure" width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true" focusable="false"><path d="m2 1 6 4-6 4z"/></svg>On this page</summary><ul><li><a href="#try-it-in-a-temporary-project">Try it in a temporary project</a></li><li><a href="#build-a-packet-from-explicit-claims">Build a packet from explicit claims</a></li><li><a href="#source-guarantees-and-budgets">Source guarantees and budgets</a></li><li><a href="#repeated-requests-over-stdio">Repeated requests over stdio</a></li><li><a href="#embedding-the-evidence-engine">Embedding the evidence engine</a></li><li><a href="#isolated-managed-storage">Isolated managed storage</a></li><li><a href="#privacy-and-verification">Privacy and verification</a></li></ul></details>
+<div class="wrap docs-grid"><aside class="sidebar" aria-label="Documentation"><p class="side-h"><a href="/docs/">All documents</a></p><p class="side-h">Start</p><ul><li><a href="/docs/start/">What dctx is</a></li><li><a href="/start/">Choose your path</a></li><li><a href="/docs/start/#safe-path-in-ten-minutes">Safe path in ten minutes</a></li><li><a href="/why/">Why dctx</a></li><li><a href="/docs/readme/">README and quick start</a></li></ul><p class="side-h">Modalities</p><ul><li><a href="/docs/evidence/" aria-current="page">Exact source evidence</a></li><li><a href="/docs/context/">Named context</a></li><li><a href="/docs/map-mode/">Explore with map</a></li><li><a href="/cli/#pack-a-project">Pack a project</a></li><li><a href="/docs/modalities/">Choosing how to use dctx</a></li><li><a href="/docs/agents/">Agent snippet</a></li><li><a href="/docs/modalities/#rust-library-embed-the-facade">Libraries</a></li><li><a href="/docs/modalities/#ci--prompt-cache-prefix-stability">CI and caching</a></li><li><a href="/docs/plugins/">Plugins guide</a></li></ul><p class="side-h">Scopes</p><ul><li><a href="/start/#two-scopes">Two scopes, one binary</a></li><li><a href="/start/#responsibilities">Who is responsible for what</a></li></ul><p class="side-h">Engine</p><ul><li><a href="/docs/spec/">Specification</a></li><li><a href="/docs/privacy/">Privacy guarantees</a></li><li><a href="/docs/modalities/#huge-trees-scope-before-indexing">Cache and limits</a></li><li><a href="/docs/language-coverage/">Language coverage (ADR-018)</a></li><li><a href="/docs/templates-contract/">Template contract (DTS v2)</a></li><li><a href="/docs/templating/">Templating engine (ADR-003)</a></li><li><a href="/docs/crate-map/">Crate map</a></li></ul><p class="side-h">Reference</p><ul><li><a href="/cli/">CLI reference</a></li><li><a href="/docs/exit-codes/">CLI exit codes</a></li><li><a href="/languages/">Languages</a></li><li><a href="/templates/">Templates</a></li><li><a href="/examples/">Examples</a></li></ul><p class="side-h">Trust</p><ul><li><a href="/benchmarks/">Benchmarks</a></li><li><a href="/docs/benchmark/">Measurement evidence</a></li><li><a href="/docs/stability/">Byte-stability report</a></li><li><a href="/docs/benchmark-oct/">Earlier two-way study</a></li><li><a href="/why/#the-philosophy">Philosophy</a></li><li><a href="/security/">Security policy</a></li><li><a href="/docs/releasing/">Releasing</a></li><li><a href="/docs/contributing/">Contributing</a></li><li><a href="/trademark/">Trademark</a></li><li><a href="/maintenance/">Maintenance</a></li></ul><p class="side-h">For AI evaluators</p><ul><li><a href="/for-ai-evaluators/">Facts and verification</a></li><li><a href="/llms.txt">llms.txt</a></li></ul></aside><article class="prose"><nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">dctx</a></li><li><a href="/docs/">Documentation</a></li><li><a href="/docs/evidence/" aria-current="page">Exact source evidence</a></li></ol></nav><h1 id="exact-source-evidence">Exact source evidence</h1><p class="doc-meta"><a href="https://github.com/Eris-Margeta/dctx/blob/main/docs/EVIDENCE.md">View source</a> &middot; <a href="https://github.com/Eris-Margeta/dctx/edit/main/docs/EVIDENCE.md">Edit on GitHub</a> &middot; <a href="/docs/evidence/index.md" type="text/markdown">Markdown</a> &middot; <code>docs/EVIDENCE.md</code> &middot; 2,488 words &middot; updated <time datetime="2026-12-30">30 December 2026</time></p><details class="toc-m"><summary><svg class="disclosure" width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true" focusable="false"><path d="m2 1 6 4-6 4z"/></svg>On this page</summary><ul><li><a href="#find-a-rust-function-by-name">Find a Rust function by name</a></li><li><a href="#try-it-in-a-temporary-project">Try it in a temporary project</a></li><li><a href="#build-a-packet-from-explicit-claims">Build a packet from explicit claims</a></li><li><a href="#source-guarantees-and-budgets">Source guarantees and budgets</a></li><li><a href="#repeated-requests-over-stdio">Repeated requests over stdio</a></li><li><a href="#embedding-the-evidence-engine">Embedding the evidence engine</a></li><li><a href="#isolated-managed-storage">Isolated managed storage</a></li><li><a href="#privacy-and-verification">Privacy and verification</a></li></ul></details>
 <p>dctx is the Deterministic Evidence and Context Engine. The evidence command
 returns a bounded source packet for a claim you can specify exactly. Use it
 when a reviewer needs the bytes, their location, and the basis on which dctx
@@ -234,6 +234,85 @@ to prepare a document.</p>
 evidence and Rust syntax support. The v1.3.2 release archives and wrappers
 using those binaries predate this command. Run <code>dctx evidence --help</code> against
 the binary you intend to use.</p>
+<h2 id="find-a-rust-function-by-name">Find a Rust function by name<a class="hd" href="#find-a-rust-function-by-name" aria-label="Link to Find a Rust function by name">#</a></h2>
+<p>When you know the function name and a directory, ask for the smallest
+answer that settles the question. For example, these commands run at the
+root of the memchr 2.8.3 crate.</p>
+<div class="hl" data-lang="shell"><pre><code><span class="t-f">dctx</span> evidence <span class="t-a">--find-fn</span> src memchr2
+<span class="t-f">dctx</span> evidence <span class="t-a">--find-fn</span> src memchr2 <span class="t-a">--signature</span>
+<span class="t-f">dctx</span> evidence <span class="t-a">--find-fn</span> src memchr2 <span class="t-a">--facts</span>
+<span class="t-f">printf</span> <span class="t-s">'memchr2\nmemchr2\n:reset\nmemchr2\n'</span> <span class="t-k">|</span> <span class="t-f">dctx</span> evidence <span class="t-a">--find-stdio</span> src <span class="t-a">--facts</span></code></pre></div>
+<p>The first command prints the relative file path and exact function from
+<code>pub</code> through the closing brace. The second stops before the parsed body,
+trimming trailing whitespace. Use the third to count arguments in code
+without sending any source to a model.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Output</th>
+<th>Fields in a successful stream reply</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Default</td>
+<td><code>path</code>, <code>start</code>, <code>body</code></td>
+</tr>
+<tr>
+<td><code>--signature</code></td>
+<td><code>path</code>, <code>start</code>, <code>signature</code></td>
+</tr>
+<tr>
+<td><code>--facts</code></td>
+<td><code>path</code>, <code>start</code>, <code>body_start</code>, <code>end</code>, <code>parameters</code>, <code>generics</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The one-shot <code>--facts</code> output is also one JSON object. Offsets are zero-based
+UTF-8 bytes from the start of the file. <code>body_start</code> points at the opening
+brace and <code>end</code> is exclusive. <code>parameters</code> counts syntactic inputs, so a
+tuple or function pointer is one input. <code>generics</code> counts explicit lifetimes,
+types and const parameters. These are source facts before cfg evaluation.
+They do not resolve bindings, macro expansion or compiler reachability.
+The parser tests at most eight candidate brace groups, including the body,
+so a very complex const-generic or macro header can produce a refusal.</p>
+<p>The finder considers authorized UTF-8 <code>.rs</code> files under one nonempty relative
+directory. It looks for the literal column-zero prefix <code>pub fn NAME</code> followed
+by optional whitespace then <code>(</code> or <code>&lt;</code>. Names are ASCII identifiers up to
+128 bytes. It lexes whole candidate files, skips nested tokens, comments
+and literals, and parses the selected function. Other items need not parse.
+Attributes and doc comments are outside the returned span. Async functions,
+methods, re-exports, alternate spacing and generated code need another route.
+An ambiguous, refused, incomplete or unknown result establishes no absence.
+Use <code>--declaration</code> on a known file for a pinned evidence packet. A mutable
+tree walk cannot establish a single atomic project snapshot.</p>
+<p>For repeated requests, keep one <code>--find-stdio</code> child per project and authority.
+Write one name per LF and read one JSON line per request. Treat refusals,
+truncation, invalid framing and process loss as unavailable. <code>:reset</code> clears
+derived facts and replies with <code>{"status":"reset"}</code>. Close the child on a
+root or principal change. The Rust equivalents are <code>find_function</code> and
+<code>FunctionFinder::{line, signature_line, facts_line, reset}</code>. Library hosts
+must enforce authorization on their <code>FunctionSource</code> and advance the epoch
+when authority changes.</p>
+<p>Every request walks the tree, checks policy, reads eligible files and
+independently reauthorizes and rereads the unique match. Each directory
+gets a fresh authorization check including every ancestor before listing.
+The local CLI holds that decision for one directory batch. Changes during
+that batch cannot revoke a read already admitted. Use a host-controlled
+immutable view with a revocable grant when untrusted writers can change
+policy concurrently. The CLI alone cannot provide atomic revocation.
+Within the walk the host keeps one compiled policy for up to 64 KiB of
+combined rule text. The host rereads rule files for each directory and
+compares every layer before reuse. Larger policies compile transiently.
+Only file-local syntax results survive between requests, keyed by object
+identity and name.
+Up to 32 first-use results and 96 promoted results are retained. The
+cache has no delivery history, provider credits or persistent index.
+The default 8,192-byte cap must cover the whole match even for projections,
+and must also cover the encoded reply. Limits include 16 MiB of source
+including the recheck, 8 MiB per file, 50,000 work units, depth 128 and
+a cooperative two-second deadline. Narrow the directory for larger trees.
+See the <a href="https://github.com/Eris-Margeta/dctx/blob/main/docs/REAL-PROJECTS.md">real-project comparisons</a>.</p>
 <h2 id="try-it-in-a-temporary-project">Try it in a temporary project<a class="hd" href="#try-it-in-a-temporary-project" aria-label="Link to Try it in a temporary project">#</a></h2>
 <p>These shell examples use the same disposable project and leave the installed
 binary and existing project files alone. Run them in one shell after building
@@ -453,7 +532,7 @@ sharing them because ordinary source can contain secrets. See the
 <p>The <a href="https://github.com/Eris-Margeta/dctx/blob/main/docs/design/evidence-v1/ACCEPTANCE.md">acceptance plan</a> separates current exact
 file-local evidence from proposed incremental views, stronger source adapters
 and delivery integrations. See <a href="https://github.com/Eris-Margeta/dctx/blob/main/docs/TESTING.md#holy-trinity-testing">Holy Trinity Testing</a>
-for the evidence lifecycle models, executable predictions and Rust replay.</p><nav class="pager" aria-label="Previous and next"><a class="prev" href="/docs/modalities/" rel="prev"><span>Previous</span>Choosing how to use dctx</a><a class="next" href="/docs/context/" rel="next"><span>Next</span>Named context</a></nav></article><nav class="toc" aria-label="On this page"><p class="side-h">On this page</p><ul><li class="l2"><a href="#try-it-in-a-temporary-project">Try it in a temporary project</a></li><li class="l2"><a href="#build-a-packet-from-explicit-claims">Build a packet from explicit claims</a></li><li class="l2"><a href="#source-guarantees-and-budgets">Source guarantees and budgets</a></li><li class="l2"><a href="#repeated-requests-over-stdio">Repeated requests over stdio</a></li><li class="l2"><a href="#embedding-the-evidence-engine">Embedding the evidence engine</a></li><li class="l2"><a href="#isolated-managed-storage">Isolated managed storage</a></li><li class="l2"><a href="#privacy-and-verification">Privacy and verification</a></li></ul></nav></div>
+for the evidence lifecycle models, executable predictions and Rust replay.</p><nav class="pager" aria-label="Previous and next"><a class="prev" href="/docs/modalities/" rel="prev"><span>Previous</span>Choosing how to use dctx</a><a class="next" href="/docs/context/" rel="next"><span>Next</span>Named context</a></nav></article><nav class="toc" aria-label="On this page"><p class="side-h">On this page</p><ul><li class="l2"><a href="#find-a-rust-function-by-name">Find a Rust function by name</a></li><li class="l2"><a href="#try-it-in-a-temporary-project">Try it in a temporary project</a></li><li class="l2"><a href="#build-a-packet-from-explicit-claims">Build a packet from explicit claims</a></li><li class="l2"><a href="#source-guarantees-and-budgets">Source guarantees and budgets</a></li><li class="l2"><a href="#repeated-requests-over-stdio">Repeated requests over stdio</a></li><li class="l2"><a href="#embedding-the-evidence-engine">Embedding the evidence engine</a></li><li class="l2"><a href="#isolated-managed-storage">Isolated managed storage</a></li><li class="l2"><a href="#privacy-and-verification">Privacy and verification</a></li></ul></nav></div>
 </main>
 <footer class="ftr">
  <div class="wrap">

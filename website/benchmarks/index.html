@@ -20,7 +20,7 @@
 <meta name="description" content="Grep plus file reads, whole-session accounting, byte stability and secondary historical measurements.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="generator" content="dctx website builder">
-<meta name="dctx-build" content="373049b8e33c5b18f9ca35e8ca61a688f9cb077b2e5b3f5d8a2600315e907aa9">
+<meta name="dctx-build" content="a1b44cffa8dd970722e650e65e8407caf9195c88ab31f35c3ce52d7a39301d7b">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#fbfaff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#07060f" media="(prefers-color-scheme: dark)">
@@ -206,7 +206,347 @@
 <p class="lede">Compare dctx with grep plus file reads, then measure the whole agent session. Startup instructions, tool definitions and extra turns can outweigh smaller answers.</p></div>
 <h2 id="real-projects">Cold and warm source lookups</h2>
 <p><a class="src" href="https://github.com/Eris-Margeta/dctx/blob/main/docs/REAL-PROJECTS.md" title="Source: docs/REAL-PROJECTS.md">Method and raw measurements</a></p>
-<div class="prose"><p><strong>When the file and Rust function are known, keep one evidence process open
+<div class="prose"><h2 id="rust-function-discovery-from-a-name">Rust function discovery from a name<a class="hd" href="#rust-function-discovery-from-a-name" aria-label="Link to Rust function discovery from a name">#</a></h2>
+<p>The full resident finder in <code>2d585c8</code> returned the exact path and body for all
+40 name-only lookups on eight environments. Across the eight machine totals,
+the median relative latency reduction was <strong>31.2% cold and 71.4% warm</strong>
+against default ripgrep plus sed, and <strong>15.2% cold and 64.3% warm</strong> against
+single-threaded ripgrep plus sed.</p>
+<p>Each timing cell sums the per-task medians in milliseconds for all 40 lookups
+and shows cold / warm. Cold is the first request with fresh tool state,
+including process startup. Warm repeats the identical request. The resident
+finder keeps its process and bounded syntax cache, while the CLI and shell
+methods start fresh processes per request. The OS page cache stayed enabled
+and was left in its normal state.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Environment</th>
+<th class="al-right">Resident dctx</th>
+<th class="al-right">dctx CLI</th>
+<th class="al-right"><code>rg</code> + sed</th>
+<th class="al-right"><code>rg1</code> + sed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>mac-a · M3</td>
+<td class="al-right">323.94 / 128.42</td>
+<td class="al-right">331.09 / 289.43</td>
+<td class="al-right">441.49 / 416.63</td>
+<td class="al-right">393.95 / 351.01</td>
+</tr>
+<tr>
+<td>mac-b · M1</td>
+<td class="al-right">360.92 / 138.61</td>
+<td class="al-right">361.20 / 289.72</td>
+<td class="al-right">1119.20 / 1172.18</td>
+<td class="al-right">747.73 / 704.59</td>
+</tr>
+<tr>
+<td>mac-c · M1</td>
+<td class="al-right">384.21 / 145.18</td>
+<td class="al-right">378.18 / 302.40</td>
+<td class="al-right">1059.86 / 1196.70</td>
+<td class="al-right">704.31 / 706.76</td>
+</tr>
+<tr>
+<td>linux-a · VM</td>
+<td class="al-right">264.13 / 108.81</td>
+<td class="al-right">262.95 / 257.84</td>
+<td class="al-right">386.45 / 373.65</td>
+<td class="al-right">299.52 / 291.15</td>
+</tr>
+<tr>
+<td>linux-b · VM</td>
+<td class="al-right">185.75 / 70.51</td>
+<td class="al-right">192.54 / 186.15</td>
+<td class="al-right">308.21 / 299.73</td>
+<td class="al-right">230.32 / 225.93</td>
+</tr>
+<tr>
+<td>linux-c · container</td>
+<td class="al-right">289.38 / 130.94</td>
+<td class="al-right">296.51 / 293.36</td>
+<td class="al-right">414.47 / 418.38</td>
+<td class="al-right">331.13 / 325.04</td>
+</tr>
+<tr>
+<td>linux-d · bare metal</td>
+<td class="al-right">290.31 / 112.79</td>
+<td class="al-right">303.57 / 311.12</td>
+<td class="al-right">418.71 / 400.91</td>
+<td class="al-right">315.55 / 324.28</td>
+</tr>
+<tr>
+<td>linux-e · older desktop</td>
+<td class="al-right">327.46 / 134.51</td>
+<td class="al-right">340.93 / 325.96</td>
+<td class="al-right">441.29 / 410.23</td>
+<td class="al-right">365.61 / 359.50</td>
+</tr>
+</tbody>
+</table></div>
+<p>The Mac environments are arm64 and the Linux environments are x86_64.
+<code>rg1</code> adds <code>-j1</code>. Both shell methods search the same Rust source scope and use
+sed to return the body. The resident finder beat both shell methods on both
+suite totals in all eight environments, cold and warm. Of the 320 individual
+machine-task comparisons, seven cold medians were slower than default ripgrep
+and 42 were slower than <code>rg1</code>. There were zero individual warm losses
+against either baseline.</p>
+<p>The suites use ten hand-selected functions from the historical experiments
+and 30 additional functions preregistered for the model trial. Performance was
+tuned after seeing both suites, so the timings serve as regression evidence.
+Each run pins the corpus, manifest, harness and binaries. The harness checks
+the answer against the frozen source on every request and times five shuffled
+blocks with five warm repeats for the ten, and three blocks with three warm
+repeats for the thirty. Fixture setup, verification and teardown are outside
+the request timer. Comparisons apply within each environment and to this
+small public Rust corpus. The brace-bearing headers and directory omission
+cases are covered by targeted regression tests.
+<a href="/benchmarks/samples/rules.json">Final validation data</a></p>
+<h3 id="machine-load-during-the-two-suites">Machine load during the two suites<a class="hd" href="#machine-load-during-the-two-suites" aria-label="Link to Machine load during the two suites">#</a></h3>
+<p>The table shows logical CPUs and the one-minute load average before and
+after each suite. Load includes background work. On virtual machines and
+containers, CPU counts describe the environment visible to the test process.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Environment</th>
+<th class="al-right">CPUs</th>
+<th class="al-right">10 functions</th>
+<th class="al-right">30 functions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>mac-a · M3</td>
+<td class="al-right">8</td>
+<td class="al-right">4.26 <span class="glyph-wrap" role="img" aria-label="-&gt;"><svg class="glyph" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12h18m-6-6 6 6-6 6"/></svg></span> 4.30</td>
+<td class="al-right">4.30 <span class="glyph-wrap" role="img" aria-label="-&gt;"><svg class="glyph" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12h18m-6-6 6 6-6 6"/></svg></span> 4.25</td>
+</tr>
+<tr>
+<td>mac-b · M1</td>
+<td class="al-right">8</td>
+<td class="al-right">1.96 <span class="glyph-wrap" role="img" aria-label="-&gt;"><svg class="glyph" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12h18m-6-6 6 6-6 6"/></svg></span> 2.07</td>
+<td class="al-right">2.06 <span class="glyph-wrap" role="img" aria-label="-&gt;"><svg class="glyph" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12h18m-6-6 6 6-6 6"/></svg></span> 2.17</td>
+</tr>
+<tr>
+<td>mac-c · M1</td>
+<td class="al-right">8</td>
+<td class="al-right">1.22 <span class="glyph-wrap" role="img" aria-label="-&gt;"><svg class="glyph" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12h18m-6-6 6 6-6 6"/></svg></span> 1.12</td>
+<td class="al-right">1.19 <span class="glyph-wrap" role="img" aria-label="-&gt;"><svg class="glyph" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12h18m-6-6 6 6-6 6"/></svg></span> 1.45</td>
+</tr>
+<tr>
+<td>linux-a · VM</td>
+<td class="al-right">36</td>
+<td class="al-right">9.55 <span class="glyph-wrap" role="img" aria-label="-&gt;"><svg class="glyph" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12h18m-6-6 6 6-6 6"/></svg></span> 9.16</td>
+<td class="al-right">7.86 <span class="glyph-wrap" role="img" aria-label="-&gt;"><svg class="glyph" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12h18m-6-6 6 6-6 6"/></svg></span> 7.34</td>
+</tr>
+<tr>
+<td>linux-b · VM</td>
+<td class="al-right">16</td>
+<td class="al-right">5.59 <span class="glyph-wrap" role="img" aria-label="-&gt;"><svg class="glyph" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12h18m-6-6 6 6-6 6"/></svg></span> 5.38</td>
+<td class="al-right">5.70 <span class="glyph-wrap" role="img" aria-label="-&gt;"><svg class="glyph" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12h18m-6-6 6 6-6 6"/></svg></span> 5.98</td>
+</tr>
+<tr>
+<td>linux-c · container</td>
+<td class="al-right">22</td>
+<td class="al-right">17.60 <span class="glyph-wrap" role="img" aria-label="-&gt;"><svg class="glyph" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12h18m-6-6 6 6-6 6"/></svg></span> 19.58</td>
+<td class="al-right">20.84 <span class="glyph-wrap" role="img" aria-label="-&gt;"><svg class="glyph" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12h18m-6-6 6 6-6 6"/></svg></span> 22.40</td>
+</tr>
+<tr>
+<td>linux-d · bare metal</td>
+<td class="al-right">48</td>
+<td class="al-right">1.08 <span class="glyph-wrap" role="img" aria-label="-&gt;"><svg class="glyph" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12h18m-6-6 6 6-6 6"/></svg></span> 1.30</td>
+<td class="al-right">1.32 <span class="glyph-wrap" role="img" aria-label="-&gt;"><svg class="glyph" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12h18m-6-6 6 6-6 6"/></svg></span> 1.42</td>
+</tr>
+<tr>
+<td>linux-e · older desktop</td>
+<td class="al-right">4</td>
+<td class="al-right">0.04 <span class="glyph-wrap" role="img" aria-label="-&gt;"><svg class="glyph" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12h18m-6-6 6 6-6 6"/></svg></span> 0.18</td>
+<td class="al-right">0.15 <span class="glyph-wrap" role="img" aria-label="-&gt;"><svg class="glyph" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12h18m-6-6 6 6-6 6"/></svg></span> 0.34</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="finder-stages-and-replay">Finder stages and replay<a class="hd" href="#finder-stages-and-replay" aria-label="Link to Finder stages and replay">#</a></h3>
+<p>The mac-a stage runs cover the original ten lookups. Each cell reports the
+sum of per-task medians in ms, cold / warm. Load varied between runs.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Revision and change</th>
+<th class="al-right"><code>rg</code> + sed</th>
+<th class="al-right"><code>rg1</code> + sed</th>
+<th class="al-right">dctx CLI</th>
+<th class="al-right">Full resident</th>
+<th class="al-right">Signature resident</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>5009c42</code> bounded finder</td>
+<td class="al-right">90.20 / 85.69</td>
+<td class="al-right">—</td>
+<td class="al-right">76.67 / 66.77</td>
+<td class="al-right">—</td>
+<td class="al-right">—</td>
+</tr>
+<tr>
+<td><code>9e6ce6f</code> resident syntax reuse</td>
+<td class="al-right">85.57 / 79.79</td>
+<td class="al-right">—</td>
+<td class="al-right">70.20 / 60.78</td>
+<td class="al-right">69.98 / 29.92</td>
+<td class="al-right">—</td>
+</tr>
+<tr>
+<td><code>b0b7942</code> signature output</td>
+<td class="al-right">86.96 / 80.80</td>
+<td class="al-right">—</td>
+<td class="al-right">70.79 / 61.90</td>
+<td class="al-right">70.52 / 29.82</td>
+<td class="al-right">70.32 / 29.84</td>
+</tr>
+<tr>
+<td><code>d895a17</code> fewer bounded source reads</td>
+<td class="al-right">115.49 / 105.39</td>
+<td class="al-right">96.39 / 90.11</td>
+<td class="al-right">75.49 / 63.58</td>
+<td class="al-right">71.80 / 20.80</td>
+<td class="al-right">71.62 / 20.50</td>
+</tr>
+<tr>
+<td><code>5709469</code> syntax facts</td>
+<td class="al-right">103.14 / 96.24</td>
+<td class="al-right">95.75 / 84.24</td>
+<td class="al-right">68.57 / 59.31</td>
+<td class="al-right">67.38 / 19.82</td>
+<td class="al-right">66.97 / 19.96</td>
+</tr>
+<tr>
+<td><code>667db40</code> directory policy and brace-bearing headers</td>
+<td class="al-right">95.02 / 89.60</td>
+<td class="al-right">91.56 / 79.28</td>
+<td class="al-right">77.68 / 67.25</td>
+<td class="al-right">75.56 / 30.28</td>
+<td class="al-right">75.79 / 30.18</td>
+</tr>
+<tr>
+<td><code>2d585c8</code> compiled rules reuse</td>
+<td class="al-right">101.43 / 99.08</td>
+<td class="al-right">94.97 / 83.46</td>
+<td class="al-right">75.98 / 66.29</td>
+<td class="al-right">74.90 / 29.14</td>
+<td class="al-right">75.14 / 29.56</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>667db40</code> added a live policy check before opening each directory, including
+ancestor omission checks before nested rule files are read. Against
+<code>5709469</code>, the policy-fix pass took a median 21.6% longer cold and 58.5%
+longer warm across the eight combined resident totals. That comparison
+includes the parser fix and differences in load. Against the shell methods,
+median cold / warm reductions were 25.6% / 65.9% versus <code>rg</code> and 9.0% / 58.0%
+versus <code>rg1</code> for <code>667db40</code>. They were 39.5% / 79.3% and 26.8% / 74.1%,
+respectively, for <code>5709469</code>. Individual cold losses against those baselines
+rose from 3 and 34 in <code>5709469</code> to 24 and 84 in <code>667db40</code>. The latter also
+had one cold suite-total loss against <code>rg1</code>, by 1.27 ms on linux-e.
+<a href="/benchmarks/samples/policy.json">Policy-fix validation data</a> · <a href="/benchmarks/samples/validation.json">Earlier validation data</a></p>
+<p><code>2d585c8</code> keeps those live checks and reuses one compiled ruleset within a
+directory walk only when the rule layers match exactly. The memo holds a
+single entry and accepts up to 64 KiB of combined rule text. The finder
+still reads the current rules and checks authority per directory, including
+on warm requests. Compared with <code>667db40</code>, the median reduction across the
+eight combined resident totals was 3.6% cold and 11.3% warm. The benchmark
+timed whole requests under the respective loads.</p>
+<p>A Linux <code>strace</code> profile of <code>encode_text</code> recorded 1,727 read calls before the
+bounded-read optimization and 421 after it. The earlier fleet data labels
+the two suites <code>prior10</code> and <code>prior30</code> for <code>b0b7942</code>, and <code>final10</code> and <code>final30</code>
+for <code>d895a17</code>. The two M1 runs initially used the wrong binary for the
+<code>d895a17</code> pass. The <code>mismatch</code> entries preserve those runs for audit.
+The corrected reruns supply the results for that pass.
+<a href="/benchmarks/samples/stages.json">Stage data</a> · <a href="/benchmarks/samples/fleet.json">Earlier fleet data</a></p>
+<p>Authenticated SSH replay passed on all seven peers. It checked matching pins,
+retry after a deliberately discarded reply and worker restart, refusal on
+divergent inputs, catch-up, and revocation across restart. The script drops a
+completed reply and restarts the worker over the live transport. An actual
+link partition remains untested. <a href="https://github.com/Eris-Margeta/dctx/blob/main/tools/bench/peer_replay.py">Peer replay harness</a></p>
+<h3 id="local-inference-economics">Local inference economics<a class="hd" href="#local-inference-economics" aria-label="Link to Local inference economics">#</a></h3>
+<p>Full path and body used 796 <code>o200k_base</code> tokens for the ten and 3,535 for the
+thirty. Path and signature used 299 and 977. Resident reuse leaves the full
+response size unchanged. The trial measured actual model usage separately,
+including both calls and the repeated prompt on the second turn.</p>
+<p>The preregistered trial ran 270 attempts on <code>d895a17</code>, with three repeats of
+the 30 additional questions per route. A resident Qwen3-0.6B Q8_0 ran locally
+on Apple Silicon using llama.cpp build 11960 (<code>8642541b2</code>), greedy decoding,
+thinking off and fresh context for each call. Grammar constraints restricted
+the tool request and answer format. Success required the exact relative path
+and named parameter count. All attempts counted toward cost. In / out counts input and generated
+tokens. The USD columns
+apply a fixed reference rate of $0.05 per million input tokens and $0.15 per
+million generated tokens. No paid calls occurred. These estimates exclude
+local electricity and equipment costs.
+<a href="https://github.com/Eris-Margeta/dctx/blob/main/tools/bench/agent-plan.md">Frozen trial plan and Boardwalk rate source</a></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Route</th>
+<th class="al-right">Accepted</th>
+<th class="al-right">In / out</th>
+<th class="al-right">Total s</th>
+<th class="al-right">p50 / p95 ms</th>
+<th class="al-right">USD / try</th>
+<th class="al-right">USD / success</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rg</code> + sed, full</td>
+<td class="al-right">72/90</td>
+<td class="al-right">19,446 / 1,518</td>
+<td class="al-right">25.16</td>
+<td class="al-right">258.5 / 381.0</td>
+<td class="al-right">0.00001333</td>
+<td class="al-right">0.00001667</td>
+</tr>
+<tr>
+<td>dctx full resident</td>
+<td class="al-right">72/90</td>
+<td class="al-right">19,446 / 1,518</td>
+<td class="al-right">25.19</td>
+<td class="al-right">262.6 / 394.0</td>
+<td class="al-right">0.00001333</td>
+<td class="al-right">0.00001667</td>
+</tr>
+<tr>
+<td>dctx signature resident</td>
+<td class="al-right">66/90</td>
+<td class="al-right">11,715 / 1,506</td>
+<td class="al-right">21.69</td>
+<td class="al-right">238.7 / 276.4</td>
+<td class="al-right">0.00000902</td>
+<td class="al-right">0.00001230</td>
+</tr>
+</tbody>
+</table></div>
+<p>Against the shell baseline, the paired 95% bootstrap intervals for the cost
+per accepted answer ratio and acceptance-rate difference were 1.000–1.000
+and 0.0–0.0 percentage points for full resident, and 0.640–0.866 and
+−16.7–0.0 percentage points for signatures. Median citation recall was 1.0
+in every arm. The signature arm's upper cost ratio exceeded 0.85 and its
+lower acceptance bound fell below −2 points. The full arm missed the cost
+threshold as well. The trial ended at the planned sample without retuning.
+B4 did not pass and automatic routing stays unchanged. These results cover
+one constrained 0.6B model and one type of lookup.
+<a href="/benchmarks/samples/agent.json">Attempt data and intervals</a> · <a href="https://github.com/Eris-Margeta/dctx/blob/main/docs/design/evidence-v1/ACCEPTANCE.md#b4-quality-and-economics">B4 criteria</a></p>
+<p>After the trial, <code>5709469</code>, <code>667db40</code> and <code>2d585c8</code> each answered all 30 of
+those structural questions on each of the eight environments with <code>--facts</code>.
+The deterministic regression checks confirmed the exact path, item start,
+body start, end offsets and named parameter count without model inference.
+<a href="https://github.com/Eris-Margeta/dctx/blob/main/tools/bench/README.md">Reproduction commands</a></p>
+<h2 id="historical-experiments">Historical experiments<a class="hd" href="#historical-experiments" aria-label="Link to Historical experiments">#</a></h2>
+<p><strong>When the file and Rust function are known, keep one evidence process open
 and forward just the cited text.</strong> Across ten lookups the text used 843 tokens.
 The prior targeted dctx read used 1,006 including one recovery. A precise
 shell read used 741. When the path is unknown, narrow the search first.</p>
@@ -411,9 +751,8 @@ also missed the body of <code>to_value</code>. The benchmark recognizes these er
 using the pinned answers, then charges an independent source search and read.
 In a real session an agent may miss the problem or take more turns. The
 shell search knows it needs public top-level Rust functions. General
-<code>context</code> also searches documents and includes neighbors. Use a typed symbol
-and path when possible. A source-only discovery path is a priority for
-further work.</p>
+<code>context</code> also searches documents and includes neighbors. The source-only
+finder was added after this experiment and evaluated above.</p>
 <h3 id="warm-extraction-repeat-delivery-and-resets">Warm extraction, repeat delivery and resets<a class="hd" href="#warm-extraction-repeat-delivery-and-resets" aria-label="Link to Warm extraction, repeat delivery and resets">#</a></h3>
 <p>An unchanged full answer costs the same number of response tokens after
 a cache hit. In a separate <code>context --dedupe --json</code> run, a repeated
@@ -516,9 +855,10 @@ copies in macOS and Linux processes. The Linux process accepted a matching
 pin, refused it after a local change, matched the Mac again after manual
 synchronization and denied an excluded file across restart. The
 <a href="https://github.com/Eris-Margeta/dctx/blob/main/tools/evidence-host/tests/process_boundary.rs">process test</a> exercises
-lost replies and recovery. These checks cover local process boundaries.
-Network partitions between physical hosts, authenticated remote transport,
-production persistence and fleet performance remain unqualified.</p>
+lost replies and recovery. Those early checks covered local process
+boundaries. The SSH replay and fleet timings above extend coverage. Network
+partitions between physical hosts and production persistence remain
+unqualified.</p>
 <h3 id="what-the-real-project-runs-measure">What the real-project runs measure<a class="hd" href="#what-the-real-project-runs-measure" aria-label="Link to What the real-project runs measure">#</a></h3>
 <ul>
 <li>Both builds report version 1.3.2. The baseline is <code>ddb18fe5</code> and the

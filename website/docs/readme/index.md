@@ -316,6 +316,14 @@ See the [evidence command guide](https://www.dctx.internet.technology/docs/evide
 Use `--excerpt` for the cited text alone. The [real-project measurements](https://github.com/Eris-Margeta/dctx/blob/main/docs/REAL-PROJECTS.md)
 compare first and repeated lookups, full packets and cited text on macOS and Linux.
 
+If you only know a Rust function name, search a directory for one top-level
+`pub fn`. In the memchr crate, `dctx evidence --find-fn src memchr2 --facts`
+returns the file, byte offsets and parsed parameter counts. Choose
+`--signature` for the header or leave off both flags for the body.
+Keep `--find-stdio src` open for repeated lookups. See the
+[finder limits](https://www.dctx.internet.technology/docs/evidence/#find-a-rust-function-by-name) and
+[eight-machine comparison](https://github.com/Eris-Margeta/dctx/blob/main/docs/REAL-PROJECTS.md) before choosing a route.
+
 ## Map mode: context for agents
 
 From this repository's root:
