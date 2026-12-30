@@ -162,7 +162,7 @@ def build_routes(news: list[dict]) -> list[Route]:
               "page", "cli", og="cli", llms="CLI"),
         Route("/languages/", "Languages", "The 50 language families dctx indexes, by tier: full, outline and docs.",
               "page", "cli", og="languages", llms="CLI"),
-        Route("/examples/", "Examples", "Every dctx command on one sample project, with its exact output, exit code, bytes and estimated tokens.",
+        Route("/examples/", "Examples", "Selected dctx commands on a sample project, with its exact output, exit code, bytes and estimated tokens.",
               "page", "examples", og="examples", llms="Examples"),
         Route("/templates/", "Templates", "The two built-in dctx templates, their source, their output on the same project and what changes between them.",
               "page", "templates", og="templates", llms="Examples"),

@@ -154,7 +154,7 @@ def body() -> str:
   <ul class="mods">
    <li><h3><a href="/docs/context/">Named context</a></h3><p>Start from a file, symbol name or stable ID. Get the target source and a bounded set of related records.</p></li>
    <li><h3><a href="/cli/#pack-a-project">Project and task packs</a></h3><p>Collect selected files into one document, or give the task pack a query and estimated-token budget.</p></li>
-   <li><h3><a href="/templates/">Templates</a></h3><p>Choose how a project pack is laid out with a built-in or custom template.</p></li>
+   <li><h3><a href="/templates/">Templates</a></h3><p>Compare the two built-in pack layouts and learn how to validate a custom template.</p></li>
    <li><h3><a href="/docs/map-mode/">Explore with map</a></h3><p>Find a declaration, inspect its relationships and read the exact source for its ID.</p></li>
   </ul>
   {tour()}

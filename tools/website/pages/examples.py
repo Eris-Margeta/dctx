@@ -123,7 +123,7 @@ def templates() -> tuple[str, list]:
 <p class="lede">The dctx Template System (DTS) defines the text <code>dctx pack</code> prints. dctx {VERSION} ships two built-in templates; both are shown here with their real output on the sample project.</p></div>
 <section class="sec" aria-labelledby="which-h"><h2 id="which-h">Which template pack uses</h2>
 <p><code>dctx pack</code> renders the <b>default</b> template; <code>--tree-stamps=on</code> selects the <b>stamped</b> one, the 1.0.0 text. {src("crates/dctx-template/src/legacy_output.rs", "legacy_output.rs", sel_line)}
-<code>dctx template build &lt;PATH&gt;</code> parses and validates a template file and prints its compiled plan; with <code>--output PATH</code> it writes the plan. <code>dctx template list</code> lists explicit compiled plans. The 1.1.0 <code>pack</code> command has no option that selects a compiled plan, so this page shows no third, custom template.</p>
+<code>dctx template build &lt;PATH&gt;</code> parses and validates a template file and prints its compiled plan; with <code>--output PATH</code> it writes the plan. <code>dctx template list</code> lists explicit compiled plans. The {VERSION} <code>pack</code> command has no option that selects a compiled plan, so this page shows no third, custom template.</p>
 {term(transcript(t_def) + '<span class="ln gap"></span>' + transcript(t_stamp), "dctx template build")}
 </section>
 <section class="sec" aria-labelledby="diff-h"><h2 id="diff-h">What changes between them</h2>
