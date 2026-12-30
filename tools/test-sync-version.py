@@ -89,6 +89,8 @@ class SyncVersionTests(unittest.TestCase):
         self.assertIn("`9.8.7` engine via", facts)
         self.assertNotIn("@tejl/dctx@9.8.7", facts)
         self.assertIn("TAG=v9.8.7", (self.root / "docs/START.md").read_text())
+        scan = tomllib.loads((self.root / "crates/dctx-map-scan/Cargo.toml").read_text())
+        self.assertEqual(scan["dev-dependencies"]["dctx-map-segment"]["version"], "=9.8.7")
         host = self.root / "tools/evidence-host"
         manifest = tomllib.loads((host / "Cargo.toml").read_text())
         self.assertEqual(manifest["package"]["version"], "0.1.0")

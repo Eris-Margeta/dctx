@@ -129,10 +129,11 @@ for relative, (pattern, replacement) in patterns.items():
         for line in after.splitlines(keepends=True):
             if line.startswith("["):
                 section = line.strip()
-            if "dependencies]" in section and "dev-dependencies]" not in section and "path = " in line:
+            if "dependencies]" in section and "path = " in line:
                 dep = tomllib.loads(line)
                 spec = next(iter(dep.values()))
-                if (path.parent / spec["path"]).resolve() in local_dirs:
+                # Keep versionless test paths versionless, but advance existing exact pins.
+                if "version" in spec and (path.parent / spec["path"]).resolve() in local_dirs:
                     line = re.sub(r'version = "[^"]+"', f'version = "={version}"', line)
             lines.append(line)
         after = "".join(lines)
