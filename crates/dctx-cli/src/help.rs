@@ -80,6 +80,7 @@ Usage: dctx <COMMAND> [OPTIONS]
        dctx evidence [--place PATH] --range FILE START END [--max-bytes N] [--excerpt]
        dctx evidence [--place PATH] --declaration FILE SYMBOL [--max-bytes N] [--excerpt]
        dctx evidence [--place PATH] --request - | --stdio
+       dctx evidence [--place PATH] --find-fn DIR NAME [--max-bytes N]
        dctx pack [PATH] [--output PATH] [--clipboard] [--json]
        dctx pack [PATH] --for <TEXT> [--budget TOKENS]
        dctx map <map|find|neighbors|explain|read|skeleton|grep|hubs|path|export> [--json]

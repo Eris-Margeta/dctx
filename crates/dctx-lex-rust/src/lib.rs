@@ -9,7 +9,7 @@
 mod adapters;
 pub mod domain;
 
-pub use adapters::extract;
+pub use adapters::{extract, plain_functions};
 pub use domain::{
     Completion, Confidence, Coverage, Declaration, DeclarationKind, Extraction, Implementation,
     ImportKind, Limits, Precision, RawImport, RawReference, ReferenceKind, Refusal, SourceSpan,

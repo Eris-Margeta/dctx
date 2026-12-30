@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //! Synchronous orchestration. No directory discovery or ambient cache is hidden here.
 
+mod find;
 mod input;
 mod packet;
 mod proof;
@@ -12,6 +13,7 @@ use input::{Capture, Facts, Work};
 use packet::Packet;
 use std::time::Instant;
 
+pub use find::{FunctionMatch, FunctionScan, FunctionSource, find_function};
 pub use transfer::Channel;
 pub use wire::{Reply, Stream};
 

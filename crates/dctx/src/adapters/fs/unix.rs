@@ -78,6 +78,29 @@ fn file_bytes_limit(limit: u64) -> CoreError {
 }
 
 impl FsSource {
+    /// Pin one directory for a batch of authorized reads. Reject a grant for
+    /// any other parent. Each open still checks file type, size and links.
+    /// # Errors
+    /// The directory and each file must be reachable through confined handles.
+    pub fn directory_reader(
+        &self,
+        path: &RelativePath,
+    ) -> Result<impl Fn(&ReadGrant, u64) -> Result<Vec<u8>, CoreError> + use<>, CoreError> {
+        let directory = self.directory(path)?;
+        let prefix = path.as_str().to_owned();
+        Ok(move |grant: &ReadGrant, cap| {
+            let (parent, name) = grant
+                .path()
+                .as_str()
+                .rsplit_once('/')
+                .unwrap_or(("", grant.path().as_str()));
+            if parent != prefix {
+                return Err(CoreError::PolicyDenied);
+            }
+            read_content(&directory, name, cap)
+        })
+    }
+
     fn directory(&self, path: &RelativePath) -> Result<File, CoreError> {
         let mut directory = self.directory.try_clone().map_err(map_io)?;
         if !path.is_root() {
@@ -272,16 +295,20 @@ impl Source for FsSource {
 
     fn read(&self, grant: &ReadGrant, max_bytes: u64) -> Result<Vec<u8>, CoreError> {
         let (parent, name) = self.parent(grant.path())?;
-        let file = open_content(&parent, &name, max_bytes)?;
-        let mut bytes = Vec::new();
-        file.take(max_bytes.saturating_add(1))
-            .read_to_end(&mut bytes)
-            .map_err(map_io)?;
-        if bytes.len() as u64 > max_bytes {
-            return Err(file_bytes_limit(max_bytes));
-        }
-        Ok(bytes)
+        read_content(&parent, &name, max_bytes)
     }
+}
+
+fn read_content(parent: &File, name: &str, max_bytes: u64) -> Result<Vec<u8>, CoreError> {
+    let file = open_content(parent, name, max_bytes)?;
+    let mut bytes = Vec::new();
+    file.take(max_bytes.saturating_add(1))
+        .read_to_end(&mut bytes)
+        .map_err(map_io)?;
+    if bytes.len() as u64 > max_bytes {
+        return Err(file_bytes_limit(max_bytes));
+    }
+    Ok(bytes)
 }
 
 #[allow(

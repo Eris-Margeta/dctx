@@ -3,6 +3,8 @@
 //! Implements PARSERS-v1 "Refuse oversized input before allocating an AST" and C05.
 //! Uses proc-macro2/syn on a dedicated bounded-stack worker thread per file, so the
 //! per-thread span map is released and deep input cannot exhaust the caller's stack.
+mod finder;
+pub use finder::plain_functions;
 mod nesting;
 mod spans;
 mod syntax;

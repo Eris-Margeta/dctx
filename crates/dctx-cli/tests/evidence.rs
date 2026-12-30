@@ -605,3 +605,66 @@ fn an_open_session_never_reads_from_a_replacement_root() {
     fixture.write("src/lib.rs", PRIVATE);
     assert_eq!(opened.read("src/lib.rs", 512), Err(Reason::Unavailable));
 }
+
+#[test]
+fn function_search_has_a_narrow_typed_scope_and_no_partial_answers() {
+    let f = Fixture::new();
+    f.write("README.md", "# a");
+    f.write(
+        "src/docs.rs",
+        "/*\npub fn a() {}\n*/\nconst X:&str=r#\"\npub fn a() {}\n\"#;\n",
+    );
+    f.write(
+        "src/m.rs",
+        "mod m {\npub fn a() {}\n}\nmacro_rules! x { () => {\npub fn a() {}\n} }\n",
+    );
+    let run = || {
+        f.command()
+            .args(["--find-fn", "src", "a"])
+            .output()
+            .unwrap()
+    };
+    let hit = run();
+    check_exit(&hit, 0);
+    assert_eq!(hit.stdout, b"src/lib.rs\npub fn a() {}\n");
+    f.write("src/copy.rs", RANGE_SOURCE);
+    let ambiguous = run();
+    check_exit(&ambiguous, 1);
+    assert!(ambiguous.stdout.is_empty());
+    assert!(String::from_utf8_lossy(&ambiguous.stderr).contains("Ambiguous"));
+    f.write("src/.gitignore", "copy.rs\n");
+    f.write("src/nested/.gitignore", "blocked.rs\n");
+    f.write("src/nested/blocked.rs", RANGE_SOURCE);
+    assert_eq!(run().stdout, hit.stdout);
+    f.write(".dctxignore", "src/lib.rs\n");
+    let hidden = run();
+    check_exit(&hidden, 1);
+    assert!(hidden.stdout.is_empty());
+}
+
+#[test]
+fn discovery_rejects_bad_roots_links_truncation_and_invalid_input() {
+    let f = Fixture::new();
+    for args in [
+        vec!["--find-fn", "../src", "a"],
+        vec!["--find-fn", "src", "a", "--max-bytes", "5"],
+        vec!["--find-fn", "src", "a\nb"],
+        vec!["--find-fn", "src", "a", "--excerpt"],
+    ] {
+        let response = f.command().args(args).output().unwrap();
+        assert!(!response.status.success());
+        assert!(response.stdout.is_empty());
+    }
+    let run = || {
+        f.command()
+            .args(["--find-fn", "src", "a"])
+            .output()
+            .unwrap()
+    };
+    f.write("src/broken.rs", "pub fn a() {");
+    check_exit(&run(), 1);
+    f.write("src/broken.rs", "");
+    std::os::unix::fs::symlink("lib.rs", f.temp.path().join("project/src/link.rs")).unwrap();
+    check_exit(&run(), 1);
+    assert!(run().stdout.is_empty());
+}

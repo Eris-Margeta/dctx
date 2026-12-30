@@ -109,3 +109,60 @@ impl EvidenceSource for EvidenceDirectory {
         self.checked().map(|_| 0)
     }
 }
+
+impl dctx::evidence::FunctionSource for EvidenceDirectory {
+    fn walk_rust(
+        &mut self,
+        root: &str,
+        scan: &mut dctx::evidence::FunctionScan<'_>,
+    ) -> Result<(), Reason> {
+        use dctx_core::{datatypes::NodeType, filter, ItemContext};
+        let source = self.checked()?;
+        let root = RelativePath::parse(root).map_err(|_| Reason::Invalid)?;
+        let mut stack = vec![(root, 0, None)];
+        while let Some((dir, depth, inherited)) = stack.pop() {
+            scan.visit(depth)?;
+            let entries = source.entries(&dir).map_err(|_| Reason::Unavailable)?;
+            // Share only inside this traversal. Reload when a nested rule file
+            // occurs. A selected hit is independently reauthorized on release.
+            let rules = match inherited {
+                Some(parent) if !entries.iter().any(|e| e.name == ".gitignore") => parent,
+                _ => std::rc::Rc::new(policy(source, &format!("{}/_", dir.as_str()))?.policy()),
+            };
+            let read = source
+                .directory_reader(&dir)
+                .map_err(|_| Reason::Unavailable)?;
+            for item in entries {
+                scan.visit(depth)?;
+                let directory = item.kind == NodeType::Directory;
+                if !directory && !item.name.ends_with(".rs") {
+                    continue;
+                }
+                let path = dir.child(&item.name).map_err(|_| Reason::Incomplete)?;
+                if filter::has_git_segment(path.as_str())
+                    || filter::is_secret_shaped_name(path.name())
+                {
+                    continue;
+                }
+                let decision = rules.decide(&ItemContext {
+                    relative_path: path.as_str(),
+                    name: &item.name,
+                    is_directory: directory,
+                    debug_mode: false,
+                });
+                if decision != FileHandlingDecision::Include {
+                    continue;
+                }
+                if directory {
+                    stack.push((path, depth + 1, Some(std::rc::Rc::clone(&rules))));
+                } else {
+                    let grant =
+                        ReadGrant::authorize(&path, decision, true).ok_or(Reason::Unavailable)?;
+                    let bytes = read(&grant, scan.file_cap()).map_err(|_| Reason::Unavailable)?;
+                    scan.inspect(path.as_str(), bytes)?;
+                }
+            }
+        }
+        self.checked().map(|_| ())
+    }
+}

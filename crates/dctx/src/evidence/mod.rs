@@ -10,6 +10,7 @@ mod ports;
 
 pub use adapters::managed::ManagedFacts;
 pub use application::{Channel, EvidenceSession, Reply, Statistics, Stream};
+pub use application::{FunctionMatch, FunctionScan, FunctionSource, find_function};
 pub use domain::accounting;
 pub use domain::delivery;
 pub use domain::{
