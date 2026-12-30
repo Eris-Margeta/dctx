@@ -52,6 +52,7 @@ mentions = [
     ("docs/MODALITIES.md", RELEASE_LINK, 1),
     ("docs/MODALITIES.md", GIT_TAG_PIN, 1),
     ("docs/START.md", RELEASE_LINK, 1),
+    ("docs/START.md", r"(?m)(^TAG=v)" + V + r"()", 1),
     ("docs/VERIFYING.md", r"(?m)(^TAG=v)" + V + r"()", 1),
     ("docs/README.md", r"(current\s+release is\s+v?)" + V + r"()", 1),
     ("packages/go/README.md", RELEASE_LINK, 1),
@@ -79,6 +80,10 @@ mentions = [
     ("tools/website/data/facts.json", r'(?m)(^ "version": ")' + V + r'(")', 1),
     ("tools/website/data/facts.json", r'(?m)(^ "release_tag": "v)' + V + r'(")', 1),
     ("tools/website/data/facts.json", RELEASE_LINK, 1),
+    # Go uses the pinned source checkout. npm has its own publication gate:
+    # never advertise a registry release just because the engine version moved.
+    ("tools/website/data/facts.json", r"(`v)" + V + r"(` source checkout)", 3),
+    ("tools/website/data/facts.json", r"(matching `)" + V + r"(` engine via)", 3),
     ("tools/website/data/facts.json", r'(tag = \\"v)' + V + r'(\\")', 1),
 ]
 for npm_platform in ("darwin-arm64", "darwin-x64", "linux-arm64", "linux-x64"):

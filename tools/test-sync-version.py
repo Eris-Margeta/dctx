@@ -84,6 +84,11 @@ class SyncVersionTests(unittest.TestCase):
         snapshot = self.snapshot()
         self.run_sync("--write")
         self.assertEqual(self.snapshot(), snapshot, "--write must be idempotent")
+        facts = (self.root / "tools/website/data/facts.json").read_text()
+        self.assertIn("`v9.8.7` source checkout", facts)
+        self.assertIn("`9.8.7` engine via", facts)
+        self.assertNotIn("@tejl/dctx@9.8.7", facts)
+        self.assertIn("TAG=v9.8.7", (self.root / "docs/START.md").read_text())
         host = self.root / "tools/evidence-host"
         manifest = tomllib.loads((host / "Cargo.toml").read_text())
         self.assertEqual(manifest["package"]["version"], "0.1.0")
