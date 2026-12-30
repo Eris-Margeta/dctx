@@ -19,6 +19,11 @@ pub(crate) const PARSER: &str = dctx_lex_rust::PARSER_ID;
 pub(crate) const PARSER: &str = "unavailable";
 
 #[cfg(feature = "syntax-rust")]
+pub(crate) const REVISION: u32 = dctx_lex_rust::PARSER_REVISION;
+#[cfg(not(feature = "syntax-rust"))]
+pub(crate) const REVISION: u32 = 0;
+
+#[cfg(feature = "syntax-rust")]
 pub(crate) fn parse(bytes: &[u8]) -> Result<Vec<Declaration>, Reason> {
     use dctx_lex_rust::{Completion, Coverage, Limits, Precision, extract};
     let facts = extract(bytes, &Limits::narrowed(bytes.len(), 256, 10_000))

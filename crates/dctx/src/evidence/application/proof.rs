@@ -45,6 +45,8 @@ pub(super) struct Witness<'a> {
     pub method: &'static str,
     pub producer: &'static str,
     pub revision: &'static str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub parser_revision: Option<u32>,
     pub environment: Option<&'static str>,
     pub inputs: [&'a str; 1],
     pub issuer: &'static str,
@@ -75,6 +77,7 @@ pub(super) fn prove<'a>(
         method: "read",
         producer: "dctx",
         revision: crate::FACADE_VERSION,
+        parser_revision: None,
         environment: None,
         inputs: [&file.object],
         issuer: "local",
@@ -124,6 +127,7 @@ pub(super) fn prove<'a>(
     if c.needs_syntax() {
         witness.method = "syntax";
         witness.producer = syntax::PARSER;
+        witness.parser_revision = Some(syntax::REVISION);
         witness.environment = Some("file-local-unexpanded");
     }
     if end > file.text.len() {

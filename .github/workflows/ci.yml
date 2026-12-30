@@ -118,6 +118,12 @@ jobs:
       - name: Clippy
         run: cargo clippy --workspace --locked --exclude dctx-desktop --exclude dctx-desktop-api --all-targets -- -D warnings
 
+      - name: Optional sealed input and delta replay
+        run: |
+          cargo fmt --manifest-path tools/evidence-host/Cargo.toml -- --check
+          cargo clippy --locked --manifest-path tools/evidence-host/Cargo.toml --all-targets -- -D warnings
+          cargo test --locked --manifest-path tools/evidence-host/Cargo.toml
+
       - name: Rust documentation
         env:
           RUSTDOCFLAGS: -D warnings

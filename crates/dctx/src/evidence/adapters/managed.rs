@@ -123,16 +123,12 @@ impl ManagedFacts {
         epoch: u64,
     ) -> Result<(String, String), Reason> {
         let slot = identity(&[self.binding.as_bytes(), path.as_bytes()])?;
-        #[cfg(feature = "syntax-rust")]
-        let revision = dctx_lex_rust::PARSER_REVISION;
-        #[cfg(not(feature = "syntax-rust"))]
-        let revision = 0u32;
         let key = identity(&[
             slot.as_bytes(),
             object.as_bytes(),
             &epoch.to_le_bytes(),
             PARSER.as_bytes(),
-            &revision.to_le_bytes(),
+            &super::syntax::REVISION.to_le_bytes(),
             b"decl-v1-nesting256-records10000",
         ])?;
         Ok((slot, key))

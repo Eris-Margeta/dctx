@@ -23,6 +23,12 @@ evidence-check: architecture-check fmt-check
     cargo clippy --locked --offline -p dctx -p dctx-cli --all-targets -- -D warnings
     cargo test --locked --offline -p dctx -p dctx-cli
 
+# Verify the optional host without adding host dependencies to the standalone CLI.
+evidence-host-check:
+    cargo fmt --manifest-path tools/evidence-host/Cargo.toml -- --check
+    cargo clippy --locked --offline --manifest-path tools/evidence-host/Cargo.toml --all-targets -- -D warnings
+    cargo test --locked --offline --manifest-path tools/evidence-host/Cargo.toml
+
 # Fetch the pinned Holy Trinity Testing CLI, Bend 2 sources and TLC jar into target.
 trinity-prepare:
     bash scripts/holy-trinity.sh --prepare

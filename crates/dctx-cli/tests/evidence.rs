@@ -280,6 +280,9 @@ fn declaration_requires_a_supported_language_and_a_qualified_symbol() {
             .expect("declaration command")
     };
     let frame = response(&select("src/lib.rs", "outer::a"), 0, "ready");
+    assert!(frame["witnesses"][0]["parser_revision"]
+        .as_u64()
+        .is_some_and(|r| r > 0));
     let content = frame["fragments"][0]["content"].as_str().expect("source");
     assert!(content.contains(declaration));
     assert!(!content.contains("mod other"));
