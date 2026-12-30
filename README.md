@@ -3,7 +3,7 @@
 <h1 align="center">dctx</h1>
 
 <p align="center">
-  <img src="docs/assets/dctx-header.svg" alt="dctx - context, engineered" width="100%">
+  <img src="docs/assets/dctx-header.svg" alt="dctx" width="100%">
 </p>
 
 <p align="center">
@@ -25,6 +25,8 @@
 </p>
 
 <p align="center">
+  <a href="#source-evidence">Source evidence</a> •
+  <a href="#holy-trinity-testing">Holy Trinity Testing</a> •
   <a href="#start-and-choose-your-path">Choose your path</a> •
   <a href="#which-mode">Which mode?</a> •
   <a href="#the-core-belief-prompt-processing-efficiency">Philosophy</a> •
@@ -39,8 +41,8 @@
 </p>
 
 <p>
-  <strong>dctx turns any folder into the smallest correct context for a task, offline, with byte-stable output that prompt caches can reuse.</strong><br>
-  dctx is an advanced tool with several ways to use it. Used well, it cuts irrelevant text from selected tool answers. It does not save tokens by default; savings depend on a system reusing byte-identical, prefix-stable context. Extra calls can add tokens. If you are new, follow the safe path: one project, the system binary, direct CLI commands. Measure before you change anything.
+  <strong>Deterministic Evidence and Context Engine</strong><br>
+  dctx retrieves exact source bytes and assembles bounded project context locally. Use it from the terminal, pass its output to an agent, or embed the engine in your own tool.
 </p>
 
 ---
@@ -51,13 +53,21 @@ reuse one index. Measure the payoff on your own workload.
 
 Run `dctx agent-setup --format agents` (or `--format claude`) for short rules to paste into `AGENTS.md` or `CLAUDE.md`.
 
+## Holy Trinity Testing
+
+Can a receiver reuse a fragment after its context resets? dctx uses
+[Holy Trinity Testing](https://github.com/Eris-Margeta/holy-trinity-testing)
+to check questions like this. **TLA+** explores event orderings, **Lean 4**
+proves rules for reuse and accounting, and **Bend 2** predicts outcomes that
+Rust tests replay. Each check has a deliberately broken case that must fail.
+See the [models and local commands](docs/formal/dctx-evidence/README.md)
+to run `just trinity`.
+
 ## Project status
 
-**dctx is not yet stable and not enterprise-ready.** It has been in development since January 2026. Until version 2.0, expect breaking changes often. AI providers keep changing how they optimize context on their side; dctx adapts to those changes quickly, but not in real time. Stability is the goal of 2.0, and the project is working toward it: we see an ultimate solution to this problem, and we are denoising it.
-
-dctx began as an internal tool that was never meant to be open-sourced, so parts of it are still messy. It was opened up because colleagues who rely on it needed it in the open, and development continues in public.
-
-The founding promise is zero dependencies. Today dctx still has dependencies. The goal is to become the single best context management tool.
+**dctx is not yet stable and not enterprise-ready.** Until version 2.0,
+expect breaking changes. Pin the version when using dctx in scripts or tooling.
+See the [changelog](CHANGELOG.md) for compatibility changes.
 
 ### CI status
 
@@ -225,6 +235,9 @@ pub struct Order {
 
 ## Which mode?
 
+- [Exact source evidence](docs/EVIDENCE.md) retrieves a known byte range with its source location and identity.
+- [Named context](docs/CONTEXT.md) gathers the source for a file, symbol name or stable ID and a bounded set of related records.
+- [Project and task packs](#what-the-output-looks-like) collect selected files or lexical matches into a document. [Templates](docs/design/contracts/DTS-v2.md) control the layout of project packs.
 - [CLI and one-off chat](docs/MODALITIES.md#human-one-off-pack-to-clipboard): pack selected source for a prompt or use the interactive terminal.
 - [Agents, short tasks](docs/MODALITIES.md#short-agent-task-grep-can-be-enough): compare with grep plus narrow file reads first.
 - [Agents, long sessions and huge trees](docs/MODALITIES.md#huge-trees-scope-before-indexing): scope the root, find symbols and read exact source.
@@ -250,17 +263,18 @@ Historical cold indexing of six benchmark corpora took dctx 0.13–1.20 s on one
 
 ## Start and choose your path
 
+dctx is an advanced tool with several ways to use it. Used well, it cuts irrelevant text from selected tool answers. It does not save tokens by default; savings depend on a system reusing byte-identical, prefix-stable context. Extra calls can add tokens. If you are new, follow the safe path: one project, the system binary, direct CLI commands. Measure before you change anything.
+
 [What dctx is](docs/START.md), [four user paths](docs/START.md#choose-your-path),
 [responsibilities](docs/START.md#responsibilities), and
 [two scopes, one binary](docs/START.md#two-scopes-one-binary) explain setup and
 ownership. The [documentation index](docs/README.md) groups modalities, scopes,
 engine behavior, reference material, trust and evaluator evidence.
 
-“Smallest correct context” is the goal: selection is lexical and bounded, not a
-proof of task completeness or a mathematical minimum. Large folders need scoped
-roots; budgets bound answers, not scans. Provider cache hits and whole-session
-savings must be measured. See [current limits](docs/MODALITIES.md) and the
-[specification and roadmap](docs/SPEC.md).
+Selection ranks lexical matches and returns context within the requested budget.
+Use a scoped root for large folders because answer budgets limit output size.
+Measure provider cache hits and whole-session cost on your workload. See the
+[current limits](docs/MODALITIES.md) and [specification](docs/SPEC.md).
 
 ## The core belief: prompt-processing efficiency
 
@@ -285,6 +299,17 @@ dctx map skeleton hello.py
 Use the [safe path](docs/START.md#safe-path-in-ten-minutes) or the
 [runnable pack and map example](examples/README.md). For repeated agent work,
 see [Map mode: context for agents](docs/guides/MAP-MODE.md).
+
+## Source evidence
+
+Use a [source build](#from-source) with the evidence command. From a project root
+containing a `src/lib.rs` file of at least 14 bytes, read bytes 0 through 13:
+
+```sh
+dctx evidence --place . --range src/lib.rs 0 14 --max-bytes 8192
+```
+
+See the [evidence command guide](docs/EVIDENCE.md) for range semantics and limits.
 
 ## Map mode: context for agents
 
@@ -368,6 +393,7 @@ Usage: dctx <COMMAND> [OPTIONS]
        dctx pack [PATH] [--output PATH] [--clipboard] [--json]
        dctx pack [PATH] --for <TEXT> [--budget TOKENS]
        dctx map <map|find|neighbors|explain|read|skeleton|grep|hubs|path> [--json]
+       dctx evidence --place PATH --range FILE START END [--max-bytes N]
        dctx context TARGET [--place PATH] [--budget N] [--json] [--session ID --dedupe]
        dctx rpc
        dctx read <TARGET> [OPTIONS]

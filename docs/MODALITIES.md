@@ -19,8 +19,15 @@ provider caching can change its billed cost. Count both calls and session tokens
 
 ## Choose by task
 
+The v1.3.2 release provides pack, map and named context. The source tree adds
+[exact evidence](EVIDENCE.md) for a known range, file-local Rust declaration or
+direct containment relation. It runs locally and can be called from the CLI
+or embedded through `dctx::evidence`.
+
 | Your situation | Start here | Avoid it when |
 |---|---|---|
+| Verify an exact source claim | [Evidence](EVIDENCE.md) on the known path and range or declaration | You need discovery first or the claim depends on compiler resolution |
+| Gather context near one file or symbol | [Named context](CONTEXT.md) with a scoped place and estimated-token budget | You need a particular byte interval or an exact proof of a relation |
 | Human, one-off chat | `dctx pack . --clipboard` | The selected tree is too large to paste or contains irrelevant material |
 | Short agent task | Grep, then read the matching file or lines | Add dctx only if a focused query saves enough work to cover setup and extra turns |
 | Long agent session / big files | `find` → `read --json`, with `skeleton` for orientation | The needed file is already small or a grep plus narrow read gives the same answer |

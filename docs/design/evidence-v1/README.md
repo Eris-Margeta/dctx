@@ -2,7 +2,7 @@
 <!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
 # Evidence packets for dctx
 
-**Proposed contract, revision 1. No new operation here is shipped.** This is an additive design for a developer with a folder, a CLI client or an embedded agent. Version 1 of this proposal is independent of the product version. Existing [named context](../../CONTEXT.md), [RPC](../../protocol/README.md), pack, map and desktop behavior stay intact.
+**Target contract, revision 1.** See the [source guide](../../EVIDENCE.md) for the subset implemented in this checkout. The design includes capabilities and performance gates beyond the current executable. Version 1 of this proposal is independent of the product version. Existing [named context](../../CONTEXT.md), [RPC](../../protocol/README.md), pack, map and desktop behavior stay intact.
 
 Start with a question that can be checked. For example, “Does this public entry point still call the old writer?” A ranked snippet can show the old writer. To establish the call, the reader also needs the right caller, the call site, a binding to the right declaration under the chosen build settings and evidence that none of the relevant names were hidden. If two writers match, return the ambiguity. If an editor adds a second writer, invalidate the old unique binding even if the caller's bytes never change.
 

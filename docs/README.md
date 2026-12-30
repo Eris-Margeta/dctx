@@ -2,10 +2,11 @@
 <!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
 # dctx documentation
 
-Start with [What dctx is](START.md). Choose a workflow before adding tools;
-measure whole sessions against grep plus file reads. The current release is
-1.3.2. Pages marked **coming** describe future documentation or features and
-have no page link; specifications also include planned behavior.
+dctx is the Deterministic Evidence and Context Engine. Start with
+[What dctx is](START.md) and choose a workflow that fits your task. The current
+release is v1.3.2. The [exact source evidence guide](EVIDENCE.md) identifies
+features that require a current source build. Design documents also cover
+proposed behavior.
 
 ## Start
 
@@ -17,6 +18,8 @@ have no page link; specifications also include planned behavior.
 
 ## Modalities
 
+- [Exact source evidence](EVIDENCE.md) explains bounded byte ranges, Rust declarations and JSON packets.
+- [Named context](CONTEXT.md) gathers source and related records for a file or symbol.
 - [CLI](MODALITIES.md#human-one-off-pack-to-clipboard): terminal, clipboard and shell workflows.
 - [Agents](MODALITIES.md#choose-by-task): short tasks, repeated source reads and huge-tree scoping.
 - ACP: **coming**.
@@ -91,7 +94,8 @@ own status; inclusion here does not certify that its entire design is implemente
 - [Byte-stability evidence](research/stability-20261105/REPORT.md): measured answer bytes, scope and reproduction.
 - [Security](../SECURITY.md) and [privacy guarantees](ADR-014-Privacy-Guarantees-and-Ignore-Semantics.md): reporting and filesystem boundaries.
 - Reproducible builds and signature verification page (`VERIFYING.md`): **coming**; current [release procedure](../RELEASING.md) and [testing](TESTING.md) cover existing checks.
-- [Philosophy](WHY-DCTX.md) and [testable constraints](SPEC.md#2-the-core-belief-prompt-processing-efficiency); dedicated `PHILOSOPHY.md`: **coming**.
+- [Why dctx exists](WHY-DCTX.md), [engine philosophy](PHILOSOPHY.md) and [testable constraints](SPEC.md#2-the-core-belief-prompt-processing-efficiency).
+- [Holy Trinity Testing](TESTING.md#holy-trinity-testing) describes the evidence models and implementation replay.
 - [Cache model](formal/dctx-cache/README.md) and [plugin models](formal/dctx-plugins/README.md): formal validation and mutation gates.
 - [Support](../SUPPORT.md), [license](../LICENSE), [maintenance](../MAINTENANCE.md) and [trademark](../TRADEMARK.md): project terms and help.
 

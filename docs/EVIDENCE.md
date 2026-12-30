@@ -1,0 +1,240 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+# Exact source evidence
+
+dctx is the Deterministic Evidence and Context Engine. The evidence command
+returns a bounded source packet for a claim you can specify exactly. Use it
+when a reviewer needs the bytes, their location, and the basis on which dctx
+selected them. Use [map](guides/MAP-MODE.md) to discover candidates, [named
+context](CONTEXT.md) to gather related records, or [packs and templates](../README.md#which-mode)
+to prepare a document.
+
+The examples require the current [source build](../README.md#from-source) with
+evidence and Rust syntax support. The v1.3.2 release archives and wrappers
+using those binaries predate this command. Run `dctx evidence --help` against
+the binary you intend to use.
+
+## Try it in a temporary project
+
+These shell examples use the same disposable project and leave the installed
+binary and existing project files alone. Run them in one shell after building
+dctx and making its executable available as `dctx`.
+
+```sh
+demo=$(mktemp -d)
+mkdir -p "$demo/project/src"
+printf 'pub fn a() {}\nmod outer {\n    pub fn b() {}\n}\n' > "$demo/project/src/lib.rs"
+cd "$demo/project"
+dctx evidence --place . --range src/lib.rs 0 14 --max-bytes 8192
+dctx evidence --place . --declaration src/lib.rs 'outer::b' --max-bytes 8192
+```
+
+The first command returns the first line including its LF. Offsets are
+zero-based UTF-8 bytes and the end is exclusive. A range may be empty. A range
+past EOF is unknown and a split UTF-8 character is invalid. The second command
+returns the source span of the unique file-local Rust declaration. Use
+`outer::b` to qualify the declaration by its enclosing scope.
+
+| Claim | Required JSON fields in addition to `id` and `kind` | What it establishes |
+|---|---|---|
+| `range` | `path`, `start`, `end` | Exact bytes at that interval in an authorized UTF-8 file. No syntax extraction. |
+| `declaration` | `path`, `symbol` | A unique file-local Rust syntax declaration with its source location. |
+| `relation` | `path`, `from`, `edge`, `to` | One direct syntactic `contains` edge between named declarations in one Rust file. |
+
+The supported relation is about lexical containment. It provides no compiler
+binding, call resolution, macro expansion, cross-file inference, or proof of
+repository-wide presence or absence. An ambiguous declaration or insufficient
+parser coverage blocks the claim.
+
+## Build a packet from explicit claims
+
+Send one UTF-8 JSON request on stdin with `--request -`. Every claim is
+required. Request and claim IDs use 1–128 ASCII letters, digits, dots,
+underscores or hyphens. The command accepts at most 64 claims with distinct
+IDs. Paths are relative to the selected root. Absolute paths, parent traversal
+and path aliases are refused.
+
+The following request asks for a direct containment witness for the two
+declarations in the temporary example. The packet carries source for the
+parent and cites both occurrences and the child site.
+
+```sh
+dctx evidence --place . --request - <<'JSON'
+{"v":1,"id":"q1","op":"packet","source":{"mode":"captured"},"claims":[{"id":"inside","kind":"relation","path":"src/lib.rs","from":"outer","edge":"contains","to":"outer::b"}],"limits":{"wire_bytes":8192,"expanded_bytes":8192},"delivery":"full"}
+JSON
+```
+
+One-shot requests return one compact JSON frame with a final LF. A
+`ready` packet includes the following parts.
+
+- `pin` identifies the bytes in the captured input. `projection` identifies
+  the paths and source epoch used for that input. Treat both as opaque
+  identifiers. A pin cannot grant file access or fetch source.
+- `guarantee` names the capture mode. `coverage: "complete"` refers to the
+  required claims in this packet and their consulted inputs.
+- `claims` ties each satisfied request to its witness and fragment IDs.
+  `witnesses` carry the method, producer, revision, input object identifiers
+  and exact source occurrences. A containment witness also records an edge and
+  its site. Raw range witnesses require no parser.
+- `fragments` contain the full text, its stable payload ID, and citations
+  linking it to byte and line intervals. The content starts with a
+  `path:first-last` location line followed by the exact excerpt. Byte
+  intervals are half-open and line numbers are one-based. Identical required
+  fragments can share a payload inside the packet.
+- The packet reports `omissions`, `objective`, `optimality` and
+  `evaluations`. The current CLI assembles the required representation for
+  these file-local claims. Its result does not establish a globally minimal
+  context for a task.
+
+Consumers should validate the version, status and correlation ID, then resolve
+each required claim's witness and fragment references before using the data.
+Keep citations and producer information when displaying excerpts. Treat an
+unknown status or an unanswered claim as unusable evidence.
+
+## Source guarantees and budgets
+
+`captured` uses each authorized file as read during the operation. A
+multi-file read is not an atomic filesystem snapshot. `strict_live` rereads
+the same authorized files before returning and refuses changed bytes. The
+verification ends with the request and offers no lock on a live editor or
+filesystem. Supplying `source.pin` asks the engine to match the supplied
+identity against freshly captured inputs. A mismatch is stale. Historical
+versions cannot be reopened by pin alone. A sealed source requires a
+qualified host source capability and is unavailable for the ordinary
+directory CLI.
+
+Both `wire_bytes` and `expanded_bytes` apply to the entire encoded packet,
+including escaped text, citations and LF. They match when delivery is full.
+The shortcut `--max-bytes` sets both caps and defaults to 8192. The protocol
+caps request bodies and frame budgets at 1 MiB. Source reads are also bounded
+separately, with up to 8 MiB per file and 16 MiB total by default.
+Even a tiny range may require reading the named file to verify its object
+identity. A text slice at an exact byte offset does not have a known model
+token count. The optional estimated-token cap uses
+`ceil(2 × encoded UTF-8 bytes / 7)`. Exact tokenizer limits require a
+host-provided counter.
+
+An unsatisfied required claim yields a `blocked` or `error` frame without
+partial source. For example, an unavailable file stays indistinguishable from
+a denied file. If the wire cap cannot hold the refusal, stdout stays empty and
+the process reports a bounded diagnostic. See the [exit-code contract](CLI-EXIT-CODES.md#evidence).
+
+## Repeated requests over stdio
+
+The evidence profile runs synchronously on stdin and stdout. It opens no
+listener and has its own v1 handshake. Send one JSON object per line, wait for
+`hello` to advertise the operations and claims, then send packets. The
+following batch sends `hello`, one strict request and `close`.
+
+```sh
+dctx evidence --place . --stdio <<'JSONL'
+{"v":1,"id":"hello","op":"hello"}
+{"v":1,"id":"q2","op":"packet","source":{"mode":"strict_live"},"claims":[{"id":"b","kind":"declaration","path":"src/lib.rs","symbol":"outer::b"}],"limits":{"wire_bytes":8192,"expanded_bytes":8192},"delivery":"full"}
+{"v":1,"id":"close","op":"close"}
+JSONL
+```
+
+Check each response. A successful close has status `closed`, and clean EOF
+also ends the process. Unsupported operations and ordinary packet refusals
+are reported in their reply frames. An unframeable reply ends the stream.
+This profile is separate from the [existing RPC protocol](protocol/README.md)
+used by Go, Python and Node wrappers.
+
+The command advertises full delivery. The same request may reuse compatible
+syntax facts in one process, but stdout still includes full selected
+fragments. There is no receiver acknowledgement or reset command in this
+profile. A cache hit means dctx reused local extraction work. Model-context
+residency and provider billing need separate evidence from the host.
+
+## Embedding the evidence engine
+
+Use the `dctx::evidence` facade in a source build. Start with
+`Session::evidence()` to reuse the existing session's permissions and
+ceilings, or supply an `EvidenceSource` to `EvidenceSession::new`. Bind
+one session to one project, principal, purpose and audience. Authorize
+each read, bump the source epoch on policy changes, and reject missing
+or uncertain authority. `packet` returns a complete frame. `respond`
+encodes a typed refusal when the claim cannot be satisfied.
+
+The [optional host example](../tools/evidence-host/README.md) shows how
+to bind a sealed input to a consent grant and revalidate it at the sink.
+The host provides the trusted clock, authorization decisions, current
+revision, and durable audit. No host dependency is required to use the CLI.
+
+For an authenticated receiver, `EvidenceSession::deliver` accepts an
+`allow_refs` request and a trusted `Channel`. The [executable example](../crates/dctx/tests/evidence_delivery.rs)
+covers a complete exchange.
+
+1. Register the scoped receiver in a fresh `ReceiverLedger` incarnation.
+   Scope includes its project, principal, session, window and destination.
+2. Transfer the first frame in full. An offer becomes acknowledgeable
+   only when the synchronous callback reports complete transfer. A
+   failed or uncertain send must be reconciled before retry.
+3. Use `ack` for the exact accepted subset on an authenticated channel.
+   A reference also needs an independent `LeaseVerifier` proof of current
+   reconstruction or active residency valid through the exclusive use
+   deadline. dctx checks it again just before release. The host must
+   enforce it at consumption under the same authorization guard.
+4. On eviction or context compaction, reset the grant and use the new epoch.
+   On reconnect, allocate a new incarnation. Delivery history is volatile.
+
+The wire ceiling covers the actual transfer. The expanded ceiling and
+estimated-token ceiling cover the complete representation with the
+referenced source restored. Exact token limits check both encodings.
+Provider charges belong to the separate `accounting` API. Missing usage
+stays unknown. A local fact hit or an acknowledgement earns no implicit
+billing discount.
+
+For hosts with alternative qualified witnesses, `planner::plan` accepts
+trusted issuer groups and explicit prerequisites. It measures the complete
+frame through the host's renderer and distinguishes a proven optimum from
+bounded search. The file-local CLI has one required witness per claim
+and only coalesces identical payloads.
+
+## Isolated managed storage
+
+The default `--storage ephemeral` creates no evidence disk cache. Opt in to
+`--storage managed` to retain bounded, complete file-local syntax facts across
+processes in the shared dctx cache ledger. The local adapter is for one trusted
+user. Give separate security principals separate private cache directories.
+Choose an absolute cache parent outside the project, with neither directory
+containing the other.
+
+The example uses a sibling directory in the temporary project setup. The first
+call extracts the declaration. The second call can reuse its facts. Both
+authorize and reread the source and return full evidence.
+
+```sh
+DCTX_CACHE_DIR="$demo/cache" dctx evidence --place . --storage managed --cache-max-bytes 1048576 --declaration src/lib.rs 'outer::b' --explain
+DCTX_CACHE_DIR="$demo/cache" dctx evidence --place . --storage managed --cache-max-bytes 1048576 --declaration src/lib.rs 'outer::b' --explain
+DCTX_CACHE_DIR="$demo/cache" dctx cache status
+```
+
+`--cache-max-bytes` can only lower the managed admission ceiling and is
+separate from `--max-bytes`. The managed partition accounts for retained
+facts under the shared quota. It does not retain source bodies, delivery
+receipts or provider state. A fact is eligible for reuse only after a fresh
+authorized read matches its file identity and compatible extraction settings.
+Managed storage problems surface as refusals. Select ephemeral mode explicitly
+when you want an independent read without that cache.
+
+`--explain` is available for one-shot commands and reports source read
+count and bytes, parser extractions, fact hits, and final wire and expanded
+bytes on stderr. A declaration cache hit reduces extraction work. It does not
+remove the source validation read. For cache administration see
+[cache and privacy](guides/MAP-MODE.md#index-cache-and-privacy).
+
+## Privacy and verification
+
+The directory CLI checks built-in exclusions and applicable ignore and
+omission rules before opening target content. It refuses protected names such
+as `.env`, the `.git` tree, metadata-only entries and symlinks. It opens the
+requested files with their scoped rule inputs and does not build a project
+index. Secret-shaped names are only one control. Inspect excerpts before
+sharing them because ordinary source can contain secrets. See the
+[privacy contract](ADR-014-Privacy-Guarantees-and-Ignore-Semantics.md).
+
+The [acceptance plan](design/evidence-v1/ACCEPTANCE.md) separates current exact
+file-local evidence from proposed incremental views, stronger source adapters
+and delivery integrations. See [Holy Trinity Testing](TESTING.md#holy-trinity-testing)
+for the evidence lifecycle models, executable predictions and Rust replay.

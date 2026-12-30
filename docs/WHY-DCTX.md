@@ -14,7 +14,12 @@ Each of these costs you. Models read text as **tokens** (small chunks of text, r
 
 ## What dctx does
 
-dctx is a command-line tool that reads your project on your machine and answers precise questions about it: where a function is defined, what calls it, what its exact source is. Each answer fits a size budget and is built from whole pieces of syntax; a piece that is too long is marked as cut, with a way to get the rest. The same question about the same code gives the same bytes every time. An assistant can run the commands through its shell tool. dctx can also pack a whole project into one structured block for a chat.
+dctx is the Deterministic Evidence and Context Engine. It reads a selected
+project locally. Use map to find symbols and inspect relationships, or use
+named context and packs to collect material for review. The current source
+build also supports [exact evidence](EVIDENCE.md) when you need a byte range,
+a Rust declaration or a direct containment witness. A successful evidence
+packet identifies and cites the source that supports each required claim.
 
 ### Start with grep plus file reads
 
@@ -60,7 +65,10 @@ The [specification](SPEC.md#2-the-core-belief-prompt-processing-efficiency) turn
 **Prefix-stable.** When context is sent again across turns, bytes that did not need to change do not change.
 *Why it matters to you:* this is what keeps caching working across a conversation.
 
-**Non-redundant.** Within one session, do not resend what was already sent unless it changed. This one is still a target.
+**Non-redundant.** [Named context](CONTEXT.md) can return references within an
+explicit delivery session. Exact evidence sends full packets through its CLI
+profile. Local extraction reuse affects work done by the engine. The receiver
+and provider determine whether they can reuse transmitted bytes.
 
 **Honest.** Every answer states its freshness, precision and provenance, and dctx never asserts what it does not know. With `--json`, the `read` above carries `"freshness":{"mode":"strict","state":"verified"}`, a `precision` block, and `more` and `next` fields for anything that did not fit. Calls it cannot resolve are listed as `unresolved`, not guessed.
 *Why it matters to you:* you and your assistant can tell a fact from a guess.
@@ -70,7 +78,9 @@ The docs add a few more commitments:
 - **Offline.** No telemetry, no update checks, no model calls. A release check counted zero network connections across 16 commands. Nothing leaves your machine.
 - **Private by default.** A file is classified before any byte of it is read. Secret-shaped files such as `.env`, `*.pem` and `id_rsa` are listed with content omitted, with no override in v1.
 - **No embeddings.** dctx does not turn code into vectors and search by similarity. It ranks by names and syntax.
-- **Features must earn their place.** A feature without a measured acceptance gate is not a dctx feature.
+- **Testable behavior.** The [acceptance plan](design/evidence-v1/ACCEPTANCE.md)
+  defines measured gates, and [Holy Trinity Testing](TESTING.md#holy-trinity-testing)
+  checks selected evidence rules against models and the Rust implementation.
 
 ## Why byte-identical output matters
 

@@ -1,7 +1,7 @@
 [package]
 name = "dctx-desktop"
 version = "0.11.0"
-description = "dctx Desktop - Cross-platform GUI for directory context generation"
+description = "dctx Desktop - Desktop interface to the Deterministic Evidence and Context Engine"
 authors = ["Eris Margeta <eris.margeta@gmail.com>"]
 edition = "2021"
 publish = false

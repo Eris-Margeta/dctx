@@ -1,11 +1,16 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-# The binary is everything
+# One engine across surfaces
 
-The dctx binary is the single source of truth, even with chunked files. Every
-byte dctx emits is produced by the engine. CLI and language packages are
-transports for engine operations. The Rust facade (`crates/dctx`) owns the
-operations and their policy, selection, ordering, budgets and rendering. A new
-surface must reuse those operations, not implement another answer pipeline.
+dctx is the Deterministic Evidence and Context Engine. The Rust facade
+(`crates/dctx`) owns operations and their policy, selection, ordering, budgets
+and rendering. Command-line and language transports call those operations.
+An embedded caller uses the same engine without running the executable.
+
+[Exact evidence](EVIDENCE.md) makes required claims with source identity,
+location and provenance. [Named context](CONTEXT.md), map, packs and templates
+support exploration and context assembly. Their selection rules solve
+different tasks. A useful ranked result does not by itself establish an
+exact claim.
 
 Wrappers may start the engine, pass arguments through, stream results, map
 errors and expose host-language idioms. They may never filter, sort, truncate,
@@ -38,3 +43,10 @@ cards must add their transport to the same corpus parity contract and provide
 wrapper-boundary checks before the package ships. Tests enforce the current
 surfaces; code review must also reject new wrapper logic that bypasses the
 contract.
+
+The [evidence profile](EVIDENCE.md#repeated-requests-over-stdio) has a separate
+handshake. It still keeps request validation, claim resolution and packet
+encoding in the engine. Local fact reuse, confirmed delivery, active
+receiver context and provider accounting each have their own authority and
+lifetime. See [Holy Trinity Testing](TESTING.md#holy-trinity-testing) for the
+evidence models and replay checks.

@@ -2,7 +2,7 @@
 <!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
 # dctx Desktop
 
-> **Cross-platform GUI for dctx - Directory Context Generator**
+> **Cross-platform GUI for dctx - Deterministic Evidence and Context Engine**
 
 **License**: Apache-2.0 · free, forever
 **Status**: 0.11.0 Tauri preview; GPUI rebuild planned
