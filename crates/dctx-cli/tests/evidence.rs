@@ -607,6 +607,27 @@ fn an_open_session_never_reads_from_a_replacement_root() {
 }
 
 #[test]
+fn matching_rule_text_in_siblings_does_not_share_the_wrong_scope() {
+    let f = Fixture::new();
+    for dir in ["one", "two"] {
+        f.write(&format!("src/{dir}/.gitignore"), "hide.rs\n");
+        f.write(&format!("src/{dir}/hide.rs"), RANGE_SOURCE);
+    }
+    let run = || {
+        f.command()
+            .args(["--find-fn", "src", "a"])
+            .output()
+            .unwrap()
+    };
+    assert_eq!(run().stdout, b"src/lib.rs\npub fn a() {}\n");
+    f.write("src/two/.gitignore", "kept.rs\n");
+    let other = run();
+    check_exit(&other, 1);
+    assert!(other.stdout.is_empty());
+    assert!(String::from_utf8_lossy(&other.stderr).contains("Ambiguous"));
+}
+
+#[test]
 fn omitted_ancestor_blocks_discovery_before_any_ambiguity_is_observable() {
     let f = Fixture::new();
     f.write("src/private/deeper/one.rs", RANGE_SOURCE);
