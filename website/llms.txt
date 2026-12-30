@@ -4,12 +4,13 @@
 
 **About this file**
 
+- Copyright © 2026 Eris Margeta Kurdali. Apache-2.0. Licensing contact <eris.margeta@gmail.com>.
 - Publisher: TEJL - tvornica elektroničkih jedinica i logike. TEJL.com: https://tejl.com/; TEJL.hr: https://tejl.hr/.
 - This is llms.txt: the facts and an index of every public HTML page. The other entry points: https://www.dctx.internet.technology/llms-small.txt, https://www.dctx.internet.technology/llms-full.txt.
 - Engine: dctx 1.3.2. Document captures are the unedited output of the dctx binary on a copy of the documents, recorded by https://github.com/Eris-Margeta/dctx/blob/main/tools/website/capture.py; the site check re-runs them and fails on any byte of drift. Read the pack at https://www.dctx.internet.technology/llms-full.txt.
-- Docs commit: 11820aa9e36087bbc9d9b613a3636271d92324ec (2026-12-30T11:23:59+01:00), the last commit that changed one of the documents.
+- Docs commit: 0fe81d51ad8147b471cd2de7d91c069c8b86f53a (2026-12-30T12:11:29+01:00), the last commit that changed one of the documents.
 - Command: `dctx pack . --include /docs/START.md --include /docs/WHY-DCTX.md --include /README.md`
-- Document capture budget: 16,568 of 20,000 estimated tokens (ceil(2 * UTF-8 bytes / 7)), 3 documents.
+- Document capture budget: 16,588 of 20,000 estimated tokens (ceil(2 * UTF-8 bytes / 7)), 3 documents.
 - Left out to stay within the budget: docs/MODALITIES.md. Everything is in https://www.dctx.internet.technology/llms-full.txt or at https://github.com/Eris-Margeta/dctx/tree/main/.
 
 **Facts**
@@ -28,7 +29,7 @@ What it is not:
 **Version and download**
 
 - Current version: 1.3.2, released 2026-11-22 (tag `v1.3.2`): https://github.com/Eris-Margeta/dctx/releases/tag/v1.3.2
-- Each release on GitHub ships prebuilt archives for Linux x64/ARM64, macOS x64/ARM64 and Windows x64 with a SHA256SUMS file.
+- Prebuilt GitHub release archives for the supported Linux and macOS x64/ARM64 targets have a SHA256SUMS file.
 - Verify a download: `sha256sum --check --ignore-missing SHA256SUMS`
 - Releases from 1.3.0 also ship keyless cosign signatures, CycloneDX SBOMs, build provenance and offline bundles; see [verification](https://github.com/Eris-Margeta/dctx/blob/main/docs/VERIFYING.md).
 
@@ -72,7 +73,7 @@ These existed before 1.2.0 and no longer work. A transcript that uses them descr
 **How to verify a claim**
 
 - Test suite: `cargo test --workspace --locked --exclude dctx-desktop --exclude dctx-desktop-api` https://github.com/Eris-Margeta/dctx/blob/main/docs/TESTING.md
-- CI: CI runs on pushes to main, pull requests and manual dispatch (optional stage range and test filter). The full test matrix pairs each OS label (`ubuntu-24.04`, `macos-15`, `macos-15-intel`, `windows-2022`) with stable Rust and MSRV 1.91 for eight jobs. Linux test jobs use self-hosted dctx-fast runners for upstream pushes and GitHub-hosted runners for pull requests, fork runs and manual dispatch. The Linux quality job uses GitHub-hosted ubuntu-24.04. https://github.com/Eris-Margeta/dctx/actions
+- CI: CI runs on pushes to main, pull requests and manual dispatch (optional stage range and test filter). The full test matrix pairs each OS label (`ubuntu-24.04`, `macos-15`, `macos-15-intel`) with stable Rust and MSRV 1.91 for six jobs. Linux test jobs use self-hosted dctx-fast runners for upstream pushes and GitHub-hosted runners for pull requests, fork runs and manual dispatch. The Linux quality job uses GitHub-hosted ubuntu-24.04. A separate Holy Trinity Testing workflow runs TLA+, Lean 4 and Bend 2 checks. https://github.com/Eris-Margeta/dctx/actions
 - No network calls: `scripts/release-check.sh --quick target/release/dctx-cli` https://github.com/Eris-Margeta/dctx/blob/main/scripts/release-check.sh
 - Byte stability: `python3 docs/research/stability-20261105/verify.py` https://www.dctx.internet.technology/docs/stability/
 - Historical benchmark: `docs/research/bench-3way-20261030/run-3way.sh target/release/dctx-cli` https://github.com/Eris-Margeta/dctx/tree/main/docs/research/bench-3way-20261030

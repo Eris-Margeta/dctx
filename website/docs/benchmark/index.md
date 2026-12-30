@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # dctx measurement: grep plus file reads first
 
 The baseline for choosing dctx is **grep plus reading files**. Count the whole

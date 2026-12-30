@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # Map mode
 
 Map mode explores a project through bounded outlines, symbol searches and source
@@ -292,10 +292,9 @@ With `DCTX_CACHE_DIR` unset or empty, the paths are:
 
 | Platform | Cache parent | Active cache directory (1.3) | Active ledger (1.3) |
 | --- | --- | --- | --- |
-| Linux / other Unix (`XDG_CACHE_HOME` set and nonempty) | `$XDG_CACHE_HOME/dctx/v2` | `$XDG_CACHE_HOME/dctx/v2/1.3` | `$XDG_CACHE_HOME/dctx/v2/1.3/ledger.v1` |
-| Linux / other Unix (`XDG_CACHE_HOME` unset or empty) | `$HOME/.cache/dctx/v2` | `$HOME/.cache/dctx/v2/1.3` | `$HOME/.cache/dctx/v2/1.3/ledger.v1` |
+| Linux (`XDG_CACHE_HOME` set and nonempty) | `$XDG_CACHE_HOME/dctx/v2` | `$XDG_CACHE_HOME/dctx/v2/1.3` | `$XDG_CACHE_HOME/dctx/v2/1.3/ledger.v1` |
+| Linux (`XDG_CACHE_HOME` unset or empty) | `$HOME/.cache/dctx/v2` | `$HOME/.cache/dctx/v2/1.3` | `$HOME/.cache/dctx/v2/1.3/ledger.v1` |
 | macOS | `$HOME/Library/Caches/dctx/v2` | `$HOME/Library/Caches/dctx/v2/1.3` | `$HOME/Library/Caches/dctx/v2/1.3/ledger.v1` |
-| Windows | `%LOCALAPPDATA%\dctx\Cache\v2` | `%LOCALAPPDATA%\dctx\Cache\v2\1.3` | `%LOCALAPPDATA%\dctx\Cache\v2\1.3\ledger.v1` |
 
 Set `DCTX_CACHE_DIR` to an absolute cache parent path. For example, with
 `DCTX_CACHE_DIR=/path/to/dctx-cache`, the 1.3 CLI uses `/path/to/dctx-cache/1.3`
@@ -336,7 +335,7 @@ plugin and TUI commands run one bounded cleanup when due (daily by default).
 Ignored files are excluded before content reads; omitted files may have metadata
 listed but their content is never read. The host loads the global ignore file
 (`<config dir>/dctx/ignore`: `$XDG_CONFIG_HOME/dctx/ignore` or
-`~/.config/dctx/ignore` on Linux and macOS, `%APPDATA%\dctx\ignore` on Windows),
+`~/.config/dctx/ignore`),
 root and nested `.gitignore` rules, then the chosen root's `.dctxignore`.
 `DCTX_INDEX_IGNORED=1` skips those ignore texts; built-in sensitive-file and
 `.git` exclusions still apply. The core does not read Git metadata or run Git, so

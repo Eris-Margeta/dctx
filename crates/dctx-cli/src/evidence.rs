@@ -6,7 +6,8 @@ use dctx::evidence::{Claim, EvidenceSession, Limits, PacketRequest, Reply, Strea
 use std::io::{self, BufRead, Read, Write};
 use std::path::PathBuf;
 
-const HELP: &str = "Usage: dctx evidence [--place PATH] --range FILE START END [--max-bytes N] [--excerpt]
+const HELP: &str =
+    "Usage: dctx evidence [--place PATH] --range FILE START END [--max-bytes N] [--excerpt]
        dctx evidence [--place PATH] --declaration FILE QUALIFIED_NAME [--max-bytes N] [--excerpt]
        dctx evidence [--place PATH] --request -
        dctx evidence [--place PATH] --stdio

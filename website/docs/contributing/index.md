@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # Contributing to dctx
 
 Read the [specification](https://www.dctx.internet.technology/docs/spec/), [crate map](https://www.dctx.internet.technology/docs/crate-map/) and
@@ -96,7 +96,7 @@ For documentation changes, install the Python dependencies using
 [the website setup](https://github.com/Eris-Margeta/dctx/blob/main/tools/website/README.md), then run
 `tools/website/.venv/bin/python tools/check-markdown-links.py`. It checks local
 paths and heading anchors across public Markdown, including HTML and reference links.
-[Testing](https://github.com/Eris-Margeta/dctx/blob/main/docs/TESTING.md) documents the full Linux/macOS/Windows matrix and
+[Testing](https://github.com/Eris-Margeta/dctx/blob/main/docs/TESTING.md) documents the Linux and macOS test matrix and
 local commands. The current [CI workflow](https://github.com/Eris-Margeta/dctx/blob/main/.github/workflows/ci.yml) runs workspace
 tests on stable Rust and MSRV, plus formatting, Clippy, Rust documentation,
 licence, website and release checks. Run `cargo fmt --all -- --check` and document
@@ -142,8 +142,3 @@ validation before merging. Pull requests, including forks, run on GitHub-hosted 
 ## CI stays green
 
 A red workflow on `main` must be fixed within 24 hours; no CI may stay red longer than that.
-
-Windows `map find` latency is gated relative, not absolute: the job builds the commit and fetches the
-latest release, runs both interleaved on the same runner (7 rounds, same fixture), and fails when the
-median-of-rounds cold p95 is more than 20% slower than the release or above 1000 ms. Missing the
-500 ms target is a warning annotation in the job summary, not a failure.

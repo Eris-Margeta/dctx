@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # AGENTS.md snippet: task context from dctx
 
 Paste the section below into a project's `AGENTS.md` (or `CLAUDE.md`) so coding agents start from dctx context.

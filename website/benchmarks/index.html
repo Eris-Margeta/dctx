@@ -20,7 +20,7 @@
 <meta name="description" content="Grep plus file reads, whole-session accounting, byte stability and secondary historical measurements.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="generator" content="dctx website builder">
-<meta name="dctx-build" content="dac62913ff40f06e73d2b294448347d0c127bcd528e36ec0889d01ebf1fab75c">
+<meta name="dctx-build" content="373049b8e33c5b18f9ca35e8ca61a688f9cb077b2e5b3f5d8a2600315e907aa9">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#fbfaff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#07060f" media="(prefers-color-scheme: dark)">
@@ -78,7 +78,7 @@
   {
    "@type": "Person",
    "@id": "https://www.dctx.internet.technology/#author",
-   "name": "Eris Margeta",
+   "name": "Eris Margeta Kurdali",
    "url": "https://tejl.com/",
    "sameAs": [
     "https://github.com/Eris-Margeta"
@@ -109,7 +109,7 @@
    "name": "dctx",
    "softwareVersion": "1.3.2",
    "applicationCategory": "DeveloperApplication",
-   "operatingSystem": "Linux, macOS, Windows",
+   "operatingSystem": "Linux, macOS",
    "alternateName": "Deterministic Evidence and Context Engine",
    "description": "Retrieve source evidence and assemble bounded project context locally.",
    "url": "https://www.dctx.internet.technology/",
@@ -123,6 +123,9 @@
     "url": "https://www.dctx.internet.technology/docs/"
    },
    "author": {
+    "@id": "https://www.dctx.internet.technology/#author"
+   },
+   "copyrightHolder": {
     "@id": "https://www.dctx.internet.technology/#author"
    },
    "publisher": {
@@ -201,6 +204,354 @@
 <main id="main">
 <div class="wrap"><div class="page-head"><nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">dctx</a></li><li><a href="/benchmarks/" aria-current="page">Benchmarks</a></li></ol></nav><span class="eyebrow">Evidence</span><h1>Benchmarks</h1>
 <p class="lede">Compare dctx with grep plus file reads, then measure the whole agent session. Startup instructions, tool definitions and extra turns can outweigh smaller answers.</p></div>
+<h2 id="real-projects">Cold and warm source lookups</h2>
+<p><a class="src" href="https://github.com/Eris-Margeta/dctx/blob/main/docs/REAL-PROJECTS.md" title="Source: docs/REAL-PROJECTS.md">Method and raw measurements</a></p>
+<div class="prose"><p><strong>When the file and Rust function are known, keep one evidence process open
+and forward just the cited text.</strong> Across ten lookups the text used 843 tokens.
+The prior targeted dctx read used 1,006 including one recovery. A precise
+shell read used 741. When the path is unknown, narrow the search first.</p>
+<h3 id="ten-functions-with-known-paths">Ten functions with known paths<a class="hd" href="#ten-functions-with-known-paths" aria-label="Link to Ten functions with known paths">#</a></h3>
+<p>Each time is in milliseconds for ten answers, summed from per-task medians.
+Tokens are the total response size for one pass, the same on both platforms
+and on every identical repeat. The two columns for each OS compare the first
+request with subsequent requests.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th class="al-right">Mac cold</th>
+<th class="al-right">Mac warm</th>
+<th class="al-right">Linux cold</th>
+<th class="al-right">Linux warm</th>
+<th class="al-right">Tokens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Whole file, once per lookup</td>
+<td class="al-right">23.23</td>
+<td class="al-right">18.06</td>
+<td class="al-right">5.88</td>
+<td class="al-right">11.37</td>
+<td class="al-right">89,133</td>
+</tr>
+<tr>
+<td>Targeted <code>sed</code></td>
+<td class="al-right">23.53</td>
+<td class="al-right">19.94</td>
+<td class="al-right">4.20</td>
+<td class="al-right">3.70</td>
+<td class="al-right">741</td>
+</tr>
+<tr>
+<td>Resident specialized reader</td>
+<td class="al-right">2.08</td>
+<td class="al-right">1.99</td>
+<td class="al-right">1.38</td>
+<td class="al-right">1.29</td>
+<td class="al-right">741</td>
+</tr>
+<tr>
+<td>Old <code>map read</code></td>
+<td class="al-right">73.51</td>
+<td class="al-right">70.21</td>
+<td class="al-right">37.71</td>
+<td class="al-right">36.13</td>
+<td class="al-right">1,006</td>
+</tr>
+<tr>
+<td>New <code>map read</code></td>
+<td class="al-right">70.75</td>
+<td class="al-right">68.29</td>
+<td class="al-right">36.36</td>
+<td class="al-right">35.69</td>
+<td class="al-right">990</td>
+</tr>
+<tr>
+<td>New <code>evidence --excerpt</code></td>
+<td class="al-right">58.75</td>
+<td class="al-right">56.66</td>
+<td class="al-right">28.10</td>
+<td class="al-right">27.23</td>
+<td class="al-right">843</td>
+</tr>
+<tr>
+<td>New full evidence</td>
+<td class="al-right">57.53</td>
+<td class="al-right">56.05</td>
+<td class="al-right">27.74</td>
+<td class="al-right">26.98</td>
+<td class="al-right">5,582</td>
+</tr>
+<tr>
+<td>New managed evidence</td>
+<td class="al-right">234.75</td>
+<td class="al-right">38.09</td>
+<td class="al-right">50.00</td>
+<td class="al-right">5.93</td>
+<td class="al-right">5,582</td>
+</tr>
+<tr>
+<td>Old RPC read</td>
+<td class="al-right">71.64</td>
+<td class="al-right">35.09</td>
+<td class="al-right">36.95</td>
+<td class="al-right">29.58</td>
+<td class="al-right">2,772</td>
+</tr>
+<tr>
+<td>New RPC read</td>
+<td class="al-right">68.78</td>
+<td class="al-right">32.93</td>
+<td class="al-right">35.81</td>
+<td class="al-right">28.87</td>
+<td class="al-right">2,780</td>
+</tr>
+<tr>
+<td>New captured stream</td>
+<td class="al-right">57.02</td>
+<td class="al-right">2.50</td>
+<td class="al-right">27.25</td>
+<td class="al-right">1.97</td>
+<td class="al-right">5,582</td>
+</tr>
+<tr>
+<td>New strict live stream</td>
+<td class="al-right">59.33</td>
+<td class="al-right">3.38</td>
+<td class="al-right">27.64</td>
+<td class="al-right">2.33</td>
+<td class="al-right">5,582</td>
+</tr>
+<tr>
+<td>Old <code>context</code> with neighbors</td>
+<td class="al-right">1,377.85</td>
+<td class="al-right">219.29</td>
+<td class="al-right">1,009.08</td>
+<td class="al-right">62.43</td>
+<td class="al-right">4,504</td>
+</tr>
+<tr>
+<td>New <code>context</code> with neighbors</td>
+<td class="al-right">1,387.38</td>
+<td class="al-right">217.33</td>
+<td class="al-right">1,010.99</td>
+<td class="al-right">61.03</td>
+<td class="al-right">4,470</td>
+</tr>
+</tbody>
+</table></div>
+<p>The old parser returned a signature without the full body for
+<code>serde_json::to_value</code>. An independent authorized read supplied the missing body.
+The old map, RPC and context totals include both replies and the extra process.
+The new parser completed all ten on its first attempt. On the other nine
+questions, old and new <code>map read</code> each returned <strong>933 tokens</strong>. Simply upgrading
+the executable does little for the size of a successful legacy read.</p>
+<ul>
+<li><strong>Choose the output deliberately.</strong> The excerpt saves 16.2% over the old
+  map read and 99.1% over sending entire files. It costs 102 more tokens than
+  exact <code>sed</code> for ten answers, including file and line labels. The shell
+  pattern assumes a particular Rust layout and provides no authorization,
+  source pin or syntax guarantee.</li>
+<li><strong>Keep proofs local when appropriate.</strong> Forwarding the 843 tokens of cited
+  fragment content from the full stream saves 84.9% of its 5,582 response
+  tokens. The host still receives the full packet and should validate
+  and retain it when a decision depends on the proof. Raw RPC and packet
+  sizes include JSON. A host can also project legacy RPC responses.</li>
+<li><strong>Reuse a process for bursts.</strong> Warm strict live reads took 90.4% less
+  time than old warm RPC on the Mac and 92.1% less on Linux. A specialized
+  resident reader remained faster. It runs a fixture-specific regular
+  expression inside the benchmark process. It shows the cost floor for
+  finding just these bytes.</li>
+<li><strong>Measure cache setup.</strong> The managed CLI persisted 62,055 bytes across
+  ten independent caches. Its first reads cost more than ephemeral evidence.
+  On repeats the harness verified one extraction hit per request.
+  Managed storage, process reuse and retaining content in a conversation
+  are separate choices.</li>
+</ul>
+<h3 id="when-only-the-name-is-known">When only the name is known<a class="hd" href="#when-only-the-name-is-known" aria-label="Link to When only the name is known">#</a></h3>
+<p>This Mac experiment searched for the same ten functions without giving any
+tool the path. Each row includes repairs to return all ten complete bodies.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th class="al-right">Cold ms</th>
+<th class="al-right">Warm ms</th>
+<th class="al-right">Tokens</th>
+<th class="al-right">First-pass bodies</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rg</code> in Rust sources then <code>sed</code></td>
+<td class="al-right">106.60</td>
+<td class="al-right">96.82</td>
+<td class="al-right">796</td>
+<td class="al-right">10/10</td>
+</tr>
+<tr>
+<td>Old <code>context NAME</code></td>
+<td class="al-right">1,387.45</td>
+<td class="al-right">234.31</td>
+<td class="al-right">4,540</td>
+<td class="al-right">8/10</td>
+</tr>
+<tr>
+<td>New <code>context NAME</code></td>
+<td class="al-right">1,387.35</td>
+<td class="al-right">227.94</td>
+<td class="al-right">4,501</td>
+<td class="al-right">9/10</td>
+</tr>
+</tbody>
+</table></div>
+<p>Both versions selected the README heading named <code>memchr</code>. The old version
+also missed the body of <code>to_value</code>. The benchmark recognizes these errors
+using the pinned answers, then charges an independent source search and read.
+In a real session an agent may miss the problem or take more turns. The
+shell search knows it needs public top-level Rust functions. General
+<code>context</code> also searches documents and includes neighbors. Use a typed symbol
+and path when possible. A source-only discovery path is a priority for
+further work.</p>
+<h3 id="warm-extraction-repeat-delivery-and-resets">Warm extraction, repeat delivery and resets<a class="hd" href="#warm-extraction-repeat-delivery-and-resets" aria-label="Link to Warm extraction, repeat delivery and resets">#</a></h3>
+<p>An unchanged full answer costs the same number of response tokens after
+a cache hit. In a separate <code>context --dedupe --json</code> run, a repeated
+request in the same process produced references to the original chunks.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Build</th>
+<th class="al-right">Complete tasks</th>
+<th class="al-right">First</th>
+<th class="al-right">Repeat</th>
+<th class="al-right">After restart</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Old</td>
+<td class="al-right">9/10</td>
+<td class="al-right">4,632</td>
+<td class="al-right">2,774</td>
+<td class="al-right">4,632</td>
+</tr>
+<tr>
+<td>New</td>
+<td class="al-right">10/10</td>
+<td class="al-right">5,218</td>
+<td class="al-right">3,178</td>
+<td class="al-right">5,218</td>
+</tr>
+</tbody>
+</table></div>
+<p>Totals here cover complete tasks only. Compare columns within a row.
+The repeat saved 39.1% in the new build. References still cost 3,178
+tokens. A host can resolve them only while it actually retains the exact
+chunks in the proper scope. After restart the full answers returned.
+The legacy context experiment does not authorize reference reuse in an
+evidence session.</p>
+<h3 id="separate-scale-and-failure-checks">Separate scale and failure checks<a class="hd" href="#separate-scale-and-failure-checks" aria-label="Link to Separate scale and failure checks">#</a></h3>
+<p>On macOS, 12,000 synthetic operations exercised four methods, two tree
+sizes and five source states. Each cell below is the 95th percentile of
+300 individual declaration requests, in milliseconds. Fresh CLI and warm
+captured streams produced identical frames for the same input.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>State</th>
+<th class="al-right">Fresh 1k</th>
+<th class="al-right">Warm 1k</th>
+<th class="al-right">Fresh 100k</th>
+<th class="al-right">Warm 100k</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unchanged</td>
+<td class="al-right">3.115</td>
+<td class="al-right">0.222</td>
+<td class="al-right">4.078</td>
+<td class="al-right">0.307</td>
+</tr>
+<tr>
+<td>Another file edited</td>
+<td class="al-right">3.169</td>
+<td class="al-right">0.227</td>
+<td class="al-right">4.738</td>
+<td class="al-right">0.362</td>
+</tr>
+<tr>
+<td>Target edited</td>
+<td class="al-right">2.875</td>
+<td class="al-right">0.209</td>
+<td class="al-right">3.962</td>
+<td class="al-right">0.269</td>
+</tr>
+<tr>
+<td>Target reverted</td>
+<td class="al-right">3.347</td>
+<td class="al-right">0.223</td>
+<td class="al-right">4.085</td>
+<td class="al-right">0.300</td>
+</tr>
+<tr>
+<td>Restored, repeated</td>
+<td class="al-right">3.817</td>
+<td class="al-right">0.242</td>
+<td class="al-right">3.733</td>
+<td class="al-right">0.286</td>
+</tr>
+</tbody>
+</table></div>
+<p>These are tiny known-path declarations. Each state includes the first
+request and 99 subsequent reads per block. The distribution describes
+those reads together. It cannot isolate the first request after an edit.
+The test excludes generating the tree, provider work and repo-wide search.
+It covers a subset of the performance protocol. The full qualification
+still needs page visits, resource ceilings, sustained concurrent work,
+more edit patterns and representative end-to-end tasks.</p>
+<p>The <a href="https://github.com/Eris-Margeta/dctx/blob/main/tools/bench/cross_platform.py">peer check</a> compared independent
+copies in macOS and Linux processes. The Linux process accepted a matching
+pin, refused it after a local change, matched the Mac again after manual
+synchronization and denied an excluded file across restart. The
+<a href="https://github.com/Eris-Margeta/dctx/blob/main/tools/evidence-host/tests/process_boundary.rs">process test</a> exercises
+lost replies and recovery. These checks cover local process boundaries.
+Network partitions between physical hosts, authenticated remote transport,
+production persistence and fleet performance remain unqualified.</p>
+<h3 id="what-the-real-project-runs-measure">What the real-project runs measure<a class="hd" href="#what-the-real-project-runs-measure" aria-label="Link to What the real-project runs measure">#</a></h3>
+<ul>
+<li>Both builds report version 1.3.2. The baseline is <code>ddb18fe5</code> and the
+  candidate is <code>8f4852a5</code>. Independent release builds used separate target
+  directories. The measurements cover macOS arm64 and a two-CPU Debian
+  Linux arm64 container inside Docker Desktop on the same Apple Silicon
+  Mac. Compare methods within each environment. Scheduling and filesystem
+  caches can move small times in either direction.</li>
+<li>The corpus uses pinned archives of memchr 2.8.3, serde_json 1.0.149,
+  regex 1.13.1 and the baseline dctx library crate. The ten named, top-level
+  public functions are a small selected sample. A source oracle checks the
+  complete expected body on every call. The candidate was improved after
+  seeing the old parser miss, so this is a regression set.</li>
+<li>For each platform, five shuffled blocks cover ten tasks, fourteen
+  methods and six requests each, or 4,200 lookups. Each task and method
+  starts with isolated state. Cold includes process startup and stream
+  handshake where applicable. Warm repeats the identical request five
+  times. CLI calls start new processes. Streams and RPC reuse one process
+  within each task. The operating system's file cache stays enabled.
+  Discovery used three shuffled blocks with three warm repeats each.</li>
+<li>Times cover local requests and any recovery. Verification, token counting,
+  fixture preparation and session teardown are outside the request timer.
+  Counts use <code>tiktoken 0.12.0</code> with <code>o200k_base</code> on UTF-8 response bytes,
+  concatenating a retry when present. No model was called. Tool definitions,
+  model reasoning, provider prefix caches, billed input, task acceptance and
+  human review time remain unmeasured.</li>
+</ul>
+<p><a href="https://github.com/Eris-Margeta/dctx/blob/main/tools/bench/README.md">Reproduction commands</a> ·
+<a href="/benchmarks/samples/macos.json">macOS samples</a> ·
+<a href="/benchmarks/samples/linux.json">Linux samples</a> ·
+<a href="/benchmarks/samples/discovery.json">Discovery samples</a> ·
+<a href="/benchmarks/samples/scale.json">Scale samples</a> ·
+<a href="https://github.com/Eris-Margeta/dctx/blob/main/docs/design/evidence-v1/ACCEPTANCE.md">Qualification criteria</a></p></div>
 <h2 id="grep-read">Grep plus file reads</h2>
 <p><a class="src" href="https://github.com/Eris-Margeta/dctx/blob/main/docs/BENCHMARK-20261111.md" title="Source: docs/BENCHMARK-20261111.md">BENCHMARK-20261111.md</a></p>
 <div class="prose"><h2 id="round-two-verdict">Round two verdict<a class="hd" href="#round-two-verdict" aria-label="Link to Round two verdict">#</a></h2>
@@ -421,8 +772,8 @@ diagnostic, not a replacement metric. No file-level spread is supplied.</p>
   </div>
   <div class="ftr-bottom">
    <div>
-    <p>© 2026 TEJL - tvornica elektroničkih jedinica i logike</p>
-    <p>dctx is open source under Apache-2.0.</p>
+    <p>© 2026 Eris Margeta Kurdali</p>
+    <p>dctx is open source under Apache-2.0. <a href="mailto:eris.margeta@gmail.com">Licensing contact</a></p>
     <p>&ldquo;dctx&rdquo; and its logo are trademarks of Eris Margeta (<a href="/trademark/">trademark policy</a>). This site uses no cookies, analytics or third-party requests.</p>
    </div>
    <div class="credit">

@@ -4,10 +4,11 @@
 
 ## About this file
 
+- Copyright © 2026 Eris Margeta Kurdali. Apache-2.0. Licensing contact <eris.margeta@gmail.com>.
 - Publisher: TEJL - tvornica elektroničkih jedinica i logike. TEJL.com: https://tejl.com/; TEJL.hr: https://tejl.hr/.
 - This is llms-small.txt: the facts and the route table, with an outline of the start documents. The other entry points: https://www.dctx.internet.technology/llms.txt, https://www.dctx.internet.technology/llms-full.txt.
 - Engine: dctx 1.3.2. Document captures are the unedited output of the dctx binary on a copy of the documents, recorded by https://github.com/Eris-Margeta/dctx/blob/main/tools/website/capture.py; the site check re-runs them and fails on any byte of drift. Read the pack at https://www.dctx.internet.technology/llms-full.txt.
-- Docs commit: 11820aa9e36087bbc9d9b613a3636271d92324ec (2026-12-30T11:23:59+01:00), the last commit that changed one of the documents.
+- Docs commit: 0fe81d51ad8147b471cd2de7d91c069c8b86f53a (2026-12-30T12:11:29+01:00), the last commit that changed one of the documents.
 - Command: `dctx map map docs/START.md --depth 2`; `dctx map map docs/WHY-DCTX.md --depth 2`; `dctx map map README.md --depth 2`; `dctx map map docs/MODALITIES.md --depth 2`
 - Document capture budget: 1,036 of 2,500 estimated tokens (ceil(2 * UTF-8 bytes / 7)), 4 documents.
 
@@ -27,7 +28,7 @@ What it is not:
 ### Version and download
 
 - Current version: 1.3.2, released 2026-11-22 (tag `v1.3.2`): https://github.com/Eris-Margeta/dctx/releases/tag/v1.3.2
-- Each release on GitHub ships prebuilt archives for Linux x64/ARM64, macOS x64/ARM64 and Windows x64 with a SHA256SUMS file.
+- Prebuilt GitHub release archives for the supported Linux and macOS x64/ARM64 targets have a SHA256SUMS file.
 - Verify a download: `sha256sum --check --ignore-missing SHA256SUMS`
 - Releases from 1.3.0 also ship keyless cosign signatures, CycloneDX SBOMs, build provenance and offline bundles; see [verification](https://github.com/Eris-Margeta/dctx/blob/main/docs/VERIFYING.md).
 
@@ -71,7 +72,7 @@ These existed before 1.2.0 and no longer work. A transcript that uses them descr
 ### How to verify a claim
 
 - Test suite: `cargo test --workspace --locked --exclude dctx-desktop --exclude dctx-desktop-api` https://github.com/Eris-Margeta/dctx/blob/main/docs/TESTING.md
-- CI: CI runs on pushes to main, pull requests and manual dispatch (optional stage range and test filter). The full test matrix pairs each OS label (`ubuntu-24.04`, `macos-15`, `macos-15-intel`, `windows-2022`) with stable Rust and MSRV 1.91 for eight jobs. Linux test jobs use self-hosted dctx-fast runners for upstream pushes and GitHub-hosted runners for pull requests, fork runs and manual dispatch. The Linux quality job uses GitHub-hosted ubuntu-24.04. https://github.com/Eris-Margeta/dctx/actions
+- CI: CI runs on pushes to main, pull requests and manual dispatch (optional stage range and test filter). The full test matrix pairs each OS label (`ubuntu-24.04`, `macos-15`, `macos-15-intel`) with stable Rust and MSRV 1.91 for six jobs. Linux test jobs use self-hosted dctx-fast runners for upstream pushes and GitHub-hosted runners for pull requests, fork runs and manual dispatch. The Linux quality job uses GitHub-hosted ubuntu-24.04. A separate Holy Trinity Testing workflow runs TLA+, Lean 4 and Bend 2 checks. https://github.com/Eris-Margeta/dctx/actions
 - No network calls: `scripts/release-check.sh --quick target/release/dctx-cli` https://github.com/Eris-Margeta/dctx/blob/main/scripts/release-check.sh
 - Byte stability: `python3 docs/research/stability-20261105/verify.py` https://www.dctx.internet.technology/docs/stability/
 - Historical benchmark: `docs/research/bench-3way-20261030/run-3way.sh target/release/dctx-cli` https://github.com/Eris-Margeta/dctx/tree/main/docs/research/bench-3way-20261030
@@ -153,20 +154,20 @@ These existed before 1.2.0 and no longer work. A transcript that uses them descr
 
 ```text
 # dctx map
-d:docs/START.md#What dctx is	heading	L3-285
-d:docs/START.md#Choose your path	heading	L20-169
+d:docs/START.md#What dctx is	heading	L3-283
+d:docs/START.md#Choose your path	heading	L20-168
 d:docs/START.md#One giant folder	heading	L30-48
 d:docs/START.md#Many small projects	heading	L49-72
 d:docs/START.md#Agent builder embedding a library	heading	L73-101
-d:docs/START.md#Team / enterprise admin	heading	L102-169
-d:docs/START.md#Air-gap install	heading	L123-169
-d:docs/START.md#Safe path in ten minutes	heading	L170-240
-d:docs/START.md#1. Install the system binary	heading	L172-191
-d:docs/START.md#2. Choose one project and inspect one answer	heading	L192-205
-d:docs/START.md#3. Use the CLI from your shell or agent	heading	L206-219
-d:docs/START.md#4. Measure before changing anything	heading	L220-240
-d:docs/START.md#Responsibilities	heading	L241-260
-d:docs/START.md#Two scopes, one binary	heading	L261-285
+d:docs/START.md#Team / enterprise admin	heading	L102-168
+d:docs/START.md#Air-gap install	heading	L123-168
+d:docs/START.md#Safe path in ten minutes	heading	L169-238
+d:docs/START.md#1. Install the system binary	heading	L171-189
+d:docs/START.md#2. Choose one project and inspect one answer	heading	L190-203
+d:docs/START.md#3. Use the CLI from your shell or agent	heading	L204-217
+d:docs/START.md#4. Measure before changing anything	heading	L218-238
+d:docs/START.md#Responsibilities	heading	L239-258
+d:docs/START.md#Two scopes, one binary	heading	L259-283
 # dctx map
 d:docs/WHY-DCTX.md#Why dctx exists	heading	L3-167
 d:docs/WHY-DCTX.md#The problem	heading	L7-14
@@ -185,30 +186,30 @@ d:docs/WHY-DCTX.md#What dctx is not	heading	L144-151
 d:docs/WHY-DCTX.md#Where to go next	heading	L152-159
 d:docs/WHY-DCTX.md#Sources in this repository	heading	L160-167
 # dctx map
-d:README.md#Holy Trinity Testing	heading	L56-65
-d:README.md#Project status	heading	L66-89
-d:README.md#CI status	heading	L72-89
-d:README.md#Installation	heading	L90-120
-d:README.md#What the output looks like	heading	L121-236
-d:README.md#Pack a project	heading	L125-173
-d:README.md#Find a symbol, then read it	heading	L174-200
-d:README.md#Pack for a task	heading	L201-236
-d:README.md#Which mode?	heading	L237-248
-d:README.md#Measured, in the open	heading	L249-264
-d:README.md#Start and choose your path	heading	L265-279
-d:README.md#The core belief: prompt-processing efficiency	heading	L280-290
-d:README.md#Quick Start	heading	L291-303
-d:README.md#Source evidence	heading	L304-314
-d:README.md#Map mode: context for agents	heading	L315-325
-d:README.md#From source	heading	L326-343
-d:README.md#Use as a library	heading	L344-376
-d:README.md#Versioned pack JSON	heading	L377-389
-d:README.md#CLI Reference	heading	L390-523
-d:README.md#Language tiers	heading	L454-523
-d:README.md#Security & Privacy	heading	L524-557
-d:README.md#Open source and maintenance	heading	L558-565
-d:README.md#Where it comes from	heading	L566-570
-d:README.md#Contributing	heading	L571-581
+d:README.md#Holy Trinity Testing	heading	L56-67
+d:README.md#Project status	heading	L68-90
+d:README.md#CI status	heading	L74-90
+d:README.md#Installation	heading	L91-122
+d:README.md#What the output looks like	heading	L123-238
+d:README.md#Pack a project	heading	L127-175
+d:README.md#Find a symbol, then read it	heading	L176-202
+d:README.md#Pack for a task	heading	L203-238
+d:README.md#Which mode?	heading	L239-250
+d:README.md#Measured, in the open	heading	L251-266
+d:README.md#Start and choose your path	heading	L267-281
+d:README.md#The core belief: prompt-processing efficiency	heading	L282-292
+d:README.md#Quick Start	heading	L293-305
+d:README.md#Source evidence	heading	L306-318
+d:README.md#Map mode: context for agents	heading	L319-329
+d:README.md#From source	heading	L330-345
+d:README.md#Use as a library	heading	L346-378
+d:README.md#Versioned pack JSON	heading	L379-391
+d:README.md#CLI Reference	heading	L392-526
+d:README.md#Language tiers	heading	L457-526
+d:README.md#Security & Privacy	heading	L527-560
+d:README.md#Open source and maintenance	heading	L561-570
+d:README.md#Where it comes from	heading	L571-575
+d:README.md#Contributing	heading	L576-586
 # dctx map
 d:docs/MODALITIES.md#Choosing how to use dctx	heading	L3-255
 d:docs/MODALITIES.md#Available surfaces and publication status	heading	L11-19

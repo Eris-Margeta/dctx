@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # CLI exit codes
 
 `dctx map`, `dctx pack`, `dctx context`, `dctx doctor`, `dctx rpc`, `dctx languages`, `dctx cache`, `dctx template`, a bare `dctx` without a terminal, an unknown command and a non-UTF-8 argument follow one contract:
@@ -33,6 +33,9 @@ Every failure prints two lines on stderr: `[no] Error: <what went wrong>` (prefi
 - `dctx doctor` follows the contract; `dctx rpc` keeps exit 0 at end of input (see Engine RPC below).
 
 ## Evidence
+
+The optional `--excerpt` display mode keeps the same exit codes. A failed
+request writes no excerpt to stdout.
 
 The source-build [evidence command](https://www.dctx.internet.technology/docs/evidence/) uses the same numeric
 categories with distinct JSON states. In one-shot mode check the exit code

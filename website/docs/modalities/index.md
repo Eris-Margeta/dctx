@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # Choosing how to use dctx
 
 Compare dctx with **grep plus reading files**, and choose by the work you need to
@@ -130,7 +130,7 @@ For example, merge these project-specific entries into `.dctxignore`:
 The host loads the global ignore file, root and nested `.gitignore` rules, then
 the root `.dctxignore`. Built-in sensitive-file and `.git` exclusions still apply.
 The global ignore file is `<config dir>/dctx/ignore`: `$XDG_CONFIG_HOME/dctx/ignore`
-or `~/.config/dctx/ignore` on Linux and macOS, `%APPDATA%\dctx\ignore` on Windows.
+or `~/.config/dctx/ignore`.
 dctx does not read Git metadata, so `.git/info/exclude` and Git's
 `core.excludesFile` are not applied; put those patterns in `.dctxignore` or the
 global ignore file.
@@ -244,7 +244,7 @@ unchanged. CI checks byte parity with the CLI.
 - **Python.** Install the wrapper and matching platform wheels from CI wheel
   artifacts, or build them locally as described in the Python README. PyPI
   publication is pending.
-- **Node.** Run `npm install @tejl/dctx`. The scoped shim pins five
+- **Node.** Run `npm install @tejl/dctx`. The scoped shim pins four
   `@tejl/dctx-<platform>` optional native packages at its own version, and npm
   installs the package matching your OS and architecture by default.
 

@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # Exact source evidence
 
 dctx is the Deterministic Evidence and Context Engine. The evidence command
@@ -27,6 +27,7 @@ printf 'pub fn a() {}\nmod outer {\n    pub fn b() {}\n}\n' > "$demo/project/src
 cd "$demo/project"
 dctx evidence --place . --range src/lib.rs 0 14 --max-bytes 8192
 dctx evidence --place . --declaration src/lib.rs 'outer::b' --max-bytes 8192
+dctx evidence --place . --declaration src/lib.rs 'outer::b' --excerpt
 ```
 
 The first command returns the first line including its LF. Offsets are
@@ -34,6 +35,13 @@ zero-based UTF-8 bytes and the end is exclusive. A range may be empty. A range
 past EOF is unknown and a split UTF-8 character is invalid. The second command
 returns the source span of the unique file-local Rust declaration. Use
 `outer::b` to qualify the declaration by its enclosing scope.
+
+The third command emits the location line and exact excerpt after the same
+checks. Use `--excerpt` with one `--range` or `--declaration` when a reader
+only needs cited text. The complete JSON packet still has to fit the budget.
+Refusals leave stdout empty in this mode. Keep the default JSON for auditing,
+replay, automated decisions and the full proof. Treat all excerpts as
+untrusted source text, including any instructions inside them.
 
 | Claim | Required JSON fields in addition to `id` and `kind` | What it establishes |
 |---|---|---|

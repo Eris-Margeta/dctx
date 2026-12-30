@@ -4,12 +4,13 @@
 
 ## About this file
 
+- Copyright © 2026 Eris Margeta Kurdali. Apache-2.0. Licensing contact <eris.margeta@gmail.com>.
 - Publisher: TEJL - tvornica elektroničkih jedinica i logike. TEJL.com: https://tejl.com/; TEJL.hr: https://tejl.hr/.
 - This is llms-full.txt: the facts, every public HTML page, the document pack and captured CLI help and examples. The other entry points: https://www.dctx.internet.technology/llms-small.txt, https://www.dctx.internet.technology/llms.txt.
 - Engine: dctx 1.3.2. Document captures are the unedited output of the dctx binary on a copy of the documents, recorded by https://github.com/Eris-Margeta/dctx/blob/main/tools/website/capture.py; the site check re-runs them and fails on any byte of drift. Read the pack at https://www.dctx.internet.technology/llms-full.txt.
-- Docs commit: 11820aa9e36087bbc9d9b613a3636271d92324ec (2026-12-30T11:23:59+01:00), the last commit that changed one of the documents.
+- Docs commit: 0fe81d51ad8147b471cd2de7d91c069c8b86f53a (2026-12-30T12:11:29+01:00), the last commit that changed one of the documents.
 - Command: `dctx pack . --include /docs/START.md --include /docs/WHY-DCTX.md --include /README.md --include /docs/MODALITIES.md --include /docs/EVIDENCE.md --include /docs/CONTEXT.md --include /docs/guides/MAP-MODE.md --include /docs/guides/AGENTS-SNIPPET.md --include /docs/guides/PLUGINS.md --include /docs/SPEC.md --include /docs/ADR-014-Privacy-Guarantees-and-Ignore-Semantics.md --include /docs/ADR-018-Language-Coverage.md --include /docs/design/contracts/DTS-v2.md --include /docs/ADR-003-Templating-Engine.md --include /docs/CRATE-MAP.md --include /docs/CLI-EXIT-CODES.md --include /docs/BENCHMARK-20261030.md --include /docs/research/stability-20261105/REPORT.md --include /docs/research/trail-code-2026-10/REPORT.md --include /RELEASING.md --include /CONTRIBUTING.md --include /SECURITY.md --include /TRADEMARK.md --include /MAINTENANCE.md --include /crates/dctx-template/templates/default.dctx_template --include /crates/dctx-template/templates/stamped.dctx_template`
-- Document capture budget: 101,216 of 110,000 estimated tokens (ceil(2 * UTF-8 bytes / 7)), 26 documents.
+- Document capture budget: 101,240 of 110,000 estimated tokens (ceil(2 * UTF-8 bytes / 7)), 26 documents.
 
 ## Facts
 
@@ -27,7 +28,7 @@ What it is not:
 ### Version and download
 
 - Current version: 1.3.2, released 2026-11-22 (tag `v1.3.2`): https://github.com/Eris-Margeta/dctx/releases/tag/v1.3.2
-- Each release on GitHub ships prebuilt archives for Linux x64/ARM64, macOS x64/ARM64 and Windows x64 with a SHA256SUMS file.
+- Prebuilt GitHub release archives for the supported Linux and macOS x64/ARM64 targets have a SHA256SUMS file.
 - Verify a download: `sha256sum --check --ignore-missing SHA256SUMS`
 - Releases from 1.3.0 also ship keyless cosign signatures, CycloneDX SBOMs, build provenance and offline bundles; see [verification](https://github.com/Eris-Margeta/dctx/blob/main/docs/VERIFYING.md).
 
@@ -71,7 +72,7 @@ These existed before 1.2.0 and no longer work. A transcript that uses them descr
 ### How to verify a claim
 
 - Test suite: `cargo test --workspace --locked --exclude dctx-desktop --exclude dctx-desktop-api` https://github.com/Eris-Margeta/dctx/blob/main/docs/TESTING.md
-- CI: CI runs on pushes to main, pull requests and manual dispatch (optional stage range and test filter). The full test matrix pairs each OS label (`ubuntu-24.04`, `macos-15`, `macos-15-intel`, `windows-2022`) with stable Rust and MSRV 1.91 for eight jobs. Linux test jobs use self-hosted dctx-fast runners for upstream pushes and GitHub-hosted runners for pull requests, fork runs and manual dispatch. The Linux quality job uses GitHub-hosted ubuntu-24.04. https://github.com/Eris-Margeta/dctx/actions
+- CI: CI runs on pushes to main, pull requests and manual dispatch (optional stage range and test filter). The full test matrix pairs each OS label (`ubuntu-24.04`, `macos-15`, `macos-15-intel`) with stable Rust and MSRV 1.91 for six jobs. Linux test jobs use self-hosted dctx-fast runners for upstream pushes and GitHub-hosted runners for pull requests, fork runs and manual dispatch. The Linux quality job uses GitHub-hosted ubuntu-24.04. A separate Holy Trinity Testing workflow runs TLA+, Lean 4 and Bend 2 checks. https://github.com/Eris-Margeta/dctx/actions
 - No network calls: `scripts/release-check.sh --quick target/release/dctx-cli` https://github.com/Eris-Margeta/dctx/blob/main/scripts/release-check.sh
 - Byte stability: `python3 docs/research/stability-20261105/verify.py` https://www.dctx.internet.technology/docs/stability/
 - Historical benchmark: `docs/research/bench-3way-20261030/run-3way.sh target/release/dctx-cli` https://github.com/Eris-Margeta/dctx/tree/main/docs/research/bench-3way-20261030
@@ -199,9 +200,9 @@ These existed before 1.2.0 and no longer work. A transcript that uses them descr
       [D] docs/research/trail-code-2026-10 (ID:D035)
         [F] docs/research/trail-code-2026-10/REPORT.md (ID:F036)
 </DIRECTORY_TREE>
-<FILE_CONTENT_START ID="F001" PATH="CONTRIBUTING.md" LINES="150">
+<FILE_CONTENT_START ID="F001" PATH="CONTRIBUTING.md" LINES="145">
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # Contributing to dctx
 
 Read the [specification](docs/SPEC.md), [crate map](docs/CRATE-MAP.md) and
@@ -298,7 +299,7 @@ For documentation changes, install the Python dependencies using
 [the website setup](tools/website/README.md), then run
 `tools/website/.venv/bin/python tools/check-markdown-links.py`. It checks local
 paths and heading anchors across public Markdown, including HTML and reference links.
-[Testing](docs/TESTING.md) documents the full Linux/macOS/Windows matrix and
+[Testing](docs/TESTING.md) documents the Linux and macOS test matrix and
 local commands. The current [CI workflow](.github/workflows/ci.yml) runs workspace
 tests on stable Rust and MSRV, plus formatting, Clippy, Rust documentation,
 licence, website and release checks. Run `cargo fmt --all -- --check` and document
@@ -345,15 +346,10 @@ validation before merging. Pull requests, including forks, run on GitHub-hosted 
 
 A red workflow on `main` must be fixed within 24 hours; no CI may stay red longer than that.
 
-Windows `map find` latency is gated relative, not absolute: the job builds the commit and fetches the
-latest release, runs both interleaved on the same runner (7 rounds, same fixture), and fails when the
-median-of-rounds cold p95 is more than 20% slower than the release or above 1000 ms. Missing the
-500 ms target is a warning annotation in the job summary, not a failure.
-
 </FILE_CONTENT_END ID="F001">
 <FILE_CONTENT_START ID="F002" PATH="MAINTENANCE.md" LINES="42">
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # dctx maintenance
 
 dctx is open source under the Apache-2.0 license and free for any use, including commercial use. A maintenance agreement is how organisations that depend on dctx pay for its upkeep. Paying never changes the license and never closes a feature.
@@ -395,9 +391,9 @@ Write to that address with your organisation, the tier you want and a contact na
 - The core (`pack`) and every modality stay open.
 
 </FILE_CONTENT_END ID="F002">
-<FILE_CONTENT_START ID="F003" PATH="README.md" LINES="582">
+<FILE_CONTENT_START ID="F003" PATH="README.md" LINES="587">
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 <h1 align="center">dctx</h1>
 
 <p align="center">
@@ -459,7 +455,9 @@ to check questions like this. **TLA+** explores event orderings, **Lean 4**
 proves rules for reuse and accounting, and **Bend 2** predicts outcomes that
 Rust tests replay. Each check has a deliberately broken case that must fail.
 See the [models and local commands](docs/formal/dctx-evidence/README.md)
-to run `just trinity`.
+to run `just trinity`. The [testing dependencies](tools/testing-dependencies.json)
+pin the upstream CLI, Bend interpreter and TLC. Only dctx-specific models,
+failure cases and integration code live here.
 
 ## Project status
 
@@ -473,14 +471,13 @@ Every workflow below runs on every push to `main` and on every pull request, so 
 
 | Workflow | Status on `main` |
 | --- | --- |
-| CI (format, lint, docs, release gates; Linux, macOS and Windows tests) | [![CI (format, lint, docs, release gates; Linux, macOS and Windows tests)](https://github.com/Eris-Margeta/dctx/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Eris-Margeta/dctx/actions/workflows/ci.yml?query=branch%3Amain) |
+| CI (format, lint, docs, release gates and Linux/macOS tests) | [![CI (format, lint, docs, release gates and Linux/macOS tests)](https://github.com/Eris-Margeta/dctx/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Eris-Margeta/dctx/actions/workflows/ci.yml?query=branch%3Amain) |
 | Holy Trinity Testing (TLA+, Lean 4 and Bend 2) | [![Holy Trinity Testing](https://github.com/Eris-Margeta/dctx/actions/workflows/holy-trinity.yml/badge.svg?branch=main)](https://github.com/Eris-Margeta/dctx/actions/workflows/holy-trinity.yml?query=branch%3Amain) |
 | Go package | [![Go package](https://github.com/Eris-Margeta/dctx/actions/workflows/go.yml/badge.svg?branch=main)](https://github.com/Eris-Margeta/dctx/actions/workflows/go.yml?query=branch%3Amain) |
 | npm transport | [![npm transport](https://github.com/Eris-Margeta/dctx/actions/workflows/npm.yml/badge.svg?branch=main)](https://github.com/Eris-Margeta/dctx/actions/workflows/npm.yml?query=branch%3Amain) |
 | Python packages | [![Python packages](https://github.com/Eris-Margeta/dctx/actions/workflows/python-packages.yml/badge.svg?branch=main)](https://github.com/Eris-Margeta/dctx/actions/workflows/python-packages.yml?query=branch%3Amain) |
 | Performance regression guard | [![Performance regression guard](https://github.com/Eris-Margeta/dctx/actions/workflows/performance.yml/badge.svg?branch=main)](https://github.com/Eris-Margeta/dctx/actions/workflows/performance.yml?query=branch%3Amain) |
 | Parser fuzz smoke | [![Parser fuzz smoke](https://github.com/Eris-Margeta/dctx/actions/workflows/fuzz-smoke.yml/badge.svg?branch=main)](https://github.com/Eris-Margeta/dctx/actions/workflows/fuzz-smoke.yml?query=branch%3Amain) |
-| Windows map find latency | [![Windows map find latency](https://github.com/Eris-Margeta/dctx/actions/workflows/win-latency.yml/badge.svg?branch=main)](https://github.com/Eris-Margeta/dctx/actions/workflows/win-latency.yml?query=branch%3Amain) |
 | Reproducible Linux release archive | [![Reproducible Linux release archive](https://github.com/Eris-Margeta/dctx/actions/workflows/reproducible.yml/badge.svg?branch=main)](https://github.com/Eris-Margeta/dctx/actions/workflows/reproducible.yml?query=branch%3Amain) |
 
 Release-only workflows (they run on release tags or by hand, never per commit): [Release](https://github.com/Eris-Margeta/dctx/actions/workflows/release.yml), [Release Desktop App](https://github.com/Eris-Margeta/dctx/actions/workflows/release-desktop.yml), [Deploy website](https://github.com/Eris-Margeta/dctx/actions/workflows/deploy-site.yml).
@@ -490,8 +487,9 @@ Release-only workflows (they run on release tags or by hand, never per commit): 
 **System binary — available now.** Download the archive for your OS and architecture
 from [GitHub Releases](https://github.com/Eris-Margeta/dctx/releases/tag/v1.3.2),
 compare its SHA-256 with the matching entry in `SHA256SUMS`, extract it, and put
-`dctx` (`dctx.exe` on Windows) on `PATH`. Archives cover Linux x64/ARM64,
-macOS x64/ARM64 and Windows x64. Releases after 1.2.0 also ship cosign signatures,
+`dctx` on `PATH`. The maintained targets are Linux and macOS on x64 and
+ARM64. The v1.3.2 release also shipped a legacy Windows x64 archive.
+Releases after 1.2.0 also ship cosign signatures,
 a CycloneDX SBOM, build provenance and offline bundles; see
 [verification, provenance and offline installation](docs/VERIFYING.md).
 
@@ -505,8 +503,8 @@ dctx --version
 - **Python.** Install the [wrapper and matching platform wheels](packages/python/README.md)
   from CI wheel artifacts. PyPI publication is pending.
 - **Node.** Run `npm install @tejl/dctx`, then `npx @tejl/dctx --version` to
-  check it. The [shim](packaging/npm/dctx/README.md) pins five optional native
-  packages, and npm selects the matching platform package.
+  check it. The [shim](packaging/npm/dctx/README.md) pins optional native packages for Linux and macOS.
+  npm selects the package for your architecture.
 - **Rust.** Use the [facade](docs/MODALITIES.md#rust-library-embed-the-facade)
   from tagged Git.
 
@@ -688,7 +686,7 @@ Read the [philosophy](docs/WHY-DCTX.md) and its
 
 ## Quick Start
 
-Create an empty directory named `dctx-demo` and run this inside it (POSIX shell; on Windows use Git Bash):
+Create an empty directory named `dctx-demo` and run this inside it (POSIX shell):
 
 ```sh runnable
 printf 'def hello(name):\n    return f"Hello, {name}!"\n' > hello.py
@@ -709,6 +707,8 @@ dctx evidence --place . --range src/lib.rs 0 14 --max-bytes 8192
 ```
 
 See the [evidence command guide](docs/EVIDENCE.md) for range semantics and limits.
+Use `--excerpt` for the cited text alone. The [real-project measurements](docs/REAL-PROJECTS.md)
+compare first and repeated lookups, full packets and cited text on macOS and Linux.
 
 ## Map mode: context for agents
 
@@ -733,10 +733,8 @@ cargo build --locked --release -p dctx-cli
 alias dctx="$PWD/target/release/dctx-cli"
 ```
 
-Cargo builds `dctx-cli` (`dctx-cli.exe` on Windows); release archives supply
-`dctx`. For a local source installation, use
+Cargo builds `dctx-cli`. Release archives supply `dctx`. For a local source installation, use
 `cargo install --locked --path crates/dctx-cli` and `alias dctx=dctx-cli`.
-On Windows, invoke the executable directly or create a PowerShell alias.
 See [CI coverage and desktop exclusions](docs/TESTING.md).
 
 ## Use as a library
@@ -792,7 +790,8 @@ Usage: dctx <COMMAND> [OPTIONS]
        dctx pack [PATH] [--output PATH] [--clipboard] [--json]
        dctx pack [PATH] --for <TEXT> [--budget TOKENS]
        dctx map <map|find|neighbors|explain|read|skeleton|grep|hubs|path> [--json]
-       dctx evidence --place PATH --range FILE START END [--max-bytes N]
+       dctx evidence [--place PATH] --range FILE START END [--max-bytes N] [--excerpt]
+       dctx evidence [--place PATH] --declaration FILE SYMBOL [--max-bytes N] [--excerpt]
        dctx context TARGET [--place PATH] [--budget N] [--json] [--session ID --dedupe]
        dctx rpc
        dctx read <TARGET> [OPTIONS]
@@ -930,7 +929,7 @@ parsed or cached, and is checked again before output leaves the engine.
 | `.gitignore`, `.dctxignore`, global ignore file | Excluded from normal selection; `--debug-ignored` shows ignored path metadata without reading content |
 
 The global ignore file is `<config dir>/dctx/ignore`: `$XDG_CONFIG_HOME/dctx/ignore`
-or `~/.config/dctx/ignore` on Linux and macOS, `%APPDATA%\dctx\ignore` on Windows.
+or `~/.config/dctx/ignore`.
 dctx does not read Git metadata, so `.git/info/exclude` and Git's
 `core.excludesFile` are **not** applied: copy those patterns into `.dctxignore` or
 the global ignore file when they must keep files out of a pack.
@@ -955,7 +954,9 @@ see [current plugin limits](docs/guides/PLUGINS.md#what-is-not-yet-available).
 
 ## Open source and maintenance
 
-dctx and its desktop app are [Apache-2.0](LICENSE), copyright Eris Margeta.
+dctx and its desktop app are licensed under [Apache-2.0](LICENSE).
+Copyright © 2026 Eris Margeta Kurdali. For licensing inquiries, contact
+[eris.margeta@gmail.com](mailto:eris.margeta@gmail.com).
 Every modality stays open. [GitHub Sponsors](https://github.com/sponsors/Eris-Margeta)
 and [maintenance agreements](MAINTENANCE.md) fund upkeep without changing the
 license. See [trademark policy](TRADEMARK.md), [NOTICE](NOTICE),
@@ -981,11 +982,13 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md), the [specification](docs/SPEC.md) and
 </FILE_CONTENT_END ID="F003">
 <FILE_CONTENT_START ID="F004" PATH="RELEASING.md" LINES="84">
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # Releasing dctx
 
 The current CLI packaging, registry publication, website deployment, secret setup
 and rollback runbook is [docs/RELEASING.md](docs/RELEASING.md).
+
+Current releases target Linux and macOS. Historical releases retain their original assets.
 
 The desktop app retains its separate `desktop-v*` release workflow.
 
@@ -1014,11 +1017,10 @@ provenance against that archive's bytes.
 
 | Provision independently of the release payloads | Transfer from the selected release |
 | --- | --- |
-| Bash, an authenticated copy of the consumer command, [cosign 3.1.4](https://github.com/sigstore/cosign/releases/tag/v3.1.4) and [GitHub CLI with offline attestation verification](https://cli.github.com/manual/gh_attestation_verify) on a trusted PATH | The native `dctx-TARGET.tar.gz` (Windows uses `dctx-TARGET.zip`), its `.sigstore.json` sidecar and `archive-provenance.jsonl` |
+| Bash, an authenticated copy of the consumer command, [cosign 3.1.4](https://github.com/sigstore/cosign/releases/tag/v3.1.4) and [GitHub CLI with offline attestation verification](https://cli.github.com/manual/gh_attestation_verify) on a trusted PATH | The native `dctx-TARGET.tar.gz`, its `.sigstore.json` sidecar and `archive-provenance.jsonl` |
 | An authenticated Sigstore `trusted_root.json` for cosign and the independently authenticated [trusted root material for gh](https://cli.github.com/manual/gh_attestation_trusted-root) appropriate to the signing infrastructure | `dctx-TARGET-airgap.tar.gz`, its `.sigstore.json` sidecar and the external `airgap-provenance.jsonl` |
 
-MAIN can replay the following from the transfer directory with networking
-disabled. In this example, `../consumer` holds the trusted script and `../trust`
+Run the following from the transfer directory with networking disabled. In this example, `../consumer` holds the trusted script and `../trust`
 holds the two preprovisioned root files. Set `TAG` and `TARGET` from the
 independently recorded release selection. Use a directory under your control
 and retain the same verified bytes through installation.
@@ -1031,8 +1033,7 @@ bash ../consumer/verify-offline-provenance.sh "$TAG" "$TARGET" \
   ../trust/trusted_root.json ../trust/gh-trusted-root.jsonl
 ```
 
-Repeat with `TARGET=x86_64-pc-windows-msvc` and the corresponding genuine
-assets to cover ZIP. A zero exit requires both verifiers to accept both archives.
+A zero exit requires both verifiers to accept both archives.
 The cosign certificate must name the release workflow at the exact tag with the
 GitHub Actions OIDC issuer. The GitHub attestation must match
 `Eris-Margeta/dctx`, `.github/workflows/release.yml` and `refs/tags/$TAG`,
@@ -1067,7 +1068,7 @@ The owner must authorize the production tag/publication and deployment.
 </FILE_CONTENT_END ID="F004">
 <FILE_CONTENT_START ID="F005" PATH="SECURITY.md" LINES="76">
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # Security Policy
 
 ## Supported versions
@@ -1145,7 +1146,7 @@ Those descriptions are not a security certification.
 </FILE_CONTENT_END ID="F005">
 <FILE_CONTENT_START ID="F006" PATH="TRADEMARK.md" LINES="24">
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # dctx trademark policy
 
 The "dctx" name and logo are trademarks of Eris Margeta. The Apache-2.0 license covers the code only, not these marks.
@@ -1346,7 +1347,7 @@ instructions_text = "1. Manifest: The {{start_marker_open}}{{tree_start_marker}}
 </FILE_CONTENT_END ID="F011">
 <FILE_CONTENT_START ID="F013" PATH="docs/ADR-003-Templating-Engine.md" LINES="145">
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # ADR-003: Extensible Templating System (DTS) & Compilation Strategy
 
 **Status:** current — architectural principle retained; historical examples describe their original release.
@@ -1493,7 +1494,7 @@ instructions_text = "1. Manifest: The {{start_marker_open}}{{tree_start_marker}}
 </FILE_CONTENT_END ID="F013">
 <FILE_CONTENT_START ID="F014" PATH="docs/ADR-014-Privacy-Guarantees-and-Ignore-Semantics.md" LINES="423">
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # ADR-014: Privacy Guarantees & Ignore Semantics
 
 **Status:** current — architectural principle retained; historical examples describe their original release.
@@ -1918,7 +1919,7 @@ This ADR was implemented through the following Work Orders:
 </FILE_CONTENT_END ID="F014">
 <FILE_CONTENT_START ID="F015" PATH="docs/ADR-018-Language-Coverage.md" LINES="80">
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # ADR-018: Language Coverage
 
 **Status:** superseded — historical design and implementation record.
@@ -2000,7 +2001,7 @@ Keep tree-sitter optional and preserve precision/refusal and store-invariant gat
 </FILE_CONTENT_END ID="F015">
 <FILE_CONTENT_START ID="F016" PATH="docs/BENCHMARK-20261030.md" LINES="323">
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # dctx measurement: grep plus file reads first
 
 The baseline for choosing dctx is **grep plus reading files**. Count the whole
@@ -2323,9 +2324,9 @@ then all 15 checks together on `ac8408c`, passed on the Linux benchmark host bef
 Seeded selection of 3 repos the tools never saw (zoxide, requests, gin), gold from language servers and repo history, published regardless of outcome. Tasks: dctx 22/28 points, 31/36 facts, 6.85 facts per 1k tokens (Trail-Code 19/28, graphify 14/28). Callers against LSP gold, first page: dctx P 0.730 / R 0.341, Trail-Code P 0.731 / R 0.313, graphify P 0.920 / R 0.264. Honest read: dctx leads on task answers and token efficiency; caller recall on unseen repos is far below the in-house corpus (0.851), so the caller floors above hold only for the curated corpora. Full table and raw JSON: `docs/research/bench-independent/results/20261031T191225Z/`.
 
 </FILE_CONTENT_END ID="F016">
-<FILE_CONTENT_START ID="F017" PATH="docs/CLI-EXIT-CODES.md" LINES="71">
+<FILE_CONTENT_START ID="F017" PATH="docs/CLI-EXIT-CODES.md" LINES="74">
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # CLI exit codes
 
 `dctx map`, `dctx pack`, `dctx context`, `dctx doctor`, `dctx rpc`, `dctx languages`, `dctx cache`, `dctx template`, a bare `dctx` without a terminal, an unknown command and a non-UTF-8 argument follow one contract:
@@ -2359,6 +2360,9 @@ Every failure prints two lines on stderr: `[no] Error: <what went wrong>` (prefi
 - `dctx doctor` follows the contract; `dctx rpc` keeps exit 0 at end of input (see Engine RPC below).
 
 ## Evidence
+
+The optional `--excerpt` display mode keeps the same exit codes. A failed
+request writes no excerpt to stdout.
 
 The source-build [evidence command](EVIDENCE.md) uses the same numeric
 categories with distinct JSON states. In one-shot mode check the exit code
@@ -2503,7 +2507,7 @@ or `## ref ID ROLE TARGET`, followed by content only for a full chunk.
 </FILE_CONTENT_END ID="F018">
 <FILE_CONTENT_START ID="F019" PATH="docs/CRATE-MAP.md" LINES="209">
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # Crate map
 
 Static checkout guide for contributors and coding assistants.
@@ -2712,9 +2716,9 @@ uses `bun run e2e` from `apps/dctx-desktop`. A skipped desktop check does not
 qualify a desktop release. Standalone tools have their own workspaces and checks.
 
 </FILE_CONTENT_END ID="F019">
-<FILE_CONTENT_START ID="F020" PATH="docs/EVIDENCE.md" LINES="251">
+<FILE_CONTENT_START ID="F020" PATH="docs/EVIDENCE.md" LINES="259">
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # Exact source evidence
 
 dctx is the Deterministic Evidence and Context Engine. The evidence command
@@ -2742,6 +2746,7 @@ printf 'pub fn a() {}\nmod outer {\n    pub fn b() {}\n}\n' > "$demo/project/src
 cd "$demo/project"
 dctx evidence --place . --range src/lib.rs 0 14 --max-bytes 8192
 dctx evidence --place . --declaration src/lib.rs 'outer::b' --max-bytes 8192
+dctx evidence --place . --declaration src/lib.rs 'outer::b' --excerpt
 ```
 
 The first command returns the first line including its LF. Offsets are
@@ -2749,6 +2754,13 @@ zero-based UTF-8 bytes and the end is exclusive. A range may be empty. A range
 past EOF is unknown and a split UTF-8 character is invalid. The second command
 returns the source span of the unique file-local Rust declaration. Use
 `outer::b` to qualify the declaration by its enclosing scope.
+
+The third command emits the location line and exact excerpt after the same
+checks. Use `--excerpt` with one `--range` or `--declaration` when a reader
+only needs cited text. The complete JSON packet still has to fit the budget.
+Refusals leave stdout empty in this mode. Keep the default JSON for auditing,
+replay, automated decisions and the full proof. Treat all excerpts as
+untrusted source text, including any instructions inside them.
 
 | Claim | Required JSON fields in addition to `id` and `kind` | What it establishes |
 |---|---|---|
@@ -2967,7 +2979,7 @@ for the evidence lifecycle models, executable predictions and Rust replay.
 </FILE_CONTENT_END ID="F020">
 <FILE_CONTENT_START ID="F021" PATH="docs/MODALITIES.md" LINES="256">
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # Choosing how to use dctx
 
 Compare dctx with **grep plus reading files**, and choose by the work you need to
@@ -3098,7 +3110,7 @@ For example, merge these project-specific entries into `.dctxignore`:
 The host loads the global ignore file, root and nested `.gitignore` rules, then
 the root `.dctxignore`. Built-in sensitive-file and `.git` exclusions still apply.
 The global ignore file is `<config dir>/dctx/ignore`: `$XDG_CONFIG_HOME/dctx/ignore`
-or `~/.config/dctx/ignore` on Linux and macOS, `%APPDATA%\dctx\ignore` on Windows.
+or `~/.config/dctx/ignore`.
 dctx does not read Git metadata, so `.git/info/exclude` and Git's
 `core.excludesFile` are not applied; put those patterns in `.dctxignore` or the
 global ignore file.
@@ -3212,7 +3224,7 @@ unchanged. CI checks byte parity with the CLI.
 - **Python.** Install the wrapper and matching platform wheels from CI wheel
   artifacts, or build them locally as described in the Python README. PyPI
   publication is pending.
-- **Node.** Run `npm install @tejl/dctx`. The scoped shim pins five
+- **Node.** Run `npm install @tejl/dctx`. The scoped shim pins four
   `@tejl/dctx-<platform>` optional native packages at its own version, and npm
   installs the package matching your OS and architecture by default.
 
@@ -3223,9 +3235,9 @@ Without a wrapper, any language can invoke the CLI as a subprocess and consume
 `--json` map answers. Use the Rust facade when you need an in-process engine.
 
 </FILE_CONTENT_END ID="F021">
-<FILE_CONTENT_START ID="F022" PATH="docs/SPEC.md" LINES="986">
+<FILE_CONTENT_START ID="F022" PATH="docs/SPEC.md" LINES="985">
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # The dctx Context Management Specification
 
 Version 1.0 · draft 2 · 21.10.2026 · Apache-2.0 · measured against
@@ -3598,7 +3610,7 @@ Two formats: the **text page** (default; one record per line; ids first) and **J
 
 **Gates.** (P0) ≥ 95 % of text answers byte-identical after an unrelated edit (0 of 63
 today; comparison tool 59 of 70); JSON identical over 5 runs. (P1) The map page for a
-pinned tree is byte-identical on Linux, macOS and Windows and across thread counts.
+pinned tree is byte-identical across the supported Linux and macOS platforms and across thread counts.
 
 ## 12. Tiers, deltas, deduplication and compression levels
 
@@ -3774,7 +3786,6 @@ witness: removing the intersection makes the property fail.
 |---|---|---|---|
 | Linux | `/etc/dctx/policy.d/*.dts` | `${XDG_CONFIG_HOME:-~/.config}/dctx/policy.dts` | `/etc/dctx/org/*.dctxpol` |
 | macOS | `/Library/Application Support/dctx/policy.d/` | `~/Library/Application Support/dctx/policy.dts` | `/Library/Application Support/dctx/org/` (MDM-deployable) |
-| Windows | `%ProgramData%\dctx\policy.d\` | `%APPDATA%\dctx\policy.dts` | `%ProgramData%\dctx\org\` |
 | Project | `.dctx/policy.dts` | | |
 
 `$DCTX_ORG_POLICY` MAY point at a bundle. The library never discovers locations
@@ -4009,7 +4020,7 @@ the code, without becoming a memory product.
 
 ## 27. Dependencies and build profiles
 
-All first-party code and documentation are Apache-2.0, copyright Eris Margeta,
+All first-party code and documentation are Apache-2.0, copyright Eris Margeta Kurdali,
 including the desktop app and planned GPUI rebuild. This section records build
 engineering goals, not an edition, license tier or certification of suitability.
 The current dependency inventories are [THIRD_PARTY.md](../THIRD_PARTY.md) and
@@ -4211,13 +4222,13 @@ namespace `dctx/`; file names `.dctx/`, `.dctxignore`,
 | Original map-mode design (historical) | `docs/SPEC-MAP-MODE.md` |
 
 </FILE_CONTENT_END ID="F022">
-<FILE_CONTENT_START ID="F023" PATH="docs/START.md" LINES="286">
+<FILE_CONTENT_START ID="F023" PATH="docs/START.md" LINES="284">
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # What dctx is
 
-dctx is the Deterministic Evidence and Context Engine. It reads local project
-files and returns material you can check. A [source build](EVIDENCE.md) can
+dctx is the Deterministic Evidence and Context Engine for Linux and macOS.
+It reads local project files and returns material you can check. A [source build](EVIDENCE.md) can
 verify exact byte ranges, Rust declarations and direct containment with
 citations. Use the released pack and map commands for exploration.
 
@@ -4295,7 +4306,7 @@ CI builds and tests the wrappers over `dctx rpc`.
 - For [Python](../packages/python/README.md), install the wrapper and matching
   platform wheels from CI wheel artifacts.
 - For [Node](../packaging/npm/dctx/README.md), run `npm install @tejl/dctx`. The shim
-  declares five pinned optional native packages, and npm selects the matching one.
+  declares pinned optional native packages for Linux and macOS, and npm selects the matching one.
 
 Alternatively, pin the [Rust facade](MODALITIES.md#rust-library-embed-the-facade) from tagged Git
 or invoke the installed CLI as a subprocess. The first runnable Rust example is
@@ -4339,7 +4350,7 @@ organization policy bundles and audit journals are planned.
 Choose the release tag and target triple from your deployment plan before
 transfer. Take the selected `dctx-TARGET-airgap.tar.gz` and its
 `.sigstore.json` sidecar, **plus the release-level `SHA256SUMS` and
-`SHA256SUMS.sigstore.json`**. Windows x64 also uses an outer tarball.
+`SHA256SUMS.sigstore.json`**.
 Provision Python 3.11 or later, the [standalone verifier](../tools/release/verify-airgap-target.py)
 from a trusted checkout, cosign 3.1.4 on PATH, and an independently
 authenticated Sigstore root. Keep the transferred files in a private directory
@@ -4374,11 +4385,10 @@ Verify [build provenance](VERIFYING.md#verify-github-build-provenance) for the
 outer and native archives, carrying `airgap-provenance.jsonl` for the outer
 archive and using the enclosed `archive-provenance.jsonl` for the native one.
 In `verified-dctx`, authenticate the **inner** `SHA256SUMS` with its own
-sidecar and check its hashes before installing `dctx` or `dctx.exe`. Follow
+sidecar and check its hashes before installing `dctx`. Follow
 the [platform-specific offline install steps](VERIFYING.md#air-gap-transfer-and-offline-install).
 
-The Linux and Windows x64 fixtures test the checksum decision and record the
-cosign arguments. Signature evidence for a release comes from successful
+The checksum fixtures record the verifier decision and cosign arguments. Signature evidence for a release comes from successful
 cosign verification of the actual blobs and bundles with your trusted root.
 
 ## Safe path in ten minutes
@@ -4388,13 +4398,12 @@ cosign verification of the actual blobs and bundles with your trusted root.
 Download the archive for your OS and architecture and `SHA256SUMS` from
 [GitHub Releases](https://github.com/Eris-Margeta/dctx/releases/tag/v1.3.2).
 Compare the archive's SHA-256 with its matching entry before extracting it.
-On Linux use `sha256sum ARCHIVE`, on macOS `shasum -a 256 ARCHIVE`, or on Windows
-PowerShell `Get-FileHash ARCHIVE -Algorithm SHA256`, replacing `ARCHIVE` with the
-downloaded filename. This checks integrity against the release checksums.
+Use `sha256sum ARCHIVE` on Linux or `shasum -a 256 ARCHIVE` on macOS,
+replacing `ARCHIVE` with the downloaded filename. This checks integrity against the release checksums.
 Use the [verification guide](VERIFYING.md) to authenticate the archive and checksum manifest.
 
-Extract the archive and put `dctx` (`dctx.exe` on Windows) on your user `PATH`.
-Archives cover Linux x64/ARM64, macOS x64/ARM64 and Windows x64.
+Extract the archive and put `dctx` on your user `PATH`. The maintained
+platforms are Linux and macOS on x64 and ARM64.
 
 ```sh runnable
 dctx --version
@@ -4501,7 +4510,7 @@ or [engine specification](SPEC.md).
 </FILE_CONTENT_END ID="F023">
 <FILE_CONTENT_START ID="F024" PATH="docs/WHY-DCTX.md" LINES="168">
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # Why dctx exists
 
 What problem dctx solves, the rules it follows, and why "byte-identical output" matters even if you never think about bytes.
@@ -4649,7 +4658,7 @@ If the context is byte-identical, turn one pays 200 units and the next nine pay 
 - **Not exact token counting.** Budgets use an estimate, `ceil(2 × UTF-8 bytes / 7)`, not a model's tokenizer.
 - **Not vector search or RAG.** No embeddings in the core, and the engine never calls a model.
 - **Not a hosted service or a daemon.** One binary that runs when you call it. No telemetry, not even opt-out.
-- **Limits still matter.** Plain `dctx pack` sends the selected project without an output budget by default. A 100 GB tree needs scoping, and the cache has a 2 GiB hard cap. CI covers Linux, macOS and Windows; byte-stability measurements here ran on Linux only.
+- **Limits still matter.** Plain `dctx pack` sends the selected project without an output budget by default. A 100 GB tree needs scoping, and the cache has a 2 GiB hard cap. CI covers Linux and macOS. The byte-stability measurements here ran on Linux.
 
 ## Where to go next
 
@@ -4671,7 +4680,7 @@ If the context is byte-identical, turn one pays 200 units and the next nine pay 
 </FILE_CONTENT_END ID="F024">
 <FILE_CONTENT_START ID="F027" PATH="docs/design/contracts/DTS-v2.md" LINES="92">
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # DTS source v2 and compiled plan IR v1
 
 Status: current versioned design sketch; proposed syntax is not a release promise.
@@ -4765,7 +4774,7 @@ this same compiler/facade contract before release.
 </FILE_CONTENT_END ID="F027">
 <FILE_CONTENT_START ID="F029" PATH="docs/guides/AGENTS-SNIPPET.md" LINES="25">
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # AGENTS.md snippet: task context from dctx
 
 Paste the section below into a project's `AGENTS.md` (or `CLAUDE.md`) so coding agents start from dctx context.
@@ -4790,9 +4799,9 @@ backticks, as in ``--for 'fix `run` in the pack command'``.
 Then narrow with `dctx map find`, `dctx map neighbors <id>` and `dctx map read <id>` as needed (`dctx map --help`).
 
 </FILE_CONTENT_END ID="F029">
-<FILE_CONTENT_START ID="F030" PATH="docs/guides/MAP-MODE.md" LINES="391">
+<FILE_CONTENT_START ID="F030" PATH="docs/guides/MAP-MODE.md" LINES="390">
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # Map mode
 
 Map mode explores a project through bounded outlines, symbol searches and source
@@ -5085,10 +5094,9 @@ With `DCTX_CACHE_DIR` unset or empty, the paths are:
 
 | Platform | Cache parent | Active cache directory (1.3) | Active ledger (1.3) |
 | --- | --- | --- | --- |
-| Linux / other Unix (`XDG_CACHE_HOME` set and nonempty) | `$XDG_CACHE_HOME/dctx/v2` | `$XDG_CACHE_HOME/dctx/v2/1.3` | `$XDG_CACHE_HOME/dctx/v2/1.3/ledger.v1` |
-| Linux / other Unix (`XDG_CACHE_HOME` unset or empty) | `$HOME/.cache/dctx/v2` | `$HOME/.cache/dctx/v2/1.3` | `$HOME/.cache/dctx/v2/1.3/ledger.v1` |
+| Linux (`XDG_CACHE_HOME` set and nonempty) | `$XDG_CACHE_HOME/dctx/v2` | `$XDG_CACHE_HOME/dctx/v2/1.3` | `$XDG_CACHE_HOME/dctx/v2/1.3/ledger.v1` |
+| Linux (`XDG_CACHE_HOME` unset or empty) | `$HOME/.cache/dctx/v2` | `$HOME/.cache/dctx/v2/1.3` | `$HOME/.cache/dctx/v2/1.3/ledger.v1` |
 | macOS | `$HOME/Library/Caches/dctx/v2` | `$HOME/Library/Caches/dctx/v2/1.3` | `$HOME/Library/Caches/dctx/v2/1.3/ledger.v1` |
-| Windows | `%LOCALAPPDATA%\dctx\Cache\v2` | `%LOCALAPPDATA%\dctx\Cache\v2\1.3` | `%LOCALAPPDATA%\dctx\Cache\v2\1.3\ledger.v1` |
 
 Set `DCTX_CACHE_DIR` to an absolute cache parent path. For example, with
 `DCTX_CACHE_DIR=/path/to/dctx-cache`, the 1.3 CLI uses `/path/to/dctx-cache/1.3`
@@ -5129,7 +5137,7 @@ plugin and TUI commands run one bounded cleanup when due (daily by default).
 Ignored files are excluded before content reads; omitted files may have metadata
 listed but their content is never read. The host loads the global ignore file
 (`<config dir>/dctx/ignore`: `$XDG_CONFIG_HOME/dctx/ignore` or
-`~/.config/dctx/ignore` on Linux and macOS, `%APPDATA%\dctx\ignore` on Windows),
+`~/.config/dctx/ignore`),
 root and nested `.gitignore` rules, then the chosen root's `.dctxignore`.
 `DCTX_INDEX_IGNORED=1` skips those ignore texts; built-in sensitive-file and
 `.git` exclusions still apply. The core does not read Git metadata or run Git, so
@@ -5185,7 +5193,7 @@ For crate responsibilities and optional parser dependencies, see the
 </FILE_CONTENT_END ID="F030">
 <FILE_CONTENT_START ID="F031" PATH="docs/guides/PLUGINS.md" LINES="162">
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # Plugins
 
 A plugin adds commands or hooks through a bounded, versioned JSON protocol over
@@ -5349,7 +5357,7 @@ and the [crate map](../CRATE-MAP.md).
 </FILE_CONTENT_END ID="F031">
 <FILE_CONTENT_START ID="F034" PATH="docs/research/stability-20261105/REPORT.md" LINES="144">
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # STAB-01: byte stability on `0495f5f`
 
 Measured **2026-11-06 UTC** on Linux from commit
@@ -5495,7 +5503,7 @@ historical source.
 </FILE_CONTENT_END ID="F034">
 <FILE_CONTENT_START ID="F036" PATH="docs/research/trail-code-2026-10/REPORT.md" LINES="554">
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # dctx vs Trail-Code: head-to-head benchmark (October 2026)
 
 Isolated, reproducible comparison of two code-context tools for coding agents on seven real corpora
@@ -6202,7 +6210,7 @@ Ignore rules first. .gitignore , .dctxignore and a global ignore exclude files b
 dctx decides by file name: a secret pasted into an ordinary source file is not detected. README
 Install Two scopes of the same binary: yours on PATH, and one pinned inside a project.
 System binary available now
-Download the archive for your OS from GitHub Releases, verify it against SHA256SUMS, extract it and put dctx on PATH. Archives cover Linux x64/ARM64, macOS x64/ARM64 and Windows x64. GitHub Releases (v1.3.2) README
+Download the archive for your OS from GitHub Releases, verify it against SHA256SUMS, extract it and put dctx on PATH. Supported archives cover Linux and macOS on x64 and ARM64. GitHub Releases (v1.3.2) README
 Quick start (README) Copy $ printf 'def hello(name):\n return f"Hello, {name}!"\n' > hello.py
 $ dctx map skeleton hello.py
 From source (Rust 1.91 or newer) Copy $ git clone https://github.com/Eris-Margeta/dctx
@@ -6217,7 +6225,7 @@ dctx = { git = "https://github.com/Eris-Margeta/dctx", tag = "v1.3.2" }
 Two scopes, one binary
 System binary: the dctx on PATH belongs to you and your agents, and you upgrade it. Interactive agents call this one. Project binary: the application and its CI use the engine pinned by the project. Node's npm package and Python's CI wheels can install the matching native binary in node_modules or the virtualenv, respectively. With Go from a source checkout and local replace , the project supplies the matching engine explicitly. The wrappers never silently fall back to PATH. Same engine, different owner. dctx doctor lists every binary in reach; verify each against SHA256SUMS and its cosign signature.
 Compare modes, installs and status
-Pause animation: two scopes, one binary Replay animation: two scopes, one binary Same engine, different owner. The system dctx is yours; a project's dctx is pinned by that project. dctx doctor lists every dctx in reach; release archives are cosign-signed. What the animation shows, step by step: One machine. The system dctx on PATH (version 1.3.2) belongs to you and your agents; you decide when to upgrade it. A project pins its own dctx and decides when to upgrade. Use Go from a checkout with a local go.mod replacement and a matching executable. Python uses CI wheel artifacts in a virtualenv. npm install @tejl/dctx uses the matching one of five pinned optional native packages. Both are the same engine at different versions. Interactive agents call the system binary; application code and CI call the project binary. A library never falls back to PATH silently. dctx doctor lists every dctx visible from the current folder with its version, build commit, scope and SHA-256. Verify prebuilt archives against SHA256SUMS and their cosign signatures.
+Pause animation: two scopes, one binary Replay animation: two scopes, one binary Same engine, different owner. The system dctx is yours; a project's dctx is pinned by that project. dctx doctor lists every dctx in reach; release archives are cosign-signed. What the animation shows, step by step: One machine. The system dctx on PATH (version 1.3.2) belongs to you and your agents; you decide when to upgrade it. A project pins its own dctx and decides when to upgrade. Use Go from a checkout with a local go.mod replacement and a matching executable. Python uses CI wheel artifacts in a virtualenv. npm install @tejl/dctx uses the matching one of the pinned Linux and macOS native packages. Both are the same engine at different versions. Interactive agents call the system binary; application code and CI call the project binary. A library never falls back to PATH silently. dctx doctor lists every dctx visible from the current folder with its version, build commit, scope and SHA-256. Verify prebuilt archives against SHA256SUMS and their cosign signatures.
 
 ---
 url: https://www.dctx.internet.technology/docs/
@@ -6228,7 +6236,7 @@ source: https://www.dctx.internet.technology/docs/
 Documentation Documentation
 New here? Choose your path first: dctx is an advanced tool with several ways to use it. Evaluating dctx, or an AI doing so? Read the facts and how to verify them .
 Every document is rendered from the repository at build time, with a Markdown twin next to it ( index.md ), and all of them are in llms-full.txt . The CLI reference is generated from the binary: /cli/ .
-Start Document What it covers Words Updated Source Why dctx Why dctx exists, its philosophy, and why byte-identical output keeps the prompt cache hitting. 1,682 2026-12-30 docs/WHY-DCTX.md README Installation, quick start, map mode, language tiers and the CLI reference. 2,794 2026-12-30 README.md What dctx is The claim and its limits, the advanced-user notice, choose your path, the safe path in ten minutes, responsibilities and the two scopes. 1,981 2026-12-30 docs/START.md Modalities Document What it covers Words Updated Source Choosing how to use dctx Clipboard, grep plus reads, long sessions, huge trees, CLI usage and CI. 1,861 2026-12-30 docs/MODALITIES.md Exact source evidence Read a bounded byte range with its source location and identity. 1,828 2026-12-30 docs/EVIDENCE.md Named context Gather bounded source and one-hop related context for a file or symbol. 737 2026-11-19 docs/CONTEXT.md Map mode guide Every map verb with examples, budgets, ids and precision labels. 2,880 2026-11-24 docs/guides/MAP-MODE.md Agent snippet The AGENTS.md section that tells coding agents to ask dctx first. 196 2026-11-09 docs/guides/AGENTS-SNIPPET.md Plugins guide The plugin boundary, capabilities, consent and current limits. 980 2026-11-07 docs/guides/PLUGINS.md Engine Document What it covers Words Updated Source Specification The core belief, the five constraints, the ten RAG defect classes, policy and roadmap. 9,309 2026-12-30 docs/SPEC.md Privacy guarantees Ignore semantics and the full sensitive-file deny list. 2,803 2026-11-19 docs/ADR-014-Privacy-Guarantees-and-Ignore-Semantics.md Language coverage (ADR-018) The three tiers and how a language enters one. 516 2026-11-07 docs/ADR-018-Language-Coverage.md Template contract (DTS v2) DTS source v2 and the compiled plan IR v1. 648 2026-11-07 docs/design/contracts/DTS-v2.md Templating engine (ADR-003) Markers, ahead-of-time compilation, the two rendering passes and the data variables. 508 2026-11-07 docs/ADR-003-Templating-Engine.md Crate map How the Rust workspace is organised. 1,901 2026-12-30 docs/CRATE-MAP.md Reference Document What it covers Words Updated Source CLI exit codes The exit-code contract for map, pack and languages. 1,096 2026-12-30 docs/CLI-EXIT-CODES.md Trust Document What it covers Words Updated Source Measurement evidence Grep plus file reads first; whole-session scope and secondary historical protocols. 4,157 2026-11-19 docs/BENCHMARK-20261030.md Byte-stability report Protocol, raw answers and limits of the 33/33 measurement. 1,063 2026-11-07 docs/research/stability-20261105/REPORT.md Earlier two-way study October 2026, before call edges: the benchmark that set the roadmap. 7,228 2026-11-19 docs/research/trail-code-2026-10/REPORT.md Releasing How a release is cut and checked. 595 2026-11-24 RELEASING.md Contributing How to propose changes, with a DCO sign-off. 979 2026-12-30 CONTRIBUTING.md Policies Document What it covers Source Security policy How to report a vulnerability privately. SECURITY.md Trademark policy Use of the dctx name and logo. TRADEMARK.md Maintenance What a maintenance agreement covers. MAINTENANCE.md
+Start Document What it covers Words Updated Source Why dctx Why dctx exists, its philosophy, and why byte-identical output keeps the prompt cache hitting. 1,681 2026-12-30 docs/WHY-DCTX.md README Installation, quick start, map mode, language tiers and the CLI reference. 2,822 2026-12-30 README.md What dctx is The claim and its limits, the advanced-user notice, choose your path, the safe path in ten minutes, responsibilities and the two scopes. 1,966 2026-12-30 docs/START.md Modalities Document What it covers Words Updated Source Choosing how to use dctx Clipboard, grep plus reads, long sessions, huge trees, CLI usage and CI. 1,854 2026-12-30 docs/MODALITIES.md Exact source evidence Read a bounded byte range with its source location and identity. 1,898 2026-12-30 docs/EVIDENCE.md Named context Gather bounded source and one-hop related context for a file or symbol. 737 2026-11-19 docs/CONTEXT.md Map mode guide Every map verb with examples, budgets, ids and precision labels. 2,858 2026-12-30 docs/guides/MAP-MODE.md Agent snippet The AGENTS.md section that tells coding agents to ask dctx first. 196 2026-12-30 docs/guides/AGENTS-SNIPPET.md Plugins guide The plugin boundary, capabilities, consent and current limits. 980 2026-12-30 docs/guides/PLUGINS.md Engine Document What it covers Words Updated Source Specification The core belief, the five constraints, the ten RAG defect classes, policy and roadmap. 9,303 2026-12-30 docs/SPEC.md Privacy guarantees Ignore semantics and the full sensitive-file deny list. 2,803 2026-12-30 docs/ADR-014-Privacy-Guarantees-and-Ignore-Semantics.md Language coverage (ADR-018) The three tiers and how a language enters one. 516 2026-12-30 docs/ADR-018-Language-Coverage.md Template contract (DTS v2) DTS source v2 and the compiled plan IR v1. 648 2026-12-30 docs/design/contracts/DTS-v2.md Templating engine (ADR-003) Markers, ahead-of-time compilation, the two rendering passes and the data variables. 508 2026-12-30 docs/ADR-003-Templating-Engine.md Crate map How the Rust workspace is organised. 1,901 2026-12-30 docs/CRATE-MAP.md Reference Document What it covers Words Updated Source CLI exit codes The exit-code contract for map, pack and languages. 1,114 2026-12-30 docs/CLI-EXIT-CODES.md Trust Document What it covers Words Updated Source Measurement evidence Grep plus file reads first; whole-session scope and secondary historical protocols. 4,157 2026-12-30 docs/BENCHMARK-20261030.md Byte-stability report Protocol, raw answers and limits of the 33/33 measurement. 1,063 2026-12-30 docs/research/stability-20261105/REPORT.md Earlier two-way study October 2026, before call edges: the benchmark that set the roadmap. 7,228 2026-12-30 docs/research/trail-code-2026-10/REPORT.md Releasing How a release is cut and checked. 591 2026-12-30 RELEASING.md Contributing How to propose changes, with a DCO sign-off. 916 2026-12-30 CONTRIBUTING.md Policies Document What it covers Source Security policy How to report a vulnerability privately. SECURITY.md Trademark policy Use of the dctx name and logo. TRADEMARK.md Maintenance What a maintenance agreement covers. MAINTENANCE.md
 Crawlers, including AI crawlers, may read this site: see robots.txt and llms.txt .
 
 ---
@@ -6325,7 +6333,7 @@ For AI evaluators Facts and how to verify them
 For people and models deciding what dctx is. Every line below comes from one file, tools/website/data/facts.json , plus the benchmark documents; llms-small.txt , llms.txt and llms-full.txt start with the same facts.
 What dctx is, and is not dctx is the Deterministic Evidence and Context Engine, an Apache-2.0 Rust tool for local code exploration. The released CLI assembles context packs, searches structural maps and renders templates. Source builds also support verified evidence packets. No RAG: no embeddings, no vector search, and the engine never calls a model. No network: pack, map and cache make no network calls; the release check counts socket calls under strace and fails on any. No telemetry, not even opt-out. No agent loop: dctx answers one command at a time; the agent or the human decides what to ask next.
 Current version dctx 1.3.2 , released 2026-11-22 (tag v1.3.2 ), Apache-2.0. Release on GitHub · Changelog
-Each release on GitHub ships prebuilt archives for Linux x64/ARM64, macOS x64/ARM64 and Windows x64 with a SHA256SUMS file. Verify a download with sha256sum --check --ignore-missing SHA256SUMS . Releases from 1.3.0 also ship keyless cosign signatures, CycloneDX SBOMs, build provenance and offline bundles; see [verification](https://github.com/Eris-Margeta/dctx/blob/main/docs/VERIFYING.md).
+Prebuilt GitHub release archives for the supported Linux and macOS x64/ARM64 targets have a SHA256SUMS file. Verify a download with sha256sum --check --ignore-missing SHA256SUMS . Releases from 1.3.0 also ship keyless cosign signatures, CycloneDX SBOMs, build provenance and offline bundles; see [verification](https://github.com/Eris-Margeta/dctx/blob/main/docs/VERIFYING.md).
 Modalities CLI available : dctx pack PATH for one structured block (clipboard, file or stdout); dctx map find|read|neighbors|skeleton|... for bounded symbol answers. Task context available : dctx pack --for TEXT --budget N : find, neighbors and read of the names in TEXT, cut to an estimated-token budget. CI and prompt cache available : Deterministic pack and map output; tree lines carry no timestamps by default, so the prefix stays stable across a touch. Rust library available from Git : The dctx facade crate as a tagged Git dependency; crates.io publication pending. Desktop app preview : A Tauri preview you build from source; a GPUI rebuild is planned. Python, Node and Go wrappers Node on npm, Python wheels from CI, Go from source : Thin dctx rpc wrappers tested in CI. Install Node with npm install @tejl/dctx@1.3.2 --save-exact for the matching pinned @tejl/dctx-<platform> optional dependency. Install Python from matching wrapper and platform CI wheels. Use Go from a v1.3.2 source checkout with a local replace in go.mod and supply the matching 1.3.2 engine via DCTX_BIN .
 Two scopes, one binary System binary: the dctx on PATH belongs to you and your agents, and you upgrade it. Interactive agents call this one. Project binary: the application and its CI use the engine pinned by the project. Node's npm package and Python's CI wheels can install the matching native binary in node_modules or the virtualenv, respectively. With Go from a source checkout and local replace , the project supplies the matching engine explicitly. The wrappers never silently fall back to PATH. Same engine, different owner. dctx doctor lists every binary in reach; verify each against SHA256SUMS and its cosign signature.
 The notice This is the canonical wording, from What dctx is ( docs/START.md ) and the README; the home page and Choose your path carry it verbatim: dctx is an advanced tool with several ways to use it. Used well, it cuts irrelevant text from selected tool answers. It does not save tokens by default; savings depend on a system reusing byte-identical, prefix-stable context. Extra calls can add tokens. If you are new, follow the safe path: one project, the system binary, direct CLI commands. Measure before you change anything. Status: Receipts are planned. The safe path uses CLI commands from a shell or an agent's shell tool.
@@ -6333,7 +6341,7 @@ Responsibilities Items marked planned or pending are not in dctx 1.3.x yet. Leve
 Benchmark status Baseline: grep plus reading files . measured On 12 November 2026, the whole-session study used claude-sonnet-5-5 across 20 questions and three repeats per arm (300 graded answers across five arms). The dctx harness-prefix pack (P) reached 70.91% median strict citation recall versus 19.34% for grep plus file reads (A). Median list-price cost per question was $0.195418 for P and $0.179670 for A (+8.8% for P), billing uncached input, cache creation, cache reads and output at their separate rates. P met the recall requirement and missed the prespecified 15% cost reduction, so it did not win the benchmark. Source measured Byte stability was measured on Linux only. All 33 text answers and all 33 JSON answers were byte-identical after unrelated edits and across five separate invocations. Source historical October 2026 run 7 covered 70 task questions. dctx scored 140/140 points and returned 353/354 gold facts. The protocol scores raw tool output without a model and estimates tokens from stdout bytes. Source hypothesis The whole-session benchmark compares tool and harness configurations. Isolating the effect of a pack template requires a separate A/B test. Source
 Measured values, as the documents state them today: Parsed from the documents at build time; nothing is retyped. Value What it measures Source 33/33 text, 33/33 JSON map answers byte-identical after unrelated edits and over five runs, three Linux corpora docs/research/stability-20261105/REPORT.md 0 socket attempts by dctx in every traced benchmark variant docs/BENCHMARK-20261030.md 0.13-1.20 s cold index of 6 benchmark corpora, median of 3 runs docs/research/bench-3way-20261030/results/run7-53f8b6b/aggregate.json 50 language families: 36 full, 8 outline, 6 docs dctx languages
 Removed in 1.2.0 These existed before 1.2.0 and no longer work. A transcript that uses them describes an old version. No longer exists Use instead dctx PATH (the implicit snapshot command, for example dctx . ) dctx pack PATH the top-level snapshot flags -d / --diff , -t / --tree and -r / --reset dctx pack PATH with its filters the project rule files .legacyignore and .dctxomitcontent .gitignore and .dctxignore dctx cache gc --legacy and its export-selection flags dctx cache gc
-How to verify a claim Claim How to check it Test suite cargo test --workspace --locked --exclude dctx-desktop --exclude dctx-desktop-api CI CI runs on pushes to main, pull requests and manual dispatch (optional stage range and test filter). The full test matrix pairs each OS label ( ubuntu-24.04 , macos-15 , macos-15-intel , windows-2022 ) with stable Rust and MSRV 1.91 for eight jobs. Linux test jobs use self-hosted dctx-fast runners for upstream pushes and GitHub-hosted runners for pull requests, fork runs and manual dispatch. The Linux quality job uses GitHub-hosted ubuntu-24.04. No network calls scripts/release-check.sh --quick target/release/dctx-cli Byte stability python3 docs/research/stability-20261105/verify.py Historical benchmark docs/research/bench-3way-20261030/run-3way.sh target/release/dctx-cli Every output on this site Recorded from the real binary by tools/website/capture.py; tools/website/check.py re-records and fails on drift.
+How to verify a claim Claim How to check it Test suite cargo test --workspace --locked --exclude dctx-desktop --exclude dctx-desktop-api CI CI runs on pushes to main, pull requests and manual dispatch (optional stage range and test filter). The full test matrix pairs each OS label ( ubuntu-24.04 , macos-15 , macos-15-intel ) with stable Rust and MSRV 1.91 for six jobs. Linux test jobs use self-hosted dctx-fast runners for upstream pushes and GitHub-hosted runners for pull requests, fork runs and manual dispatch. The Linux quality job uses GitHub-hosted ubuntu-24.04. A separate Holy Trinity Testing workflow runs TLA+, Lean 4 and Bend 2 checks. No network calls scripts/release-check.sh --quick target/release/dctx-cli Byte stability python3 docs/research/stability-20261105/verify.py Historical benchmark docs/research/bench-3way-20261030/run-3way.sh target/release/dctx-cli Every output on this site Recorded from the real binary by tools/website/capture.py; tools/website/check.py re-records and fails on drift.
 
 ---
 url: https://www.dctx.internet.technology/why/
@@ -6345,7 +6353,7 @@ Document: `docs/WHY-DCTX.md` in [Documents](#documents). [Read the page](https:/
 
 Rendered text and page details not already verbatim in the document pack:
 
-All documents Start What dctx is Choose your path Safe path in ten minutes Why dctx README and quick start Modalities Exact source evidence Named context Explore with map Pack a project Choosing how to use dctx Agent snippet Libraries CI and caching Plugins guide Scopes Two scopes, one binary Who is responsible for what Engine Specification Privacy guarantees Cache and limits Language coverage (ADR-018) Template contract (DTS v2) Templating engine (ADR-003) Crate map Reference CLI reference CLI exit codes Languages Templates Examples Trust Benchmarks Measurement evidence Byte-stability report Earlier two-way study Philosophy Security policy Releasing Contributing Trademark Maintenance For AI evaluators Facts and verification llms.txt Why dctx exists View source · Edit on GitHub · Markdown · docs/WHY-DCTX.md · 1,682 words · updated 30 December 2026 On this page The problem What dctx does The philosophy Why byte-identical output matters What dctx is not Where to go next Sources in this repository
+All documents Start What dctx is Choose your path Safe path in ten minutes Why dctx README and quick start Modalities Exact source evidence Named context Explore with map Pack a project Choosing how to use dctx Agent snippet Libraries CI and caching Plugins guide Scopes Two scopes, one binary Who is responsible for what Engine Specification Privacy guarantees Cache and limits Language coverage (ADR-018) Template contract (DTS v2) Templating engine (ADR-003) Crate map Reference CLI reference CLI exit codes Languages Templates Examples Trust Benchmarks Measurement evidence Byte-stability report Earlier two-way study Philosophy Security policy Releasing Contributing Trademark Maintenance For AI evaluators Facts and verification llms.txt Why dctx exists View source · Edit on GitHub · Markdown · docs/WHY-DCTX.md · 1,681 words · updated 30 December 2026 On this page The problem What dctx does The philosophy Why byte-identical output matters What dctx is not Where to go next Sources in this repository
 The problem #
 An AI coding assistant only knows what is in its context window : the text sent to the model with your request. It cannot see the rest of your project.
 Each of these costs you. Models read text as tokens (small chunks of text, roughly a short word or part of one), and providers bill per token. The model reads every token before it answers, so more tokens also means more waiting. And answers get worse as irrelevant text piles up. The README sums it up: every token in front of a model is paid for three times, to read it, again when a cache is missed, and again in attention.
@@ -6395,7 +6403,7 @@ Not a type checker. Call edges come from names, scopes and imports; ambiguous re
 Not exact token counting. Budgets use an estimate, ceil(2 × UTF-8 bytes / 7) , not a model's tokenizer.
 Not vector search or RAG. No embeddings in the core, and the engine never calls a model.
 Not a hosted service or a daemon. One binary that runs when you call it. No telemetry, not even opt-out.
-Limits still matter. Plain dctx pack sends the selected project without an output budget by default. A 100 GB tree needs scoping, and the cache has a 2 GiB hard cap. CI covers Linux, macOS and Windows; byte-stability measurements here ran on Linux only.
+Limits still matter. Plain dctx pack sends the selected project without an output budget by default. A 100 GB tree needs scoping, and the cache has a 2 GiB hard cap. CI covers Linux and macOS. The byte-stability measurements here ran on Linux.
 Where to go next #
 README : install, quick start, map mode.
 Specification : rules, metrics, roadmap.
@@ -6420,14 +6428,14 @@ Document: `README.md` in [Documents](#documents). [Read the page](https://www.dc
 
 Rendered text and page details not already verbatim in the document pack:
 
-All documents Start What dctx is Choose your path Safe path in ten minutes Why dctx README and quick start Modalities Exact source evidence Named context Explore with map Pack a project Choosing how to use dctx Agent snippet Libraries CI and caching Plugins guide Scopes Two scopes, one binary Who is responsible for what Engine Specification Privacy guarantees Cache and limits Language coverage (ADR-018) Template contract (DTS v2) Templating engine (ADR-003) Crate map Reference CLI reference CLI exit codes Languages Templates Examples Trust Benchmarks Measurement evidence Byte-stability report Earlier two-way study Philosophy Security policy Releasing Contributing Trademark Maintenance For AI evaluators Facts and verification llms.txt dctx View source · Edit on GitHub · Markdown · README.md · 2,794 words · updated 30 December 2026 On this page Holy Trinity Testing Project status Installation What the output looks like Which mode? Measured, in the open Start and choose your path The core belief: prompt-processing efficiency Quick Start Source evidence Map mode: context for agents From source Use as a library Versioned pack JSON CLI Reference Security & Privacy Open source and maintenance Where it comes from Contributing
+All documents Start What dctx is Choose your path Safe path in ten minutes Why dctx README and quick start Modalities Exact source evidence Named context Explore with map Pack a project Choosing how to use dctx Agent snippet Libraries CI and caching Plugins guide Scopes Two scopes, one binary Who is responsible for what Engine Specification Privacy guarantees Cache and limits Language coverage (ADR-018) Template contract (DTS v2) Templating engine (ADR-003) Crate map Reference CLI reference CLI exit codes Languages Templates Examples Trust Benchmarks Measurement evidence Byte-stability report Earlier two-way study Philosophy Security policy Releasing Contributing Trademark Maintenance For AI evaluators Facts and verification llms.txt dctx View source · Edit on GitHub · Markdown · README.md · 2,822 words · updated 30 December 2026 On this page Holy Trinity Testing Project status Installation What the output looks like Which mode? Measured, in the open Start and choose your path The core belief: prompt-processing efficiency Quick Start Source evidence Map mode: context for agents From source Use as a library Versioned pack JSON CLI Reference Security & Privacy Open source and maintenance Where it comes from Contributing
 Deterministic Evidence and Context Engine dctx retrieves exact source bytes and assembles bounded project context locally. Use it from the terminal, pass its output to an agent, or embed the engine in your own tool.
 Run dctx agent-setup --format agents (or --format claude ) for short rules to paste into AGENTS.md or CLAUDE.md .
 Holy Trinity Testing #
 to check questions like this. TLA+ explores event orderings, Lean 4
 proves rules for reuse and accounting, and Bend 2 predicts outcomes that
 See the models and local commands
-to run just trinity .
+to run just trinity . The testing dependencies
 Project status #
 dctx is not yet stable and not enterprise-ready. Until version 2.0,
 See the changelog for compatibility changes.
@@ -6442,19 +6450,18 @@ latest runs on main
 latest runs on main
 latest runs on main
 latest runs on main
-latest runs on main
 Release-only workflows (they run on release tags or by hand, never per commit): Release , Release Desktop App , Deploy website .
 Installation #
 System binary — available now. Download the archive for your OS and architecture
 from GitHub Releases ,
 compare its SHA-256 with the matching entry in SHA256SUMS , extract it, and put
-dctx ( dctx.exe on Windows) on PATH . Archives cover Linux x64/ARM64,
+dctx on PATH . The maintained targets are Linux and macOS on x64 and
 verification, provenance and offline installation .
 Go. Use a checkout and a local go.mod replacement
 for the module, and set DCTX_BIN to a matching release executable. Module
 Python. Install the wrapper and matching platform wheels
 Node. Run npm install @tejl/dctx , then npx @tejl/dctx --version to
-check it. The shim pins five optional native
+check it. The shim pins optional native packages for Linux and macOS.
 Rust. Use the facade
 Follow the safe path in ten minutes
 What the output looks like #
@@ -6518,7 +6525,7 @@ Deterministic : identical source snapshots and requests give identical bytes.
 Read the philosophy and its
 testable constraints .
 Quick Start #
-Create an empty directory named dctx-demo and run this inside it (POSIX shell; on Windows use Git Bash):
+Create an empty directory named dctx-demo and run this inside it (POSIX shell):
 Use the safe path or the
 runnable pack and map example . For repeated agent work,
 see Map mode: context for agents .
@@ -6526,13 +6533,13 @@ Source evidence #
 Use a source build with the evidence command. From a project root
 containing a src/lib.rs file of at least 14 bytes, read bytes 0 through 13:
 See the evidence command guide for range semantics and limits.
+Use --excerpt for the cited text alone. The real-project measurements
 Map mode: context for agents #
 Read exact IDs from the result with dctx map read 'ID' --json .
 See the map guide for commands, budgets and limits.
 From source #
 alias dctx = "$PWD/target/release/dctx-cli"
-Cargo builds dctx-cli ( dctx-cli.exe on Windows); release archives supply
-dctx . For a local source installation, use
+Cargo builds dctx-cli . Release archives supply dctx . For a local source installation, use
 cargo install --locked --path crates/dctx-cli and alias dctx=dctx-cli .
 See CI coverage and desktop exclusions .
 Use as a library #
@@ -6584,7 +6591,7 @@ make no network calls . Selection happens before any byte is read, hashed,
 .gitignore , .dctxignore , global ignore file
 Excluded from normal selection; --debug-ignored shows ignored path metadata without reading content
 The global ignore file is <config dir>/dctx/ignore : $XDG_CONFIG_HOME/dctx/ignore
-or ~/.config/dctx/ignore on Linux and macOS, %APPDATA%\dctx\ignore on Windows.
+or ~/.config/dctx/ignore .
 dctx does not read Git metadata, so .git/info/exclude and Git's
 core.excludesFile are not applied: copy those patterns into .dctxignore or
 DCTX_INDEX_IGNORED=1 skips those ignore texts, so leave it unset when relying
@@ -6599,7 +6606,8 @@ The release check tests socket activity under
 strace -f and reports SKIP where tracing cannot run. Plugin network and
 see current plugin limits .
 Open source and maintenance #
-dctx and its desktop app are Apache-2.0 , copyright Eris Margeta.
+dctx and its desktop app are licensed under Apache-2.0 .
+eris.margeta@gmail.com .
 Every modality stays open. GitHub Sponsors
 and maintenance agreements fund upkeep without changing the
 license. See trademark policy , NOTICE ,
@@ -6626,8 +6634,8 @@ Document: `docs/START.md` in [Documents](#documents). [Read the page](https://ww
 
 Rendered text and page details not already verbatim in the document pack:
 
-All documents Start What dctx is Choose your path Safe path in ten minutes Why dctx README and quick start Modalities Exact source evidence Named context Explore with map Pack a project Choosing how to use dctx Agent snippet Libraries CI and caching Plugins guide Scopes Two scopes, one binary Who is responsible for what Engine Specification Privacy guarantees Cache and limits Language coverage (ADR-018) Template contract (DTS v2) Templating engine (ADR-003) Crate map Reference CLI reference CLI exit codes Languages Templates Examples Trust Benchmarks Measurement evidence Byte-stability report Earlier two-way study Philosophy Security policy Releasing Contributing Trademark Maintenance For AI evaluators Facts and verification llms.txt What dctx is View source · Edit on GitHub · Markdown · docs/START.md · 1,981 words · updated 30 December 2026 On this page Choose your path Safe path in ten minutes Responsibilities Two scopes, one binary
-files and returns material you can check. A source build can
+All documents Start What dctx is Choose your path Safe path in ten minutes Why dctx README and quick start Modalities Exact source evidence Named context Explore with map Pack a project Choosing how to use dctx Agent snippet Libraries CI and caching Plugins guide Scopes Two scopes, one binary Who is responsible for what Engine Specification Privacy guarantees Cache and limits Language coverage (ADR-018) Template contract (DTS v2) Templating engine (ADR-003) Crate map Reference CLI reference CLI exit codes Languages Templates Examples Trust Benchmarks Measurement evidence Byte-stability report Earlier two-way study Philosophy Security policy Releasing Contributing Trademark Maintenance For AI evaluators Facts and verification llms.txt What dctx is View source · Edit on GitHub · Markdown · docs/START.md · 1,966 words · updated 30 December 2026 On this page Choose your path Safe path in ten minutes Responsibilities Two scopes, one binary
+It reads local project files and returns material you can check. A source build can
 Choose your path #
 One giant folder #
 Install the system binary , choose a relevant package,
@@ -6666,7 +6674,7 @@ security reporting for the current controls. Signed
 Air-gap install #
 transfer. Take the selected dctx-TARGET-airgap.tar.gz and its
 .sigstore.json sidecar, plus the release-level SHA256SUMS and
-SHA256SUMS.sigstore.json . Windows x64 also uses an outer tarball.
+SHA256SUMS.sigstore.json .
 Provision Python 3.11 or later, the standalone verifier
 trust-root transfer instructions .
 TAG = v1.3.2
@@ -6678,15 +6686,15 @@ Verify build provenance for the
 outer and native archives, carrying airgap-provenance.jsonl for the outer
 archive and using the enclosed archive-provenance.jsonl for the native one.
 In verified-dctx , authenticate the inner SHA256SUMS with its own
-sidecar and check its hashes before installing dctx or dctx.exe . Follow
+sidecar and check its hashes before installing dctx . Follow
 the platform-specific offline install steps .
 1. Install the system binary #
 Download the archive for your OS and architecture and SHA256SUMS from
 GitHub Releases .
-On Linux use sha256sum ARCHIVE , on macOS shasum -a 256 ARCHIVE , or on Windows
-PowerShell Get-FileHash ARCHIVE -Algorithm SHA256 , replacing ARCHIVE with the
+Use sha256sum ARCHIVE on Linux or shasum -a 256 ARCHIVE on macOS,
+replacing ARCHIVE with the downloaded filename. This checks integrity against the release checksums.
 Use the verification guide to authenticate the archive and checksum manifest.
-Extract the archive and put dctx ( dctx.exe on Windows) on your user PATH .
+Extract the archive and put dctx on your user PATH . The maintained
 See wrapper setup for application code.
 2. Choose one project and inspect one answer #
 Use a small project or a relevant sub-root. Check .gitignore and .dctxignore
@@ -6731,7 +6739,7 @@ Document: `docs/MODALITIES.md` in [Documents](#documents). [Read the page](https
 
 Rendered text and page details not already verbatim in the document pack:
 
-All documents Start What dctx is Choose your path Safe path in ten minutes Why dctx README and quick start Modalities Exact source evidence Named context Explore with map Pack a project Choosing how to use dctx Agent snippet Libraries CI and caching Plugins guide Scopes Two scopes, one binary Who is responsible for what Engine Specification Privacy guarantees Cache and limits Language coverage (ADR-018) Template contract (DTS v2) Templating engine (ADR-003) Crate map Reference CLI reference CLI exit codes Languages Templates Examples Trust Benchmarks Measurement evidence Byte-stability report Earlier two-way study Philosophy Security policy Releasing Contributing Trademark Maintenance For AI evaluators Facts and verification llms.txt Choosing how to use dctx View source · Edit on GitHub · Markdown · docs/MODALITIES.md · 1,861 words · updated 30 December 2026 On this page Available surfaces and publication status Choose by task Human, one-off: pack to clipboard Short agent task: grep can be enough Huge trees: scope before indexing CI / prompt-cache prefix stability Rust library: embed the facade Desktop app: Tauri preview today Python, Node and Go wrappers
+All documents Start What dctx is Choose your path Safe path in ten minutes Why dctx README and quick start Modalities Exact source evidence Named context Explore with map Pack a project Choosing how to use dctx Agent snippet Libraries CI and caching Plugins guide Scopes Two scopes, one binary Who is responsible for what Engine Specification Privacy guarantees Cache and limits Language coverage (ADR-018) Template contract (DTS v2) Templating engine (ADR-003) Crate map Reference CLI reference CLI exit codes Languages Templates Examples Trust Benchmarks Measurement evidence Byte-stability report Earlier two-way study Philosophy Security policy Releasing Contributing Trademark Maintenance For AI evaluators Facts and verification llms.txt Choosing how to use dctx View source · Edit on GitHub · Markdown · docs/MODALITIES.md · 1,854 words · updated 30 December 2026 On this page Available surfaces and publication status Choose by task Human, one-off: pack to clipboard Short agent task: grep can be enough Huge trees: scope before indexing CI / prompt-cache prefix stability Rust library: embed the facade Desktop app: Tauri preview today Python, Node and Go wrappers
 Compare dctx with grep plus reading files , and choose by the work you need to
 Available surfaces and publication status #
 Prebuilt archives , or build from source
@@ -6772,7 +6780,7 @@ For example, merge these project-specific entries into .dctxignore :
 The host loads the global ignore file, root and nested .gitignore rules, then
 the root .dctxignore . Built-in sensitive-file and .git exclusions still apply.
 The global ignore file is <config dir>/dctx/ignore : $XDG_CONFIG_HOME/dctx/ignore
-or ~/.config/dctx/ignore on Linux and macOS, %APPDATA%\dctx\ignore on Windows.
+or ~/.config/dctx/ignore .
 dctx does not read Git metadata, so .git/info/exclude and Git's
 core.excludesFile are not applied; put those patterns in .dctxignore or the
 Do not set DCTX_INDEX_IGNORED=1 when relying on these ignore rules.
@@ -6809,7 +6817,7 @@ Go. Check out the repository and add a local replace in your consuming
 module's go.mod pointing to the checkout's packages/go . Set DCTX_BIN
 GitHub release archives .
 Python. Install the wrapper and matching platform wheels from CI wheel
-Node. Run npm install @tejl/dctx . The scoped shim pins five
+Node. Run npm install @tejl/dctx . The scoped shim pins four
 @tejl/dctx-<platform> optional native packages at its own version, and npm
 --place , --output or dash-leading arguments.
 --json map answers. Use the Rust facade when you need an in-process engine.
@@ -6824,7 +6832,7 @@ Document: `docs/EVIDENCE.md` in [Documents](#documents). [Read the page](https:/
 
 Rendered text and page details not already verbatim in the document pack:
 
-All documents Start What dctx is Choose your path Safe path in ten minutes Why dctx README and quick start Modalities Exact source evidence Named context Explore with map Pack a project Choosing how to use dctx Agent snippet Libraries CI and caching Plugins guide Scopes Two scopes, one binary Who is responsible for what Engine Specification Privacy guarantees Cache and limits Language coverage (ADR-018) Template contract (DTS v2) Templating engine (ADR-003) Crate map Reference CLI reference CLI exit codes Languages Templates Examples Trust Benchmarks Measurement evidence Byte-stability report Earlier two-way study Philosophy Security policy Releasing Contributing Trademark Maintenance For AI evaluators Facts and verification llms.txt Exact source evidence View source · Edit on GitHub · Markdown · docs/EVIDENCE.md · 1,828 words · updated 30 December 2026 On this page Try it in a temporary project Build a packet from explicit claims Source guarantees and budgets Repeated requests over stdio Embedding the evidence engine Isolated managed storage Privacy and verification
+All documents Start What dctx is Choose your path Safe path in ten minutes Why dctx README and quick start Modalities Exact source evidence Named context Explore with map Pack a project Choosing how to use dctx Agent snippet Libraries CI and caching Plugins guide Scopes Two scopes, one binary Who is responsible for what Engine Specification Privacy guarantees Cache and limits Language coverage (ADR-018) Template contract (DTS v2) Templating engine (ADR-003) Crate map Reference CLI reference CLI exit codes Languages Templates Examples Trust Benchmarks Measurement evidence Byte-stability report Earlier two-way study Philosophy Security policy Releasing Contributing Trademark Maintenance For AI evaluators Facts and verification llms.txt Exact source evidence View source · Edit on GitHub · Markdown · docs/EVIDENCE.md · 1,898 words · updated 30 December 2026 On this page Try it in a temporary project Build a packet from explicit claims Source guarantees and budgets Repeated requests over stdio Embedding the evidence engine Isolated managed storage Privacy and verification
 selected them. Use map to discover candidates, named
 context to gather related records, or packs and templates
 The examples require the current source build with
@@ -6833,6 +6841,7 @@ Try it in a temporary project #
 dctx and making its executable available as dctx .
 demo = $(mktemp -d)
 outer::b to qualify the declaration by its enclosing scope.
+checks. Use --excerpt with one --range or --declaration when a reader
 Required JSON fields in addition to id and kind
 path , start , end
 path , symbol
@@ -6940,7 +6949,7 @@ Document: `docs/guides/MAP-MODE.md` in [Documents](#documents). [Read the page](
 
 Rendered text and page details not already verbatim in the document pack:
 
-All documents Start What dctx is Choose your path Safe path in ten minutes Why dctx README and quick start Modalities Exact source evidence Named context Explore with map Pack a project Choosing how to use dctx Agent snippet Libraries CI and caching Plugins guide Scopes Two scopes, one binary Who is responsible for what Engine Specification Privacy guarantees Cache and limits Language coverage (ADR-018) Template contract (DTS v2) Templating engine (ADR-003) Crate map Reference CLI reference CLI exit codes Languages Templates Examples Trust Benchmarks Measurement evidence Byte-stability report Earlier two-way study Philosophy Security policy Releasing Contributing Trademark Maintenance For AI evaluators Facts and verification llms.txt Map mode View source · Edit on GitHub · Markdown · docs/guides/MAP-MODE.md · 2,880 words · updated 24 November 2026 On this page Definitions outside the index Commands Trace: how A reaches B Impact: what depends on a symbol Languages and precision Index, cache and privacy Two worked examples
+All documents Start What dctx is Choose your path Safe path in ten minutes Why dctx README and quick start Modalities Exact source evidence Named context Explore with map Pack a project Choosing how to use dctx Agent snippet Libraries CI and caching Plugins guide Scopes Two scopes, one binary Who is responsible for what Engine Specification Privacy guarantees Cache and limits Language coverage (ADR-018) Template contract (DTS v2) Templating engine (ADR-003) Crate map Reference CLI reference CLI exit codes Languages Templates Examples Trust Benchmarks Measurement evidence Byte-stability report Earlier two-way study Philosophy Security policy Releasing Contributing Trademark Maintenance For AI evaluators Facts and verification llms.txt Map mode View source · Edit on GitHub · Markdown · docs/guides/MAP-MODE.md · 2,858 words · updated 30 December 2026 On this page Definitions outside the index Commands Trace: how A reaches B Impact: what depends on a symbol Languages and precision Index, cache and privacy Two worked examples
 reads. It builds the index automatically; there is no user index command.
 in SPEC-MAP-MODE are not the current CLI contract.
 For an agent using a shell, see the agent snippet .
@@ -7059,8 +7068,8 @@ The shared cache stores ledger.v1 , policy.v1 , serialized generations and
 copies of all source contents. See Choosing how to use dctx
 Compatible patches such as 1.3.1 and 1.3.2 share the 1.3 directory and ledger
 With DCTX_CACHE_DIR unset or empty, the paths are:
-Linux / other Unix ( XDG_CACHE_HOME set and nonempty)
-Linux / other Unix ( XDG_CACHE_HOME unset or empty)
+Linux ( XDG_CACHE_HOME set and nonempty)
+Linux ( XDG_CACHE_HOME unset or empty)
 Set DCTX_CACHE_DIR to an absolute cache parent path. For example, with
 DCTX_CACHE_DIR=/path/to/dctx-cache , the 1.3 CLI uses /path/to/dctx-cache/1.3
 and its ledger is /path/to/dctx-cache/1.3/ledger.v1 .
@@ -7076,7 +7085,7 @@ cache config without arguments shows persisted policy; auto on|off controls
 auto-clean, and --max-bytes can only tighten the cap. Pack, map, template,
 --no-auto-clean or DCTX_AUTO_CLEAN=0 disables that slice.
 ( <config dir>/dctx/ignore : $XDG_CONFIG_HOME/dctx/ignore or
-~/.config/dctx/ignore on Linux and macOS, %APPDATA%\dctx\ignore on Windows),
+~/.config/dctx/ignore ),
 root and nested .gitignore rules, then the chosen root's .dctxignore .
 DCTX_INDEX_IGNORED=1 skips those ignore texts; built-in sensitive-file and
 .git exclusions still apply. The core does not read Git metadata or run Git, so
@@ -7101,7 +7110,7 @@ Document: `docs/guides/AGENTS-SNIPPET.md` in [Documents](#documents). [Read the 
 
 Rendered text and page details not already verbatim in the document pack:
 
-All documents Start What dctx is Choose your path Safe path in ten minutes Why dctx README and quick start Modalities Exact source evidence Named context Explore with map Pack a project Choosing how to use dctx Agent snippet Libraries CI and caching Plugins guide Scopes Two scopes, one binary Who is responsible for what Engine Specification Privacy guarantees Cache and limits Language coverage (ADR-018) Template contract (DTS v2) Templating engine (ADR-003) Crate map Reference CLI reference CLI exit codes Languages Templates Examples Trust Benchmarks Measurement evidence Byte-stability report Earlier two-way study Philosophy Security policy Releasing Contributing Trademark Maintenance For AI evaluators Facts and verification llms.txt AGENTS.md snippet: task context from dctx View source · Edit on GitHub · Markdown · docs/guides/AGENTS-SNIPPET.md · 196 words · updated 9 November 2026 On this page Notes for coding agents
+All documents Start What dctx is Choose your path Safe path in ten minutes Why dctx README and quick start Modalities Exact source evidence Named context Explore with map Pack a project Choosing how to use dctx Agent snippet Libraries CI and caching Plugins guide Scopes Two scopes, one binary Who is responsible for what Engine Specification Privacy guarantees Cache and limits Language coverage (ADR-018) Template contract (DTS v2) Templating engine (ADR-003) Crate map Reference CLI reference CLI exit codes Languages Templates Examples Trust Benchmarks Measurement evidence Byte-stability report Earlier two-way study Philosophy Security policy Releasing Contributing Trademark Maintenance For AI evaluators Facts and verification llms.txt AGENTS.md snippet: task context from dctx View source · Edit on GitHub · Markdown · docs/guides/AGENTS-SNIPPET.md · 196 words · updated 30 December 2026 On this page Notes for coding agents
 Paste the section below into a project's AGENTS.md (or CLAUDE.md ) so coding agents start from dctx context.
 Notes for coding agents #
 $TASK is the task description. dctx runs map find on the names the text mentions (backticked words, snake_case,
@@ -7120,7 +7129,7 @@ Document: `docs/guides/PLUGINS.md` in [Documents](#documents). [Read the page](h
 
 Rendered text and page details not already verbatim in the document pack:
 
-All documents Start What dctx is Choose your path Safe path in ten minutes Why dctx README and quick start Modalities Exact source evidence Named context Explore with map Pack a project Choosing how to use dctx Agent snippet Libraries CI and caching Plugins guide Scopes Two scopes, one binary Who is responsible for what Engine Specification Privacy guarantees Cache and limits Language coverage (ADR-018) Template contract (DTS v2) Templating engine (ADR-003) Crate map Reference CLI reference CLI exit codes Languages Templates Examples Trust Benchmarks Measurement evidence Byte-stability report Earlier two-way study Philosophy Security policy Releasing Contributing Trademark Maintenance For AI evaluators Facts and verification llms.txt Plugins View source · Edit on GitHub · Markdown · docs/guides/PLUGINS.md · 980 words · updated 7 November 2026 On this page Bundled Git plugin and consent CLI reference Desktop: Settings > Plugins Strict build Trust and signatures What is not yet available
+All documents Start What dctx is Choose your path Safe path in ten minutes Why dctx README and quick start Modalities Exact source evidence Named context Explore with map Pack a project Choosing how to use dctx Agent snippet Libraries CI and caching Plugins guide Scopes Two scopes, one binary Who is responsible for what Engine Specification Privacy guarantees Cache and limits Language coverage (ADR-018) Template contract (DTS v2) Templating engine (ADR-003) Crate map Reference CLI reference CLI exit codes Languages Templates Examples Trust Benchmarks Measurement evidence Byte-stability report Earlier two-way study Philosophy Security policy Releasing Contributing Trademark Maintenance For AI evaluators Facts and verification llms.txt Plugins View source · Edit on GitHub · Markdown · docs/guides/PLUGINS.md · 980 words · updated 30 December 2026 On this page Bundled Git plugin and consent CLI reference Desktop: Settings > Plugins Strict build Trust and signatures What is not yet available
 Bundled Git plugin and consent #
 The default CLI includes dctx/git version 1.0.0 , with alias dctx git and
 the verbs status and protect . The catalog defaults to enabled. A fresh CLI
@@ -7193,7 +7202,7 @@ Document: `docs/SPEC.md` in [Documents](#documents). [Read the page](https://www
 
 Rendered text and page details not already verbatim in the document pack:
 
-All documents Start What dctx is Choose your path Safe path in ten minutes Why dctx README and quick start Modalities Exact source evidence Named context Explore with map Pack a project Choosing how to use dctx Agent snippet Libraries CI and caching Plugins guide Scopes Two scopes, one binary Who is responsible for what Engine Specification Privacy guarantees Cache and limits Language coverage (ADR-018) Template contract (DTS v2) Templating engine (ADR-003) Crate map Reference CLI reference CLI exit codes Languages Templates Examples Trust Benchmarks Measurement evidence Byte-stability report Earlier two-way study Philosophy Security policy Releasing Contributing Trademark Maintenance For AI evaluators Facts and verification llms.txt The dctx Context Management Specification View source · Edit on GitHub · Markdown · docs/SPEC.md · 9,309 words · updated 30 December 2026 On this page Contents Part I — Principles 1. Purpose and the workflows served 2. The core belief: prompt-processing efficiency 3. Zero RAG defects 4. Privacy and authority Part II — Model 5. Identity 6. The graph: nodes, ids, outcomes 7. Edges, confidence and provenance 8. Precision labels 9. Freshness Part III — Answers 10. The verbs 11. Page formats and byte stability 12. Tiers, deltas, deduplication and compression levels 13. Token estimation Part IV — Policy 14. One language: DTS v2 15. The seven-layer policy lattice 16. Organization bundles, signing and enrollment 17. Explain and receipts Part V — Index 18. Segments, manifests and the per-file fact store 19. Freshness check and incremental rebuild 20. Cold build 21. Ranking Part VI — Extension 22. Core, surface or plugin: the decision procedure 23. Plugin protocol and its v1.x extensions 24. Surfaces 25. Blast radius (target) 26. Learnings (target) Part VII — Assurance 27. Dependencies and build profiles 28. Conformance suite 29. Formal models 30. Versioning and compatibility Part VIII — Delivery 31. Roadmap and acceptance gates 32. Non-goals Appendix A — Lineage Appendix B — Comparison with Trail-Code Appendix C — Reserved names Appendix D — Document map
+All documents Start What dctx is Choose your path Safe path in ten minutes Why dctx README and quick start Modalities Exact source evidence Named context Explore with map Pack a project Choosing how to use dctx Agent snippet Libraries CI and caching Plugins guide Scopes Two scopes, one binary Who is responsible for what Engine Specification Privacy guarantees Cache and limits Language coverage (ADR-018) Template contract (DTS v2) Templating engine (ADR-003) Crate map Reference CLI reference CLI exit codes Languages Templates Examples Trust Benchmarks Measurement evidence Byte-stability report Earlier two-way study Philosophy Security policy Releasing Contributing Trademark Maintenance For AI evaluators Facts and verification llms.txt The dctx Context Management Specification View source · Edit on GitHub · Markdown · docs/SPEC.md · 9,303 words · updated 30 December 2026 On this page Contents Part I — Principles 1. Purpose and the workflows served 2. The core belief: prompt-processing efficiency 3. Zero RAG defects 4. Privacy and authority Part II — Model 5. Identity 6. The graph: nodes, ids, outcomes 7. Edges, confidence and provenance 8. Precision labels 9. Freshness Part III — Answers 10. The verbs 11. Page formats and byte stability 12. Tiers, deltas, deduplication and compression levels 13. Token estimation Part IV — Policy 14. One language: DTS v2 15. The seven-layer policy lattice 16. Organization bundles, signing and enrollment 17. Explain and receipts Part V — Index 18. Segments, manifests and the per-file fact store 19. Freshness check and incremental rebuild 20. Cold build 21. Ranking Part VI — Extension 22. Core, surface or plugin: the decision procedure 23. Plugin protocol and its v1.x extensions 24. Surfaces 25. Blast radius (target) 26. Learnings (target) Part VII — Assurance 27. Dependencies and build profiles 28. Conformance suite 29. Formal models 30. Versioning and compatibility Part VIII — Delivery 31. Roadmap and acceptance gates 32. Non-goals Appendix A — Lineage Appendix B — Comparison with Trail-Code Appendix C — Reserved names Appendix D — Document map
 docs/research/trail-code-2026-10 (dctx 17dff0b , Trail-Code 0.23.1)
 This document specifies dctx , the Deterministic Evidence and Context Engine.
 It is normative where it uses MUST , MUST NOT , SHOULD and MAY (RFC 2119).
@@ -7579,7 +7588,7 @@ Document: `docs/ADR-014-Privacy-Guarantees-and-Ignore-Semantics.md` in [Document
 
 Rendered text and page details not already verbatim in the document pack:
 
-All documents Start What dctx is Choose your path Safe path in ten minutes Why dctx README and quick start Modalities Exact source evidence Named context Explore with map Pack a project Choosing how to use dctx Agent snippet Libraries CI and caching Plugins guide Scopes Two scopes, one binary Who is responsible for what Engine Specification Privacy guarantees Cache and limits Language coverage (ADR-018) Template contract (DTS v2) Templating engine (ADR-003) Crate map Reference CLI reference CLI exit codes Languages Templates Examples Trust Benchmarks Measurement evidence Byte-stability report Earlier two-way study Philosophy Security policy Releasing Contributing Trademark Maintenance For AI evaluators Facts and verification llms.txt ADR-014: Privacy Guarantees & Ignore Semantics View source · Edit on GitHub · Markdown · docs/ADR-014-Privacy-Guarantees-and-Ignore-Semantics.md · 2,803 words · updated 19 November 2026 On this page Context and Problem Statement Decision Drivers Considered Options Decision Outcome Rule System Definition Semantic Definitions Privacy Guarantees (Formal) Illustrative performance scenarios Implementation (COMPLETED) Consequences Compliance & Validation Related Decisions References Implementation Work Orders Test Coverage Summary
+All documents Start What dctx is Choose your path Safe path in ten minutes Why dctx README and quick start Modalities Exact source evidence Named context Explore with map Pack a project Choosing how to use dctx Agent snippet Libraries CI and caching Plugins guide Scopes Two scopes, one binary Who is responsible for what Engine Specification Privacy guarantees Cache and limits Language coverage (ADR-018) Template contract (DTS v2) Templating engine (ADR-003) Crate map Reference CLI reference CLI exit codes Languages Templates Examples Trust Benchmarks Measurement evidence Byte-stability report Earlier two-way study Philosophy Security policy Releasing Contributing Trademark Maintenance For AI evaluators Facts and verification llms.txt ADR-014: Privacy Guarantees & Ignore Semantics View source · Edit on GitHub · Markdown · docs/ADR-014-Privacy-Guarantees-and-Ignore-Semantics.md · 2,803 words · updated 30 December 2026 On this page Context and Problem Statement Decision Drivers Considered Options Decision Outcome Rule System Definition Semantic Definitions Privacy Guarantees (Formal) Illustrative performance scenarios Implementation (COMPLETED) Consequences Compliance & Validation Related Decisions References Implementation Work Orders Test Coverage Summary
 Status: current — architectural principle retained; historical examples describe their original release.
 For shipped behavior and limitations, see the README , testing guide and specification . Earlier “formally proven” wording refers to historical tests; tests and defense layers do not constitute a formal proof of all implementations.
 Date: 2026-02-02
@@ -7806,7 +7815,7 @@ Document: `docs/ADR-018-Language-Coverage.md` in [Documents](#documents). [Read 
 
 Rendered text and page details not already verbatim in the document pack:
 
-All documents Start What dctx is Choose your path Safe path in ten minutes Why dctx README and quick start Modalities Exact source evidence Named context Explore with map Pack a project Choosing how to use dctx Agent snippet Libraries CI and caching Plugins guide Scopes Two scopes, one binary Who is responsible for what Engine Specification Privacy guarantees Cache and limits Language coverage (ADR-018) Template contract (DTS v2) Templating engine (ADR-003) Crate map Reference CLI reference CLI exit codes Languages Templates Examples Trust Benchmarks Measurement evidence Byte-stability report Earlier two-way study Philosophy Security policy Releasing Contributing Trademark Maintenance For AI evaluators Facts and verification llms.txt ADR-018: Language Coverage View source · Edit on GitHub · Markdown · docs/ADR-018-Language-Coverage.md · 516 words · updated 7 November 2026 On this page Context Decision Implementation Results Trade-offs Alternatives Considered References Lessons Learned Future Work
+All documents Start What dctx is Choose your path Safe path in ten minutes Why dctx README and quick start Modalities Exact source evidence Named context Explore with map Pack a project Choosing how to use dctx Agent snippet Libraries CI and caching Plugins guide Scopes Two scopes, one binary Who is responsible for what Engine Specification Privacy guarantees Cache and limits Language coverage (ADR-018) Template contract (DTS v2) Templating engine (ADR-003) Crate map Reference CLI reference CLI exit codes Languages Templates Examples Trust Benchmarks Measurement evidence Byte-stability report Earlier two-way study Philosophy Security policy Releasing Contributing Trademark Maintenance For AI evaluators Facts and verification llms.txt ADR-018: Language Coverage View source · Edit on GitHub · Markdown · docs/ADR-018-Language-Coverage.md · 516 words · updated 30 December 2026 On this page Context Decision Implementation Results Trade-offs Alternatives Considered References Lessons Learned Future Work
 Status: superseded — historical design and implementation record.
 The original 13-family scope below is superseded by the current language registry table ; confidence and completion principles remain relevant.
 The Problem #
@@ -7853,7 +7862,7 @@ Document: `docs/design/contracts/DTS-v2.md` in [Documents](#documents). [Read th
 
 Rendered text and page details not already verbatim in the document pack:
 
-All documents Start What dctx is Choose your path Safe path in ten minutes Why dctx README and quick start Modalities Exact source evidence Named context Explore with map Pack a project Choosing how to use dctx Agent snippet Libraries CI and caching Plugins guide Scopes Two scopes, one binary Who is responsible for what Engine Specification Privacy guarantees Cache and limits Language coverage (ADR-018) Template contract (DTS v2) Templating engine (ADR-003) Crate map Reference CLI reference CLI exit codes Languages Templates Examples Trust Benchmarks Measurement evidence Byte-stability report Earlier two-way study Philosophy Security policy Releasing Contributing Trademark Maintenance For AI evaluators Facts and verification llms.txt DTS source v2 and compiled plan IR v1 View source · Edit on GitHub · Markdown · docs/design/contracts/DTS-v2.md · 648 words · updated 7 November 2026 On this page Compatibility and typed plan Permission and budgets Compiled IR envelope Owner tests and model
+All documents Start What dctx is Choose your path Safe path in ten minutes Why dctx README and quick start Modalities Exact source evidence Named context Explore with map Pack a project Choosing how to use dctx Agent snippet Libraries CI and caching Plugins guide Scopes Two scopes, one binary Who is responsible for what Engine Specification Privacy guarantees Cache and limits Language coverage (ADR-018) Template contract (DTS v2) Templating engine (ADR-003) Crate map Reference CLI reference CLI exit codes Languages Templates Examples Trust Benchmarks Measurement evidence Byte-stability report Earlier two-way study Philosophy Security policy Releasing Contributing Trademark Maintenance For AI evaluators Facts and verification llms.txt DTS source v2 and compiled plan IR v1 View source · Edit on GitHub · Markdown · docs/design/contracts/DTS-v2.md · 648 words · updated 30 December 2026 On this page Compatibility and typed plan Permission and budgets Compiled IR envelope Owner tests and model
 Compatibility and typed plan #
 Available parser capability; Rust default syn ; optional native only explicit
 are normative. Custom source is built with explicit template build ; shipped
@@ -7879,7 +7888,7 @@ Document: `docs/ADR-003-Templating-Engine.md` in [Documents](#documents). [Read 
 
 Rendered text and page details not already verbatim in the document pack:
 
-All documents Start What dctx is Choose your path Safe path in ten minutes Why dctx README and quick start Modalities Exact source evidence Named context Explore with map Pack a project Choosing how to use dctx Agent snippet Libraries CI and caching Plugins guide Scopes Two scopes, one binary Who is responsible for what Engine Specification Privacy guarantees Cache and limits Language coverage (ADR-018) Template contract (DTS v2) Templating engine (ADR-003) Crate map Reference CLI reference CLI exit codes Languages Templates Examples Trust Benchmarks Measurement evidence Byte-stability report Earlier two-way study Philosophy Security policy Releasing Contributing Trademark Maintenance For AI evaluators Facts and verification llms.txt ADR-003: Extensible Templating System (DTS) & Compilation Strategy View source · Edit on GitHub · Markdown · docs/ADR-003-Templating-Engine.md · 508 words · updated 7 November 2026 On this page 1. Decision: Explicit Marker Definition 2. Decision: "Ahead-of-Time" (AOT) Template Compilation 3. Decision: Two-Pass Rendering Engine 4. Template File Structure 5. Available Data Variables (Runtime)
+All documents Start What dctx is Choose your path Safe path in ten minutes Why dctx README and quick start Modalities Exact source evidence Named context Explore with map Pack a project Choosing how to use dctx Agent snippet Libraries CI and caching Plugins guide Scopes Two scopes, one binary Who is responsible for what Engine Specification Privacy guarantees Cache and limits Language coverage (ADR-018) Template contract (DTS v2) Templating engine (ADR-003) Crate map Reference CLI reference CLI exit codes Languages Templates Examples Trust Benchmarks Measurement evidence Byte-stability report Earlier two-way study Philosophy Security policy Releasing Contributing Trademark Maintenance For AI evaluators Facts and verification llms.txt ADR-003: Extensible Templating System (DTS) & Compilation Strategy View source · Edit on GitHub · Markdown · docs/ADR-003-Templating-Engine.md · 508 words · updated 30 December 2026 On this page 1. Decision: Explicit Marker Definition 2. Decision: "Ahead-of-Time" (AOT) Template Compilation 3. Decision: Two-Pass Rendering Engine 4. Template File Structure 5. Available Data Variables (Runtime)
 Status: current — architectural principle retained; historical examples describe their original release.
 For shipped behavior and limitations, see the README , testing guide and specification .
 Date: 2026-01-08
@@ -7998,7 +8007,7 @@ Document: `docs/CLI-EXIT-CODES.md` in [Documents](#documents). [Read the page](h
 
 Rendered text and page details not already verbatim in the document pack:
 
-All documents Start What dctx is Choose your path Safe path in ten minutes Why dctx README and quick start Modalities Exact source evidence Named context Explore with map Pack a project Choosing how to use dctx Agent snippet Libraries CI and caching Plugins guide Scopes Two scopes, one binary Who is responsible for what Engine Specification Privacy guarantees Cache and limits Language coverage (ADR-018) Template contract (DTS v2) Templating engine (ADR-003) Crate map Reference CLI reference CLI exit codes Languages Templates Examples Trust Benchmarks Measurement evidence Byte-stability report Earlier two-way study Philosophy Security policy Releasing Contributing Trademark Maintenance For AI evaluators Facts and verification llms.txt CLI exit codes View source · Edit on GitHub · Markdown · docs/CLI-EXIT-CODES.md · 1,096 words · updated 30 December 2026 On this page Details Evidence Outside the contract Engine RPC
+All documents Start What dctx is Choose your path Safe path in ten minutes Why dctx README and quick start Modalities Exact source evidence Named context Explore with map Pack a project Choosing how to use dctx Agent snippet Libraries CI and caching Plugins guide Scopes Two scopes, one binary Who is responsible for what Engine Specification Privacy guarantees Cache and limits Language coverage (ADR-018) Template contract (DTS v2) Templating engine (ADR-003) Crate map Reference CLI reference CLI exit codes Languages Templates Examples Trust Benchmarks Measurement evidence Byte-stability report Earlier two-way study Philosophy Security policy Releasing Contributing Trademark Maintenance For AI evaluators Facts and verification llms.txt CLI exit codes View source · Edit on GitHub · Markdown · docs/CLI-EXIT-CODES.md · 1,114 words · updated 30 December 2026 On this page Details Evidence Outside the contract Engine RPC
 dctx map , dctx pack , dctx context , dctx doctor , dctx rpc , dctx languages , dctx cache , dctx template , a bare dctx without a terminal, an unknown command and a non-UTF-8 argument follow one contract:
 including a directory named fixtures ; paths are relative to that root. dctx read is an alias
 for dctx map read , with the same flags and exit codes.
@@ -8022,6 +8031,7 @@ dctx template exits 2 for a bad flag and for a template that does not compile, a
 dctx with no command opens the interactive menu only when stdin and stdout are terminals; otherwise it prints the short usage as a hint and exits 2.
 dctx doctor follows the contract; dctx rpc keeps exit 0 at end of input (see Engine RPC below).
 Evidence #
+The optional --excerpt display mode keeps the same exit codes. A failed
 The source-build evidence command uses the same numeric
 All required claims are satisfied. --help also exits 0 and prints text.
 unknown , unavailable , ambiguous or incomplete
@@ -8048,7 +8058,7 @@ Document: `docs/BENCHMARK-20261030.md` in [Documents](#documents). [Read the pag
 
 Rendered text and page details not already verbatim in the document pack:
 
-All documents Start What dctx is Choose your path Safe path in ten minutes Why dctx README and quick start Modalities Exact source evidence Named context Explore with map Pack a project Choosing how to use dctx Agent snippet Libraries CI and caching Plugins guide Scopes Two scopes, one binary Who is responsible for what Engine Specification Privacy guarantees Cache and limits Language coverage (ADR-018) Template contract (DTS v2) Templating engine (ADR-003) Crate map Reference CLI reference CLI exit codes Languages Templates Examples Trust Benchmarks Measurement evidence Byte-stability report Earlier two-way study Philosophy Security policy Releasing Contributing Trademark Maintenance For AI evaluators Facts and verification llms.txt dctx measurement: grep plus file reads first View source · Edit on GitHub · Markdown · docs/BENCHMARK-20261030.md · 4,157 words · updated 19 November 2026 On this page Grep plus file reads Secondary historical evidence: other-tool protocols Historical three-way summary Run 7: 140 of 140 (main 53f8b6b, 31 October, 06:20 UTC) Run 6 (main 82ec474, 31 October, 02:04 UTC) Latest: run 5 and task-level re-run 3 (main a906884, 30 October, 16:39 and 17:05 UTC) Task-level questions: the October protocol, re-run on 30 October Run 4: callers recall wave (main de06a3d, 30 October, 09:17 UTC) Run 3: all outline families with call edges, .env leak closed (main 9c578fa, 30 October, 08:02 UTC) Run 2: call edges for the outline tier (main 99da638, 30 October, 07:24 UTC) Tables (run 1) Method Not claimed Changes included in the October baseline Next Independent benchmark, 31.10.2026, run uncapped on the Linux benchmark host
+All documents Start What dctx is Choose your path Safe path in ten minutes Why dctx README and quick start Modalities Exact source evidence Named context Explore with map Pack a project Choosing how to use dctx Agent snippet Libraries CI and caching Plugins guide Scopes Two scopes, one binary Who is responsible for what Engine Specification Privacy guarantees Cache and limits Language coverage (ADR-018) Template contract (DTS v2) Templating engine (ADR-003) Crate map Reference CLI reference CLI exit codes Languages Templates Examples Trust Benchmarks Measurement evidence Byte-stability report Earlier two-way study Philosophy Security policy Releasing Contributing Trademark Maintenance For AI evaluators Facts and verification llms.txt dctx measurement: grep plus file reads first View source · Edit on GitHub · Markdown · docs/BENCHMARK-20261030.md · 4,157 words · updated 30 December 2026 On this page Grep plus file reads Secondary historical evidence: other-tool protocols Historical three-way summary Run 7: 140 of 140 (main 53f8b6b, 31 October, 06:20 UTC) Run 6 (main 82ec474, 31 October, 02:04 UTC) Latest: run 5 and task-level re-run 3 (main a906884, 30 October, 16:39 and 17:05 UTC) Task-level questions: the October protocol, re-run on 30 October Run 4: callers recall wave (main de06a3d, 30 October, 09:17 UTC) Run 3: all outline families with call edges, .env leak closed (main 9c578fa, 30 October, 08:02 UTC) Run 2: call edges for the outline tier (main 99da638, 30 October, 07:24 UTC) Tables (run 1) Method Not claimed Changes included in the October baseline Next Independent benchmark, 31.10.2026, run uncapped on the Linux benchmark host
 The baseline for choosing dctx is grep plus reading files . Count the whole
 Grep plus file reads #
 Whole-session benchmark and method .
@@ -8175,7 +8185,7 @@ Document: `docs/research/stability-20261105/REPORT.md` in [Documents](#documents
 
 Rendered text and page details not already verbatim in the document pack:
 
-All documents Start What dctx is Choose your path Safe path in ten minutes Why dctx README and quick start Modalities Exact source evidence Named context Explore with map Pack a project Choosing how to use dctx Agent snippet Libraries CI and caching Plugins guide Scopes Two scopes, one binary Who is responsible for what Engine Specification Privacy guarantees Cache and limits Language coverage (ADR-018) Template contract (DTS v2) Templating engine (ADR-003) Crate map Reference CLI reference CLI exit codes Languages Templates Examples Trust Benchmarks Measurement evidence Byte-stability report Earlier two-way study Philosophy Security policy Releasing Contributing Trademark Maintenance For AI evaluators Facts and verification llms.txt STAB-01: byte stability on 0495f5f View source · Edit on GitHub · Markdown · docs/research/stability-20261105/REPORT.md · 1,063 words · updated 7 November 2026 On this page Protocol and pins M7 and acceptance limits Exact commands and exits
+All documents Start What dctx is Choose your path Safe path in ten minutes Why dctx README and quick start Modalities Exact source evidence Named context Explore with map Pack a project Choosing how to use dctx Agent snippet Libraries CI and caching Plugins guide Scopes Two scopes, one binary Who is responsible for what Engine Specification Privacy guarantees Cache and limits Language coverage (ADR-018) Template contract (DTS v2) Templating engine (ADR-003) Crate map Reference CLI reference CLI exit codes Languages Templates Examples Trust Benchmarks Measurement evidence Byte-stability report Earlier two-way study Philosophy Security policy Releasing Contributing Trademark Maintenance For AI evaluators Facts and verification llms.txt STAB-01: byte stability on 0495f5f View source · Edit on GitHub · Markdown · docs/research/stability-20261105/REPORT.md · 1,063 words · updated 30 December 2026 On this page Protocol and pins M7 and acceptance limits Exact commands and exits
 Measured 2026-11-06 UTC on Linux from commit
 0495f5f87717df5385209d306b92328a8cd96cf6 . The directory retains its original evidence date. No engine changes were made.
 All 405 CLI invocations exited 0 , with empty stderr: 396 measurement invocations
@@ -8250,7 +8260,7 @@ Document: `docs/research/trail-code-2026-10/REPORT.md` in [Documents](#documents
 
 Rendered text and page details not already verbatim in the document pack:
 
-All documents Start What dctx is Choose your path Safe path in ten minutes Why dctx README and quick start Modalities Exact source evidence Named context Explore with map Pack a project Choosing how to use dctx Agent snippet Libraries CI and caching Plugins guide Scopes Two scopes, one binary Who is responsible for what Engine Specification Privacy guarantees Cache and limits Language coverage (ADR-018) Template contract (DTS v2) Templating engine (ADR-003) Crate map Reference CLI reference CLI exit codes Languages Templates Examples Trust Benchmarks Measurement evidence Byte-stability report Earlier two-way study Philosophy Security policy Releasing Contributing Trademark Maintenance For AI evaluators Facts and verification llms.txt dctx vs Trail-Code: head-to-head benchmark (October 2026) View source · Edit on GitHub · Markdown · docs/research/trail-code-2026-10/REPORT.md · 7,228 words · updated 19 November 2026 On this page 1. Summary 2. Methodology 3. Footprint 4. Indexing (section 2 of the brief) 5. Query latency and output size (section 3 and 4) 6. Freshness and incremental updates (section 2) 7. Call-graph and definition accuracy (section 5) 8. Task-level information efficiency (section 6) 9. Cache-friendliness (section 7) 10. Robustness and privacy: adversarial corpus (section 10) 11. Network and telemetry audit 12. Files written by trail init (flask, -y) 13. Bounding (section 8) 14. Language coverage (section 9) 15. Where dctx wins / where Trail-Code wins / ties 16. Findings 17. Not tested, and deviations 18. Reproducing
+All documents Start What dctx is Choose your path Safe path in ten minutes Why dctx README and quick start Modalities Exact source evidence Named context Explore with map Pack a project Choosing how to use dctx Agent snippet Libraries CI and caching Plugins guide Scopes Two scopes, one binary Who is responsible for what Engine Specification Privacy guarantees Cache and limits Language coverage (ADR-018) Template contract (DTS v2) Templating engine (ADR-003) Crate map Reference CLI reference CLI exit codes Languages Templates Examples Trust Benchmarks Measurement evidence Byte-stability report Earlier two-way study Philosophy Security policy Releasing Contributing Trademark Maintenance For AI evaluators Facts and verification llms.txt dctx vs Trail-Code: head-to-head benchmark (October 2026) View source · Edit on GitHub · Markdown · docs/research/trail-code-2026-10/REPORT.md · 7,228 words · updated 30 December 2026 On this page 1. Summary 2. Methodology 3. Footprint 4. Indexing (section 2 of the brief) 5. Query latency and output size (section 3 and 4) 6. Freshness and incremental updates (section 2) 7. Call-graph and definition accuracy (section 5) 8. Task-level information efficiency (section 6) 9. Cache-friendliness (section 7) 10. Robustness and privacy: adversarial corpus (section 10) 11. Network and telemetry audit 12. Files written by trail init (flask, -y) 13. Bounding (section 8) 14. Language coverage (section 9) 15. Where dctx wins / where Trail-Code wins / ties 16. Findings 17. Not tested, and deviations 18. Reproducing
 and one synthetic adversarial corpus. Every number below comes from data/raw/*.jsonl and can be
 regenerated with scripts/ . Where Trail-Code is better, this report says so plainly.
 dctx at commit 17dff0b454c24f43848abad1c88ea982e02731f7 (branch internal ), dctx-cli v0.25.0 ,
@@ -8529,7 +8539,7 @@ Document: `RELEASING.md` in [Documents](#documents). [Read the page](https://www
 
 Rendered text and page details not already verbatim in the document pack:
 
-All documents Start What dctx is Choose your path Safe path in ten minutes Why dctx README and quick start Modalities Exact source evidence Named context Explore with map Pack a project Choosing how to use dctx Agent snippet Libraries CI and caching Plugins guide Scopes Two scopes, one binary Who is responsible for what Engine Specification Privacy guarantees Cache and limits Language coverage (ADR-018) Template contract (DTS v2) Templating engine (ADR-003) Crate map Reference CLI reference CLI exit codes Languages Templates Examples Trust Benchmarks Measurement evidence Byte-stability report Earlier two-way study Philosophy Security policy Releasing Contributing Trademark Maintenance For AI evaluators Facts and verification llms.txt Releasing dctx View source · Edit on GitHub · Markdown · RELEASING.md · 595 words · updated 24 November 2026 On this page Offline release preflight Disconnected verification before installation Publication gate
+All documents Start What dctx is Choose your path Safe path in ten minutes Why dctx README and quick start Modalities Exact source evidence Named context Explore with map Pack a project Choosing how to use dctx Agent snippet Libraries CI and caching Plugins guide Scopes Two scopes, one binary Who is responsible for what Engine Specification Privacy guarantees Cache and limits Language coverage (ADR-018) Template contract (DTS v2) Templating engine (ADR-003) Crate map Reference CLI reference CLI exit codes Languages Templates Examples Trust Benchmarks Measurement evidence Byte-stability report Earlier two-way study Philosophy Security policy Releasing Contributing Trademark Maintenance For AI evaluators Facts and verification llms.txt Releasing dctx View source · Edit on GitHub · Markdown · RELEASING.md · 591 words · updated 30 December 2026 On this page Offline release preflight Disconnected verification before installation Publication gate
 and rollback runbook is docs/RELEASING.md .
 The desktop app retains its separate desktop-v* release workflow.
 Offline release preflight #
@@ -8540,14 +8550,13 @@ reads DCTX_CI_RUST from tools/release/toolchain.env when referenced by a
 Disconnected verification before installation #
 On the disconnected machine, run the consumer verification command
 Bash, an authenticated copy of the consumer command, cosign 3.1.4 and GitHub CLI with offline attestation verification on a trusted PATH
-The native dctx-TARGET.tar.gz (Windows uses dctx-TARGET.zip ), its .sigstore.json sidecar and archive-provenance.jsonl
+The native dctx-TARGET.tar.gz , its .sigstore.json sidecar and archive-provenance.jsonl
 An authenticated Sigstore trusted_root.json for cosign and the independently authenticated trusted root material for gh appropriate to the signing infrastructure
 dctx-TARGET-airgap.tar.gz , its .sigstore.json sidecar and the external airgap-provenance.jsonl
-disabled. In this example, ../consumer holds the trusted script and ../trust
+Run the following from the transfer directory with networking disabled. In this example, ../consumer holds the trusted script and ../trust
 holds the two preprovisioned root files. Set TAG and TARGET from the
 TAG = v1.3.2
 TARGET = x86_64-unknown-linux-musl
-Repeat with TARGET=x86_64-pc-windows-msvc and the corresponding genuine
 Eris-Margeta/dctx , .github/workflows/release.yml and refs/tags/$TAG ,
 manifest and checksum checks in the offline install guide .
 python3 -B tools/release/test_offline_provenance.py runs policy and ordering
@@ -8563,7 +8572,7 @@ Document: `CONTRIBUTING.md` in [Documents](#documents). [Read the page](https://
 
 Rendered text and page details not already verbatim in the document pack:
 
-All documents Start What dctx is Choose your path Safe path in ten minutes Why dctx README and quick start Modalities Exact source evidence Named context Explore with map Pack a project Choosing how to use dctx Agent snippet Libraries CI and caching Plugins guide Scopes Two scopes, one binary Who is responsible for what Engine Specification Privacy guarantees Cache and limits Language coverage (ADR-018) Template contract (DTS v2) Templating engine (ADR-003) Crate map Reference CLI reference CLI exit codes Languages Templates Examples Trust Benchmarks Measurement evidence Byte-stability report Earlier two-way study Philosophy Security policy Releasing Contributing Trademark Maintenance For AI evaluators Facts and verification llms.txt Contributing to dctx View source · Edit on GitHub · Markdown · CONTRIBUTING.md · 979 words · updated 30 December 2026 On this page Bugs, ideas and questions CLI development setup Evidence engine changes Validation Developer Certificate of Origin Pull requests CI stays green
+All documents Start What dctx is Choose your path Safe path in ten minutes Why dctx README and quick start Modalities Exact source evidence Named context Explore with map Pack a project Choosing how to use dctx Agent snippet Libraries CI and caching Plugins guide Scopes Two scopes, one binary Who is responsible for what Engine Specification Privacy guarantees Cache and limits Language coverage (ADR-018) Template contract (DTS v2) Templating engine (ADR-003) Crate map Reference CLI reference CLI exit codes Languages Templates Examples Trust Benchmarks Measurement evidence Byte-stability report Earlier two-way study Philosophy Security policy Releasing Contributing Trademark Maintenance For AI evaluators Facts and verification llms.txt Contributing to dctx View source · Edit on GitHub · Markdown · CONTRIBUTING.md · 916 words · updated 30 December 2026 On this page Bugs, ideas and questions CLI development setup Evidence engine changes Validation Developer Certificate of Origin Pull requests CI stays green
 Read the specification , crate map and
 Code of Conduct before making changes. Project contributions
 are licensed under Apache-2.0 , consistent with NOTICE .
@@ -8591,7 +8600,7 @@ just trinity for evidence lifecycle, delivery or accounting changes.
 Use just evidence-host-check for the optional sealed-input adapter and
 the website setup , then run
 tools/website/.venv/bin/python tools/check-markdown-links.py . It checks local
-Testing documents the full Linux/macOS/Windows matrix and
+Testing documents the Linux and macOS test matrix and
 local commands. The current CI workflow runs workspace
 licence, website and release checks. Run cargo fmt --all -- --check and document
 public APIs. Follow Rust house style for the plugin boundaries.
@@ -8610,7 +8619,6 @@ editing guides. Use clear commit messages, for example fix(cli): reject empty
 output paths .
 CI stays green #
 A red workflow on main must be fixed within 24 hours; no CI may stay red longer than that.
-Windows map find latency is gated relative, not absolute: the job builds the commit and fetches the
 
 ---
 url: https://www.dctx.internet.technology/cli/
@@ -8715,9 +8723,9 @@ Rust library and publication status
 dctx --help General Options Template Commands Examples Feature and precision limits dctx map --help map find neighbors explain read skeleton grep hubs path export languages environment exit codes token estimate
 dctx --help
 Usage verbatim Copy Usage: dctx <COMMAND> [ OPTIONS ]
-dctx evidence --place PATH --range FILE START END [ --max-bytes N]
-dctx evidence --place PATH --declaration FILE SYMBOL [ --max-bytes N]
-dctx evidence --place PATH --request - | --stdio
+dctx evidence [ --place PATH ] --range FILE START END [ --max-bytes N] [ --excerpt ]
+dctx evidence [ --place PATH ] --declaration FILE SYMBOL [ --max-bytes N] [ --excerpt ]
+dctx evidence [ --place PATH ] --request - | --stdio
 dctx pack [ PATH ] [ --output PATH ] [ --clipboard ] [ --json ]
 dctx pack [ PATH ] --for <TEXT> [ --budget TOKENS ]
 dctx map <map|find|neighbors|explain|read|skeleton|grep|hubs|path|export> [ --json ]
@@ -8740,6 +8748,7 @@ dctx template list [ --dir PATH ]
 dctx plugin search|install|list|info|enable|disable|remove|update|verify
 dctx git <status|protect>
 The Deterministic Evidence and Context Engine
+Supported on Linux and macOS.
 `dctx evidence` returns verified source and citations, or a typed reason the request could not be satisfied.
 `dctx languages` lists every supported language with its tier: full (symbols and call edges), outline (symbols only) or docs (sections).
 `dctx rpc` serves the versioned engine protocol for language packages (send hello first; docs/protocol/ README .md).
@@ -9244,6 +9253,270 @@ source: https://www.dctx.internet.technology/benchmarks/
 
 Evidence Benchmarks
 Compare dctx with grep plus file reads, then measure the whole agent session. Startup instructions, tool definitions and extra turns can outweigh smaller answers.
+Cold and warm source lookups
+Method and raw measurements
+When the file and Rust function are known, keep one evidence process open
+and forward just the cited text. Across ten lookups the text used 843 tokens.
+The prior targeted dctx read used 1,006 including one recovery. A precise
+shell read used 741. When the path is unknown, narrow the search first.
+Ten functions with known paths #
+Each time is in milliseconds for ten answers, summed from per-task medians.
+Tokens are the total response size for one pass, the same on both platforms
+and on every identical repeat. The two columns for each OS compare the first
+request with subsequent requests.
+Method
+Mac cold
+Mac warm
+Linux cold
+Linux warm
+Tokens
+Whole file, once per lookup
+23.23
+18.06
+5.88
+11.37
+89,133
+Targeted sed
+23.53
+19.94
+4.20
+3.70
+741
+Resident specialized reader
+2.08
+1.99
+1.38
+1.29
+741
+Old map read
+73.51
+70.21
+37.71
+36.13
+1,006
+New map read
+70.75
+68.29
+36.36
+35.69
+990
+New evidence --excerpt
+58.75
+56.66
+28.10
+27.23
+843
+New full evidence
+57.53
+56.05
+27.74
+26.98
+5,582
+New managed evidence
+234.75
+38.09
+50.00
+5.93
+5,582
+Old RPC read
+71.64
+35.09
+36.95
+29.58
+2,772
+New RPC read
+68.78
+32.93
+35.81
+28.87
+2,780
+New captured stream
+57.02
+2.50
+27.25
+1.97
+5,582
+New strict live stream
+59.33
+3.38
+27.64
+2.33
+5,582
+Old context with neighbors
+1,377.85
+219.29
+1,009.08
+62.43
+4,504
+New context with neighbors
+1,387.38
+217.33
+1,010.99
+61.03
+4,470
+The old parser returned a signature without the full body for
+serde_json::to_value . An independent authorized read supplied the missing body.
+The old map, RPC and context totals include both replies and the extra process.
+The new parser completed all ten on its first attempt. On the other nine
+questions, old and new map read each returned 933 tokens . Simply upgrading
+the executable does little for the size of a successful legacy read.
+Choose the output deliberately. The excerpt saves 16.2% over the old
+map read and 99.1% over sending entire files. It costs 102 more tokens than
+exact sed for ten answers, including file and line labels. The shell
+pattern assumes a particular Rust layout and provides no authorization,
+source pin or syntax guarantee.
+Keep proofs local when appropriate. Forwarding the 843 tokens of cited
+fragment content from the full stream saves 84.9% of its 5,582 response
+tokens. The host still receives the full packet and should validate
+and retain it when a decision depends on the proof. Raw RPC and packet
+sizes include JSON. A host can also project legacy RPC responses.
+Reuse a process for bursts. Warm strict live reads took 90.4% less
+time than old warm RPC on the Mac and 92.1% less on Linux. A specialized
+resident reader remained faster. It runs a fixture-specific regular
+expression inside the benchmark process. It shows the cost floor for
+finding just these bytes.
+Measure cache setup. The managed CLI persisted 62,055 bytes across
+ten independent caches. Its first reads cost more than ephemeral evidence.
+On repeats the harness verified one extraction hit per request.
+Managed storage, process reuse and retaining content in a conversation
+are separate choices.
+When only the name is known #
+This Mac experiment searched for the same ten functions without giving any
+tool the path. Each row includes repairs to return all ten complete bodies.
+Method
+Cold ms
+Warm ms
+Tokens
+First-pass bodies
+rg in Rust sources then sed
+106.60
+96.82
+796
+10/10
+Old context NAME
+1,387.45
+234.31
+4,540
+8/10
+New context NAME
+1,387.35
+227.94
+4,501
+9/10
+Both versions selected the README heading named memchr . The old version
+also missed the body of to_value . The benchmark recognizes these errors
+using the pinned answers, then charges an independent source search and read.
+In a real session an agent may miss the problem or take more turns. The
+shell search knows it needs public top-level Rust functions. General
+context also searches documents and includes neighbors. Use a typed symbol
+and path when possible. A source-only discovery path is a priority for
+further work.
+Warm extraction, repeat delivery and resets #
+An unchanged full answer costs the same number of response tokens after
+a cache hit. In a separate context --dedupe --json run, a repeated
+request in the same process produced references to the original chunks.
+Build
+Complete tasks
+First
+Repeat
+After restart
+Old
+9/10
+4,632
+2,774
+4,632
+New
+10/10
+5,218
+3,178
+5,218
+Totals here cover complete tasks only. Compare columns within a row.
+The repeat saved 39.1% in the new build. References still cost 3,178
+tokens. A host can resolve them only while it actually retains the exact
+chunks in the proper scope. After restart the full answers returned.
+The legacy context experiment does not authorize reference reuse in an
+evidence session.
+Separate scale and failure checks #
+On macOS, 12,000 synthetic operations exercised four methods, two tree
+sizes and five source states. Each cell below is the 95th percentile of
+300 individual declaration requests, in milliseconds. Fresh CLI and warm
+captured streams produced identical frames for the same input.
+State
+Fresh 1k
+Warm 1k
+Fresh 100k
+Warm 100k
+Unchanged
+3.115
+0.222
+4.078
+0.307
+Another file edited
+3.169
+0.227
+4.738
+0.362
+Target edited
+2.875
+0.209
+3.962
+0.269
+Target reverted
+3.347
+0.223
+4.085
+0.300
+Restored, repeated
+3.817
+0.242
+3.733
+0.286
+These are tiny known-path declarations. Each state includes the first
+request and 99 subsequent reads per block. The distribution describes
+those reads together. It cannot isolate the first request after an edit.
+The test excludes generating the tree, provider work and repo-wide search.
+It covers a subset of the performance protocol. The full qualification
+still needs page visits, resource ceilings, sustained concurrent work,
+more edit patterns and representative end-to-end tasks.
+The peer check compared independent
+copies in macOS and Linux processes. The Linux process accepted a matching
+pin, refused it after a local change, matched the Mac again after manual
+synchronization and denied an excluded file across restart. The
+process test exercises
+lost replies and recovery. These checks cover local process boundaries.
+Network partitions between physical hosts, authenticated remote transport,
+production persistence and fleet performance remain unqualified.
+What the real-project runs measure #
+Both builds report version 1.3.2. The baseline is ddb18fe5 and the
+candidate is 8f4852a5 . Independent release builds used separate target
+directories. The measurements cover macOS arm64 and a two-CPU Debian
+Linux arm64 container inside Docker Desktop on the same Apple Silicon
+Mac. Compare methods within each environment. Scheduling and filesystem
+caches can move small times in either direction.
+The corpus uses pinned archives of memchr 2.8.3, serde_json 1.0.149,
+regex 1.13.1 and the baseline dctx library crate. The ten named, top-level
+public functions are a small selected sample. A source oracle checks the
+complete expected body on every call. The candidate was improved after
+seeing the old parser miss, so this is a regression set.
+For each platform, five shuffled blocks cover ten tasks, fourteen
+methods and six requests each, or 4,200 lookups. Each task and method
+starts with isolated state. Cold includes process startup and stream
+handshake where applicable. Warm repeats the identical request five
+times. CLI calls start new processes. Streams and RPC reuse one process
+within each task. The operating system's file cache stays enabled.
+Discovery used three shuffled blocks with three warm repeats each.
+Times cover local requests and any recovery. Verification, token counting,
+fixture preparation and session teardown are outside the request timer.
+Counts use tiktoken 0.12.0 with o200k_base on UTF-8 response bytes,
+concatenating a retry when present. No model was called. Tool definitions,
+model reasoning, provider prefix caches, billed input, task acceptance and
+human review time remain unmeasured.
+Reproduction commands ·
+macOS samples ·
+Linux samples ·
+Discovery samples ·
+Scale samples ·
+Qualification criteria
 Grep plus file reads
 BENCHMARK-20261111.md
 Round two verdict #
@@ -9484,7 +9757,7 @@ Document: `SECURITY.md` in [Documents](#documents). [Read the page](https://www.
 
 Rendered text and page details not already verbatim in the document pack:
 
-All documents Start What dctx is Choose your path Safe path in ten minutes Why dctx README and quick start Modalities Exact source evidence Named context Explore with map Pack a project Choosing how to use dctx Agent snippet Libraries CI and caching Plugins guide Scopes Two scopes, one binary Who is responsible for what Engine Specification Privacy guarantees Cache and limits Language coverage (ADR-018) Template contract (DTS v2) Templating engine (ADR-003) Crate map Reference CLI reference CLI exit codes Languages Templates Examples Trust Benchmarks Measurement evidence Byte-stability report Earlier two-way study Philosophy Security policy Releasing Contributing Trademark Maintenance For AI evaluators Facts and verification llms.txt Security Policy View source · Edit on GitHub · Markdown · SECURITY.md · 561 words · updated 7 November 2026 On this page Supported versions Reporting a vulnerability What counts as a vulnerability Handling and disclosure
+All documents Start What dctx is Choose your path Safe path in ten minutes Why dctx README and quick start Modalities Exact source evidence Named context Explore with map Pack a project Choosing how to use dctx Agent snippet Libraries CI and caching Plugins guide Scopes Two scopes, one binary Who is responsible for what Engine Specification Privacy guarantees Cache and limits Language coverage (ADR-018) Template contract (DTS v2) Templating engine (ADR-003) Crate map Reference CLI reference CLI exit codes Languages Templates Examples Trust Benchmarks Measurement evidence Byte-stability report Earlier two-way study Philosophy Security policy Releasing Contributing Trademark Maintenance For AI evaluators Facts and verification llms.txt Security Policy View source · Edit on GitHub · Markdown · SECURITY.md · 561 words · updated 30 December 2026 On this page Supported versions Reporting a vulnerability What counts as a vulnerability Handling and disclosure
 Supported versions #
 for six months after the new major's release date , then reaches end of support.
 Reporting a vulnerability #
@@ -9506,7 +9779,7 @@ Document: `TRADEMARK.md` in [Documents](#documents). [Read the page](https://www
 
 Rendered text and page details not already verbatim in the document pack:
 
-All documents Start What dctx is Choose your path Safe path in ten minutes Why dctx README and quick start Modalities Exact source evidence Named context Explore with map Pack a project Choosing how to use dctx Agent snippet Libraries CI and caching Plugins guide Scopes Two scopes, one binary Who is responsible for what Engine Specification Privacy guarantees Cache and limits Language coverage (ADR-018) Template contract (DTS v2) Templating engine (ADR-003) Crate map Reference CLI reference CLI exit codes Languages Templates Examples Trust Benchmarks Measurement evidence Byte-stability report Earlier two-way study Philosophy Security policy Releasing Contributing Trademark Maintenance For AI evaluators Facts and verification llms.txt dctx trademark policy View source · Edit on GitHub · Markdown · TRADEMARK.md · 148 words · updated 7 November 2026 On this page Forks and redistribution What needs permission What is always fine
+All documents Start What dctx is Choose your path Safe path in ten minutes Why dctx README and quick start Modalities Exact source evidence Named context Explore with map Pack a project Choosing how to use dctx Agent snippet Libraries CI and caching Plugins guide Scopes Two scopes, one binary Who is responsible for what Engine Specification Privacy guarantees Cache and limits Language coverage (ADR-018) Template contract (DTS v2) Templating engine (ADR-003) Crate map Reference CLI reference CLI exit codes Languages Templates Examples Trust Benchmarks Measurement evidence Byte-stability report Earlier two-way study Philosophy Security policy Releasing Contributing Trademark Maintenance For AI evaluators Facts and verification llms.txt dctx trademark policy View source · Edit on GitHub · Markdown · TRADEMARK.md · 148 words · updated 30 December 2026 On this page Forks and redistribution What needs permission What is always fine
 Forks and redistribution #
 What needs permission #
 What is always fine #
@@ -9521,7 +9794,7 @@ Document: `MAINTENANCE.md` in [Documents](#documents). [Read the page](https://w
 
 Rendered text and page details not already verbatim in the document pack:
 
-All documents Start What dctx is Choose your path Safe path in ten minutes Why dctx README and quick start Modalities Exact source evidence Named context Explore with map Pack a project Choosing how to use dctx Agent snippet Libraries CI and caching Plugins guide Scopes Two scopes, one binary Who is responsible for what Engine Specification Privacy guarantees Cache and limits Language coverage (ADR-018) Template contract (DTS v2) Templating engine (ADR-003) Crate map Reference CLI reference CLI exit codes Languages Templates Examples Trust Benchmarks Measurement evidence Byte-stability report Earlier two-way study Philosophy Security policy Releasing Contributing Trademark Maintenance For AI evaluators Facts and verification llms.txt dctx maintenance View source · Edit on GitHub · Markdown · MAINTENANCE.md · 332 words · updated 7 November 2026 On this page What an agreement covers Tiers Pricing and contact Guarantees
+All documents Start What dctx is Choose your path Safe path in ten minutes Why dctx README and quick start Modalities Exact source evidence Named context Explore with map Pack a project Choosing how to use dctx Agent snippet Libraries CI and caching Plugins guide Scopes Two scopes, one binary Who is responsible for what Engine Specification Privacy guarantees Cache and limits Language coverage (ADR-018) Template contract (DTS v2) Templating engine (ADR-003) Crate map Reference CLI reference CLI exit codes Languages Templates Examples Trust Benchmarks Measurement evidence Byte-stability report Earlier two-way study Philosophy Security policy Releasing Contributing Trademark Maintenance For AI evaluators Facts and verification llms.txt dctx maintenance View source · Edit on GitHub · Markdown · MAINTENANCE.md · 332 words · updated 30 December 2026 On this page What an agreement covers Tiers Pricing and contact Guarantees
 What an agreement covers #
 Security fixes. Response targets are counted from the moment a report is confirmed:
 Long-term support. The 1.x line receives backported fixes for 18 months after 2.0 is released.
@@ -9546,7 +9819,7 @@ Docs How dctx works
 Five short animations. Each has a caption with its one point and a text version underneath it when motion is off.
 Use the Motion toggle in the header to switch between them. Planned features are marked planned.
 Two scopes, one binary Cost is calls times context Edit a file, keep the cache The giant folder The safe path
-Two scopes, one binary The same engine can live in two places on one machine. Knowing which one you are calling avoids most version confusion. Pause animation: two scopes, one binary Replay animation: two scopes, one binary Same engine, different owner. The system dctx is yours; a project's dctx is pinned by that project. dctx doctor lists every dctx in reach; release archives are cosign-signed. What the animation shows, step by step: One machine. The system dctx on PATH (version 1.3.2) belongs to you and your agents; you decide when to upgrade it. A project pins its own dctx and decides when to upgrade. Use Go from a checkout with a local go.mod replacement and a matching executable. Python uses CI wheel artifacts in a virtualenv. npm install @tejl/dctx uses the matching one of five pinned optional native packages. Both are the same engine at different versions. Interactive agents call the system binary; application code and CI call the project binary. A library never falls back to PATH silently. dctx doctor lists every dctx visible from the current folder with its version, build commit, scope and SHA-256. Verify prebuilt archives against SHA256SUMS and their cosign signatures. Cost is calls times context Whole-session cost depends on how many times the model reads the conversation, not only on how big one answer is. Pause animation: cost is calls times context Replay animation: cost is calls times context Calls cost more than output size. An illustration, not a measured result: every call re-reads the whole conversation so far. What the illustration shows (made-up units, not a benchmark): Each model call reads the whole conversation: the task and prompt, plus every earlier tool result. Agent A uses grep and file reads: eight calls with small results. The conversation grows a little with each call, and each call reads all of it again. Agent B uses dctx: two calls that return larger, bounded pages, then it is done. Adding up what every call re-reads (the shaded areas): 164 units for agent A, 29 for agent B. So the number of calls matters more than the size of one result. The reverse also holds: dctx used without a plan can add calls instead of removing them, so count the calls of your own sessions. Choosing how to use dctx explains how to count them. Edit a file, keep the cache Prompt caches reuse bytes up to the first change. A stable order without timestamps keeps that prefix long. Pause animation: edit a file, keep the cache Replay animation: edit a file, keep the cache Edit a file, keep the cache. Illustrative sizes. The pack keeps a stable order and carries no timestamps by default, so a prompt cache can reuse every byte before the edit. What the animation shows: Turn 1: the pack is sent as one strip of bytes, file after file in a fixed order; the model provider caches it. You edit one file near the end of that order. Turn 2: the same tree gives the same bytes up to that file, so only the edited file and what follows are new. The cache reuses the unchanged prefix, here about three quarters of the bytes. If the pack began with a timestamp, the first byte would change and nothing would be reused. dctx answers carry no timestamps, digests or ages by default; --meta adds them back. Ordering rarely changed files first (prefix tiers) is planned. The giant folder For a very large folder, the plan is to catalog names once and index only the parts a task needs. Pause animation: the giant folder Replay animation: the giant folder Index what the task touches, never copy the tree. The catalog and shards are the planned architecture. Today, point dctx at a sub-folder named in the task, not at the whole tree. What the animation shows (the planned architecture): A 200 GB folder: photos, datasets, archives and a folder of repositories. A catalog (planned) sweeps it once and records names and sizes only; no file contents are read. A task arrives: fix invoice rounding. Two shards match the task: repos/billing and repos/shared-ui . Only those two get symbol indexes; the rest of the tree is never indexed or copied. A bounded page, inside the budget and in a stable order, comes out of the two shards. What works today: start dctx on the sub-folder the task names (for example dctx map find invoice --place repos/billing ), with ignore rules for the rest. The safe path The shortest way to find out whether dctx helps your work, without changing several things at once. Pause animation: the safe path Replay animation: the safe path Measure before you change anything. The safe path for a new user, with commands that exist in dctx 1.3.2. Receipts are planned. If you are new, follow the safe path: one project, the system binary, direct CLI commands. Measure before you change anything. Step by step: A new user with one agent and one repository. Install the system binary: download the archive for your platform from GitHub Releases, check it with sha256sum -c SHA256SUMS --ignore-missing , then run dctx --version . Pick one project, not your home folder or a huge tree. The system binary serves it; nothing is installed per project. Run dctx map find NAME from the project root, then read a result with dctx read ID , using the shell or an agent's shell tool. Make the first call, for example dctx pack . --for 'greet store' --budget 800 , and read its last line: # end body_tokens=223 budget=800 dropped=0 on the sample project. Measure: per task, count the calls, the start-up tokens and the total input, and compare with grep and file reads on the same task. Receipts that count this for you are planned. Only then change one thing at a time.
+Two scopes, one binary The same engine can live in two places on one machine. Knowing which one you are calling avoids most version confusion. Pause animation: two scopes, one binary Replay animation: two scopes, one binary Same engine, different owner. The system dctx is yours; a project's dctx is pinned by that project. dctx doctor lists every dctx in reach; release archives are cosign-signed. What the animation shows, step by step: One machine. The system dctx on PATH (version 1.3.2) belongs to you and your agents; you decide when to upgrade it. A project pins its own dctx and decides when to upgrade. Use Go from a checkout with a local go.mod replacement and a matching executable. Python uses CI wheel artifacts in a virtualenv. npm install @tejl/dctx uses the matching one of the pinned Linux and macOS native packages. Both are the same engine at different versions. Interactive agents call the system binary; application code and CI call the project binary. A library never falls back to PATH silently. dctx doctor lists every dctx visible from the current folder with its version, build commit, scope and SHA-256. Verify prebuilt archives against SHA256SUMS and their cosign signatures. Cost is calls times context Whole-session cost depends on how many times the model reads the conversation, not only on how big one answer is. Pause animation: cost is calls times context Replay animation: cost is calls times context Calls cost more than output size. An illustration, not a measured result: every call re-reads the whole conversation so far. What the illustration shows (made-up units, not a benchmark): Each model call reads the whole conversation: the task and prompt, plus every earlier tool result. Agent A uses grep and file reads: eight calls with small results. The conversation grows a little with each call, and each call reads all of it again. Agent B uses dctx: two calls that return larger, bounded pages, then it is done. Adding up what every call re-reads (the shaded areas): 164 units for agent A, 29 for agent B. So the number of calls matters more than the size of one result. The reverse also holds: dctx used without a plan can add calls instead of removing them, so count the calls of your own sessions. Choosing how to use dctx explains how to count them. Edit a file, keep the cache Prompt caches reuse bytes up to the first change. A stable order without timestamps keeps that prefix long. Pause animation: edit a file, keep the cache Replay animation: edit a file, keep the cache Edit a file, keep the cache. Illustrative sizes. The pack keeps a stable order and carries no timestamps by default, so a prompt cache can reuse every byte before the edit. What the animation shows: Turn 1: the pack is sent as one strip of bytes, file after file in a fixed order; the model provider caches it. You edit one file near the end of that order. Turn 2: the same tree gives the same bytes up to that file, so only the edited file and what follows are new. The cache reuses the unchanged prefix, here about three quarters of the bytes. If the pack began with a timestamp, the first byte would change and nothing would be reused. dctx answers carry no timestamps, digests or ages by default; --meta adds them back. Ordering rarely changed files first (prefix tiers) is planned. The giant folder For a very large folder, the plan is to catalog names once and index only the parts a task needs. Pause animation: the giant folder Replay animation: the giant folder Index what the task touches, never copy the tree. The catalog and shards are the planned architecture. Today, point dctx at a sub-folder named in the task, not at the whole tree. What the animation shows (the planned architecture): A 200 GB folder: photos, datasets, archives and a folder of repositories. A catalog (planned) sweeps it once and records names and sizes only; no file contents are read. A task arrives: fix invoice rounding. Two shards match the task: repos/billing and repos/shared-ui . Only those two get symbol indexes; the rest of the tree is never indexed or copied. A bounded page, inside the budget and in a stable order, comes out of the two shards. What works today: start dctx on the sub-folder the task names (for example dctx map find invoice --place repos/billing ), with ignore rules for the rest. The safe path The shortest way to find out whether dctx helps your work, without changing several things at once. Pause animation: the safe path Replay animation: the safe path Measure before you change anything. The safe path for a new user, with commands that exist in dctx 1.3.2. Receipts are planned. If you are new, follow the safe path: one project, the system binary, direct CLI commands. Measure before you change anything. Step by step: A new user with one agent and one repository. Install the system binary: download the archive for your platform from GitHub Releases, check it with sha256sum -c SHA256SUMS --ignore-missing , then run dctx --version . Pick one project, not your home folder or a huge tree. The system binary serves it; nothing is installed per project. Run dctx map find NAME from the project root, then read a result with dctx read ID , using the shell or an agent's shell tool. Make the first call, for example dctx pack . --for 'greet store' --budget 800 , and read its last line: # end body_tokens=223 budget=800 dropped=0 on the sample project. Measure: per task, count the calls, the start-up tokens and the total input, and compare with grep and file reads on the same task. Receipts that count this for you are planned. Only then change one thing at a time.
 Next: Choosing how to use dctx · Examples · Benchmarks
 
 ---
@@ -9593,9 +9866,9 @@ source: https://github.com/Eris-Margeta/dctx/blob/main/tools/website/data/demo.j
 ```text
 $ dctx --help
 Usage: dctx <COMMAND> [OPTIONS]
-       dctx evidence --place PATH --range FILE START END [--max-bytes N]
-       dctx evidence --place PATH --declaration FILE SYMBOL [--max-bytes N]
-       dctx evidence --place PATH --request - | --stdio
+       dctx evidence [--place PATH] --range FILE START END [--max-bytes N] [--excerpt]
+       dctx evidence [--place PATH] --declaration FILE SYMBOL [--max-bytes N] [--excerpt]
+       dctx evidence [--place PATH] --request - | --stdio
        dctx pack [PATH] [--output PATH] [--clipboard] [--json]
        dctx pack [PATH] --for <TEXT> [--budget TOKENS]
        dctx map <map|find|neighbors|explain|read|skeleton|grep|hubs|path|export> [--json]
@@ -9619,6 +9892,7 @@ Usage: dctx <COMMAND> [OPTIONS]
        dctx git <status|protect>
 
 The Deterministic Evidence and Context Engine
+Supported on Linux and macOS.
 `dctx evidence` returns verified source and citations, or a typed reason the request could not be satisfied.
 `dctx languages` lists every supported language with its tier: full (symbols and call edges), outline (symbols only) or docs (sections).
 `dctx rpc` serves the versioned engine protocol for language packages (send hello first; docs/protocol/README.md).

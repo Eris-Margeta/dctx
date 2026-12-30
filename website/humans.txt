@@ -1,9 +1,12 @@
 /* TEAM */
-Founder: Eris Margeta
+Founder: Eris Margeta Kurdali
 Organisation: TEJL - tvornica elektroničkih jedinica i logike
 Site: https://tejl.com/ and https://tejl.hr/
 
 /* SITE */
+Copyright: © 2026 Eris Margeta Kurdali
+License: Apache-2.0
+Licensing contact: eris.margeta@gmail.com
 Last update: 2026-12-30
 Language: English
 Standards: HTML, CSS, schema.org JSON-LD, Atom, Open Graph, llms.txt, OpenAPI 3.1
