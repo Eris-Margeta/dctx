@@ -222,6 +222,16 @@ class RequireGreenCi(unittest.TestCase):
                 f'exec {driver} --fake-api "$@"\n'
             )
             shim.chmod(0o755)
+            if shutil.which("flock") is None:
+                # The hosted gate uses util-linux flock. Exercise the same lock
+                # on macOS, where Python has the syscall but no flock command.
+                flock = root / "flock"
+                lock_call = shlex.join([
+                    sys.executable, "-IB", "-c",
+                    "import fcntl; fcntl.flock(9, fcntl.LOCK_EX)",
+                ])
+                flock.write_text(f'#!/bin/sh\n[ "$*" = "-x 9" ] || exit 1\nexec {lock_call}\n')
+                flock.chmod(0o755)
             env = {
                 "GITHUB_ACTIONS": "true", "GITHUB_WORKSPACE": str(checkout),
                 "RUNNER_TEMP": tmp, "PATH": tmp + os.pathsep + os.environ["PATH"],

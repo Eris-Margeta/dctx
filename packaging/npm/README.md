@@ -41,7 +41,7 @@ packed contents. The package suite also rejects `preinstall`, `install`,
 The output string is opaque, including errors and trailing
 newlines. Tests discover the verb set from the schema to prevent coverage drift.
 
-To fill all six packages from five local release archives and `SHA256SUMS`:
+To fill all five packages from four local release archives and `SHA256SUMS`:
 
 ```sh
 python3 tools/release/prepare-npm.py v1.3.2 artifacts/
@@ -50,7 +50,7 @@ python3 tools/release/test-packaging.py
 ```
 
 The preparation script verifies every archive before writing packages, sets
-versions from the tag, declares the five platform packages as optional
+versions from the tag, declares the four platform packages as optional
 dependencies of `@tejl/dctx`, and copies LICENSE/NOTICE. These prepared packages are
 used for registry publication. To install them locally without resolving optional
 dependencies from a registry, name both tarballs explicitly:

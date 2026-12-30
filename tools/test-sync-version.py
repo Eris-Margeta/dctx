@@ -9,6 +9,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import tomllib
 import unittest
 
 
@@ -24,6 +25,7 @@ class SyncVersionTests(unittest.TestCase):
         self.root = Path(self.scratch.name)
         paths = [
             "VERSION", "Cargo.lock", "project-meta.yaml", "README.md",
+            "tools/evidence-host/Cargo.toml", "tools/evidence-host/Cargo.lock",
             "tools/sync-version.sh", "tools/website/data/facts.json",
             "tools/plugin-index/Cargo.lock", "tools/plugin-index/src/domain/index.rs",
             "tools/plugin-index/tests/display_properties.rs",
@@ -82,6 +84,15 @@ class SyncVersionTests(unittest.TestCase):
         snapshot = self.snapshot()
         self.run_sync("--write")
         self.assertEqual(self.snapshot(), snapshot, "--write must be idempotent")
+        host = self.root / "tools/evidence-host"
+        manifest = tomllib.loads((host / "Cargo.toml").read_text())
+        self.assertEqual(manifest["package"]["version"], "0.1.0")
+        for spec in manifest["dependencies"].values():
+            if isinstance(spec, dict) and "path" in spec:
+                self.assertEqual(spec["version"], "=9.8.7")
+        for dep in tomllib.loads((host / "Cargo.lock").read_text())["package"]:
+            if "source" not in dep and dep["name"] != "dctx-evidence-host":
+                self.assertEqual(dep["version"], "9.8.7")
         for relative, original in before.items():
             self.assertEqual((self.root / relative).read_bytes(), original)
         floating = json.loads((self.root / FIXTURES / "invalid/dts-floating-version.json").read_text())
@@ -101,6 +112,14 @@ class SyncVersionTests(unittest.TestCase):
         plan_digest = hashlib.sha256(canonical).hexdigest()
         for name in ("initialize", "receipt"):
             self.assertIn(plan_digest, (self.root / FIXTURES / f"valid/{name}.json").read_text())
+
+    def test_missing_host_dependency_does_not_partially_rewrite_the_project(self):
+        path = self.root / "tools/evidence-host/Cargo.lock"
+        path.write_text(path.read_text().replace('name = "dctx"', 'name = "unrelated"'))
+        (self.root / "VERSION").write_text("9.8.7\n")
+        before = self.snapshot()
+        self.assertIn("tools/evidence-host/Cargo.lock", self.run_sync("--write", expected=1))
+        self.assertEqual(self.snapshot(), before)
 
     def test_check_detects_stale_version_and_digest_without_a_version_bump(self):
         self.run_sync("--write")

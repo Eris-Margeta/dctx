@@ -2,15 +2,16 @@
 <!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # Releasing dctx
 
-Maintainer runbook for `.github/workflows/release.yml` and `deploy-site.yml`. Desktop
-keeps its separate `release-desktop.yml`; it is disabled (manual dispatch on a
-`desktop-v*` tag only) until the desktop app ships. The existing [publication gate](../RELEASING.md#publication-gate)
-still applies. Do not use `just release` without reviewing
-its commit/tag/push prompts. Publication starts when a maintainer pushes a `v*` tag.
+Maintainer runbook for `.github/workflows/release.yml` and the website build.
+Desktop keeps its separate `release-desktop.yml`, which only accepts manual dispatch
+on a `desktop-v*` tag. The [publication gate](../RELEASING.md#publication-gate) applies.
+CLI publication starts when a maintainer pushes a `v*` tag or dispatches the release
+workflow on that tag.
 
 1. **Prepare:** set stable `X.Y.Z` in `VERSION`; run `tools/sync-version.sh --write`
    and `--check`. This updates crate versions and exact registry requirements,
-   Cargo.lock, project metadata and the README badge; the Python wrapper version
+   Cargo.lock, the optional host's local dependency pins and lockfile, project
+   metadata and the README badge, plus the Python wrapper version
    (`packages/python/pyproject.toml` version and `dctx-binary-*` pins,
    `src/dctx/_version.py`); the Go `Version` const (it reruns `go generate ./...` in
    `packages/go`, so install Go first; without Go only the const line is rewritten);
@@ -25,18 +26,23 @@ its commit/tag/push prompts. Publication starts when a maintainer pushes a `v*` 
    Desktop versions remain separate. Then regenerate the website (`just site`) so
    its copies of those docs follow. Move completed changes into a dated
    `## [X.Y.Z]` section in root `CHANGELOG.md`.
-2. **Validate:** run normal CI/release gates, `cargo package --list -p dctx-cli`, and
+2. **Validate:** run `scripts/release-check.sh --preflight-only`, the full relevant
+   [CI and platform checks](TESTING.md), `cargo package --list -p dctx-cli`, and
    `tools/release/publish-crates.sh --dry-run --allow-dirty`. First-release dry runs
    of dependent crates need their dependencies already indexed on crates.io; use
    `--offline` locally to diagnose cached availability. Dev-only path dependencies
    intentionally have no registry version and Cargo omits them from published manifests,
    avoiding dev dependency publication cycles. There are 36 public crates, including
    the bundled `dctx-plugin-git`; both desktop packages have `publish = false`.
-3. **Tag:** after review, commit the version/changelog and push main, then
-   `git tag -a "v$(cat VERSION)" -m "dctx $(cat VERSION)"` and
+   The Linux release smoke check requires a working `strace` and `timeout`. Record
+   its network result separately when preparing from macOS.
+3. **Tag:** after the [publication gate](../RELEASING.md#publication-gate), record
+   owner authorization for the exact release commit. The commit must have passed
+   full main-push CI. Create `git tag -a "v$(cat VERSION)" -m "dctx $(cat VERSION)"`
+   at that commit, then run
    `git push origin "v$(cat VERSION)"`. Never move an existing published tag.
-4. **Observe:** preflight verifies VERSION, all crate versions/requirements and the
-   matching changelog section. Four native builds use the Rust pin in
+4. **Observe:** preflight validates the tag, verifies the release metadata and notes,
+   and checks full CI. Later jobs use the verified commit SHA. Four native builds use the Rust pin in
    `tools/release/toolchain.env` and `tools/release/build.sh` to produce Linux
    x64/ARM64 **musl** and macOS x64/ARM64 archives, plus target-specific
    CycloneDX JSON SBOMs (`cargo-cyclonedx` 0.5.10, Cargo metadata, default CLI features).
@@ -54,46 +60,28 @@ its commit/tag/push prompts. Publication starts when a maintainer pushes a `v*` 
    dispatch, select the release tag as the workflow ref **and** supply that tag as
    the input (`gh workflow run release.yml --ref vX.Y.Z -f tag=vX.Y.Z`); preflight
    rejects a different ref so certificate identities always bind the release tag.
-   Afterward `npm-publish` checksums the released assets and publishes four
-   `@tejl/dctx-*` packages before `@tejl/dctx`. It uses the npm token without an OIDC grant;
-   npm provenance is not emitted because OIDC is restricted to `sign`. The GitHub
-   archives retain the documented cosign and GitHub attestation evidence.
-   `crates-publish` publishes in dependency order and Cargo waits for indexing.
-   Each registry job is skipped if its token is absent. Smoke-check
-   `npm exec --package=@tejl/dctx -- dctx --version` and `cargo install dctx-cli --version X.Y.Z`
-   (the Cargo executable is `dctx-cli`; release archives/npm expose `dctx`).
-5. **Website:** pushes to main affecting website, website tooling, docs or CHANGELOG
-   build with the pinned requirements in a Python venv, then run
-   `check.py --working-tree --no-capture`
-   before rsync. The build job has no secrets; it hands the built site to the
-   `deploy` job as an artifact. `deploy` runs no repository code, runs only for
-   `refs/heads/main` (a dispatch from another branch builds but never deploys) and
-   uses the `dctx-site` GitHub Environment: store the three `DCTX_SITE_*` secrets
-   there and restrict the environment to the `main` branch, with required reviewers
-   if wanted. The full CLI capture check remains in normal CI. Generated website
-   files must be committed alongside source changes for normal CI (`just site`);
-   deployment checks its fresh build against an independent rebuild. Update
-   `tools/website/data/dates.json` with `build.py --refresh-dates` after doc commits.
-   Deployment serializes runs and pins SSH host keys. The remote `./` resolves to
-   `/srv/sites/dctx/` through the server's `rrsync -wo /srv/sites/dctx` forced command.
+   The owner publishes npm packages from separately verified GitHub release assets,
+   issuing the four platform packages before the shim. The npm and Python workflows
+   build and test candidate packages. The `crates-publish` job runs when its optional
+   token is configured. It publishes in dependency order and Cargo waits for indexing.
+   Smoke-check each authorized registry publication using the exact new version.
+5. **Website:** regenerate `website/` with `just site` alongside source changes
+   and update `tools/website/data/dates.json` with `build.py --refresh-dates` after
+   doc commits. Normal CI checks CLI capture. The `deploy-site.yml` workflow builds
+   changed inputs with the pinned Python dependencies, runs
+   `check.py --working-tree --no-capture` and stores a short-lived artifact. It is
+   available through manual dispatch or a workflow call. Deployment of site bytes
+   requires separate owner authorization.
 
-Create these Actions secrets before enabling publication/deployment (the registry
-tokens as repository secrets, the `DCTX_SITE_*` secrets in the `dctx-site` environment):
-
-| Secret | Required credentials |
-| --- | --- |
-| `NPM_TOKEN` | npm granular publish token with write access to `@tejl/dctx` and all four supported `@tejl/dctx-*` packages; allow CI publication with the account's 2FA policy. Verify access to the `tejl` npm organization before tagging. |
-| `CARGO_REGISTRY_TOKEN` | crates.io API token permitted to create/publish all 36 names printed by `tools/release/publish-crates.sh --list`. Check availability beyond just `dctx` and `dctx-cli`. |
-| `DCTX_SITE_SSH_KEY` | Dedicated OpenSSH private deploy key, no passphrase. The deploy administrator installs the public key with `restrict,command="rrsync -wo /srv/sites/dctx"`; that directory must be writable by the deploy account. |
-| `DCTX_SITE_HOST` | SSH destination `deploy-user@hostname` (port 22), without a path. |
-| `DCTX_SITE_KNOWN_HOSTS` | Complete OpenSSH known_hosts lines for that hostname, verified out of band; never discover/trust keys during a deploy. |
+For authorized crates.io publication, the optional `CARGO_REGISTRY_TOKEN`
+repository secret needs permission to create or publish each crate listed by
+`tools/release/publish-crates.sh --list`.
 
 `GITHUB_TOKEN` is supplied automatically. Only the signing job gets OIDC access;
 keyless signing needs no stored signing key. The cosign bootstrap is pinned by
 version and the GitHub API release-asset SHA-256 in `tools/release/install-cosign.sh`. The repository must permit GitHub
 artifact attestations. Enable GitHub private vulnerability reporting as described
-in [SECURITY.md](../SECURITY.md). Missing any site secret skips the deploy.
-No registry tokens or SSH material belong in git.
+in [SECURITY.md](../SECURITY.md). Keep registry tokens outside Git.
 
 The quality job runs pinned `cargo-audit` 0.22.2 against Cargo.lock alongside the
 existing cargo-deny licence policy. `.cargo/audit.toml` contains the committed
@@ -107,9 +95,9 @@ it. Workflow lint uses actionlint v1.7.7 at its API-resolved commit; only the kn
 All third-party action references are full commit SHAs resolved through the GitHub
 commits API. Update pins deliberately and validate workflows after each update.
 
-**Rollback:** stop publication/deployment by removing its secrets or disabling the
-workflow. Revert a bad website source change on main and regenerate the site to deploy
-known-good bytes. For a bad CLI release, mark the GitHub Release prerelease/remove
+**Rollback:** stop CLI publication by disabling the release workflow. Revert a bad
+website source change on main and regenerate the site for an authorized rollout.
+For a bad CLI release, mark the GitHub Release prerelease/remove
 its assets, deprecate affected npm versions and point `latest` to a known-good version;
 yank affected crate versions (`cargo yank --version X.Y.Z CRATE`), then ship a new
 patch version. Published versions cannot be overwritten. After a partial publish,

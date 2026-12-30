@@ -14,6 +14,16 @@ and distribution plans below do not describe the current release.
 
 ## [Unreleased]
 
+- Add source evidence packets, exact Rust function lookups and a reusable
+  local stream. Return signatures or parsed facts when a body is unnecessary.
+- Add a separate host profile for sealed inputs, bounded offline grants,
+  revocation and audited delivery. The standalone CLI remains independent.
+- Verify evidence and cache behavior with Holy Trinity Testing. Add public
+  lookup and agent measurements with explicit limits on interpretation.
+- Limit current release targets to macOS and Linux on x64 and ARM64.
+  Windows packages and support have been removed.
+- License the first-party code and documentation under Apache-2.0 with
+  Eris Margeta Kurdali as copyright holder.
 - JavaScript and TypeScript imports retain a file-level dependency when the path resolves but the imported member cannot be verified.
 
 ## [1.3.2] - 2026-11-22

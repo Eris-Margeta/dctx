@@ -46,6 +46,17 @@ class NpmOwnerGate(unittest.TestCase):
         )
         self.assertRegex(self.release, r"(?m)^  build:\n(?:^ {4,}[^\n]*\n)*?^    needs: preflight$")
 
+    def test_release_jobs_use_the_preflight_commit(self):
+        jobs = dict(re.findall(r"(?ms)^  ([a-z-]+):\n(.*?)(?=^  \S|\Z)", self.release.split("\njobs:\n", 1)[1]))
+        preflight = jobs["preflight"]
+        self.assertIn('test "$commit" = "$(git rev-parse --verify "$GITHUB_SHA^{commit}")"', preflight)
+        self.assertIn("./scripts/release-check.sh --preflight-only", preflight)
+        self.assertIn("commit: ${{ steps.candidate.outputs.commit }}", preflight)
+        for job in ("reproducibility", "build", "sign", "release", "crates-publish"):
+            with self.subTest(job=job):
+                self.assertIn("ref: ${{ needs.preflight.outputs.commit }}", jobs[job])
+        self.assertIn("group: release-${{ inputs.tag || github.ref_name }}", self.release)
+
 
 if __name__ == "__main__":
     unittest.main()
