@@ -4,13 +4,13 @@
 
 ## About this file
 
-- Website revision: 916d57d41e0d1520e4199510181f778fa3b34b73f916639e60fee9c9dc3e199d
-- Latest page update: 2026-12-30T13:48:47+01:00. See https://www.dctx.internet.technology/build.json and https://www.dctx.internet.technology/sitemap.xml.
+- Website revision: 66f3b9c907c5a4f51bbb44dc09bb609cfef808c27e864ba425ed30a9137be887
+- Latest page update: 2026-12-30T14:23:23+01:00. See https://www.dctx.internet.technology/build.json and https://www.dctx.internet.technology/sitemap.xml.
 - Copyright © 2026 Eris Margeta Kurdali. Author profile: https://github.com/Eris-Margeta. Apache-2.0. Licensing contact <eris.margeta@gmail.com>.
 - Publisher: TEJL - tvornica elektroničkih jedinica i logike. TEJL.com: https://tejl.com/; TEJL.hr: https://tejl.hr/.
 - This is llms-small.txt: the facts and the route table, with an outline of the start documents. The other entry points: https://www.dctx.internet.technology/llms.txt, https://www.dctx.internet.technology/llms-full.txt.
-- Engine: dctx 1.3.2. Captures are checked byte for byte with https://github.com/Eris-Margeta/dctx/blob/main/tools/website/capture.py.
-- Docs commit: 014bbe6a12ff5661d0135007389b5be8ff569b4f (2026-12-30T13:20:06+01:00) for the captured documents only.
+- Engine: dctx 1.4.0. Captures are checked byte for byte with https://github.com/Eris-Margeta/dctx/blob/main/tools/website/capture.py.
+- Docs commit: 75ba4bb8892f424498cae5893b42799897d11933 (2026-12-30T14:23:23+01:00) for the captured documents only.
 - Command: `dctx map map docs/START.md --depth 2`; `dctx map map docs/WHY-DCTX.md --depth 2`; `dctx map map README.md --depth 2`; `dctx map map docs/MODALITIES.md --depth 2`
 - Document capture budget: 1,036 of 2,500 estimated tokens (ceil(2 * UTF-8 bytes / 7)), 4 documents.
 
@@ -18,7 +18,7 @@
 
 ### What dctx is
 
-dctx is the Deterministic Evidence and Context Engine, an Apache-2.0 Rust tool for local code exploration. The released CLI assembles context packs, searches structural maps and renders templates. Source builds also support verified evidence packets.
+dctx is the Deterministic Evidence and Context Engine, an Apache-2.0 Rust tool for local code exploration. The CLI returns verified evidence packets, assembles context packs, searches structural maps and renders templates.
 
 What it is not:
 
@@ -29,19 +29,19 @@ What it is not:
 
 ### Version and download
 
-- Current version: 1.3.2, released 2026-11-22 (tag `v1.3.2`): https://github.com/Eris-Margeta/dctx/releases/tag/v1.3.2
+- Current version: 1.4.0, released 2026-12-30 (tag `v1.4.0`): https://github.com/Eris-Margeta/dctx/releases/tag/v1.4.0
 - Prebuilt GitHub release archives for the supported Linux and macOS x64/ARM64 targets have a SHA256SUMS file.
 - Verify a download: `sha256sum --check --ignore-missing SHA256SUMS`
 - Releases from 1.3.0 also ship keyless cosign signatures, CycloneDX SBOMs, build provenance and offline bundles; see [verification](https://github.com/Eris-Margeta/dctx/blob/main/docs/VERIFYING.md).
 
 ### Modalities
 
-- CLI (available): `dctx pack PATH` for one structured block (clipboard, file or stdout); `dctx map find|read|neighbors|skeleton|...` for bounded symbol answers. https://www.dctx.internet.technology/cli/
+- CLI (available): `dctx evidence` for exact source, `dctx pack PATH` for a structured block, `dctx map find|read|neighbors|skeleton|...` for bounded symbol answers. https://www.dctx.internet.technology/cli/
 - Task context (available): `dctx pack --for TEXT --budget N`: find, neighbors and read of the names in TEXT, cut to an estimated-token budget. https://www.dctx.internet.technology/docs/map-mode/
 - CI and prompt cache (available): Deterministic pack and map output; tree lines carry no timestamps by default, so the prefix stays stable across a touch. https://www.dctx.internet.technology/docs/modalities/#ci--prompt-cache-prefix-stability
 - Rust library (available from Git): The `dctx` facade crate as a tagged Git dependency; crates.io publication pending. https://www.dctx.internet.technology/docs/modalities/#rust-library-embed-the-facade
 - Desktop app (preview): A Tauri preview you build from source; a GPUI rebuild is planned. https://www.dctx.internet.technology/docs/modalities/#desktop-app-tauri-preview-today
-- Python, Node and Go wrappers (Node on npm, Python wheels from CI, Go from source): Thin `dctx rpc` wrappers tested in CI. Install Node with `npm install @tejl/dctx@1.3.2 --save-exact` for the matching pinned `@tejl/dctx-<platform>` optional dependency. Install Python from matching wrapper and platform CI wheels. Use Go from a `v1.3.2` source checkout with a local `replace` in `go.mod` and supply the matching `1.3.2` engine via `DCTX_BIN`. https://www.dctx.internet.technology/docs/modalities/#python-node-and-go-wrappers
+- Python, Node and Go wrappers (Node on npm, Python wheels from CI, Go from source): Thin `dctx rpc` wrappers tested in CI. Install Node with `npm install @tejl/dctx@1.3.2 --save-exact` for the matching pinned `@tejl/dctx-<platform>` optional dependency. Install Python from matching wrapper and platform CI wheels. Use Go from a `v1.4.0` source checkout with a local `replace` in `go.mod` and supply the matching `1.4.0` engine via `DCTX_BIN`. https://www.dctx.internet.technology/docs/modalities/#python-node-and-go-wrappers
 
 Two scopes, one binary:
 

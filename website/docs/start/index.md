@@ -3,7 +3,7 @@
 # What dctx is
 
 dctx is the Deterministic Evidence and Context Engine for Linux and macOS.
-It reads local project files and returns material you can check. A [source build](https://www.dctx.internet.technology/docs/evidence/) can
+It reads local project files and returns material you can check. The [evidence command](https://www.dctx.internet.technology/docs/evidence/) can
 verify exact byte ranges, Rust declarations and direct containment with
 citations. Use the released pack and map commands for exploration.
 
@@ -64,7 +64,7 @@ To target a deleted project, copy the cached root path or root ID from
 `cache status` and pass it to `dctx cache purge --root ROOT --dry-run`.
 Inspect the preview before replacing `--dry-run` with `--yes`.
 See [cache controls](https://www.dctx.internet.technology/docs/map-mode/#index-cache-and-privacy). Since 1.3,
-indexes live in an engine `major.minor` subdirectory (for example `1.3`) of the
+indexes live in an engine `major.minor` subdirectory (for example `1.4`) of the
 cache parent, which is `DCTX_CACHE_DIR` or the platform default `v2` cache root.
 When upgrading from pre-1.3, the engine builds a fresh index on first use and
 leaves the old unscoped files untouched. Patch releases in the same family
@@ -136,7 +136,7 @@ On the disconnected host, start in that directory. Set these inputs to your
 own choices and trusted local paths (Linux x64 example).
 
 ```sh
-TAG=v1.3.2
+TAG=v1.4.0
 TARGET=x86_64-unknown-linux-musl
 TRUSTED_ROOT="$PWD/trusted_root.json"
 VERIFIER="../trusted-tools/verify-airgap-target.py"
@@ -171,7 +171,7 @@ cosign verification of the actual blobs and bundles with your trusted root.
 ### 1. Install the system binary
 
 Download the archive for your OS and architecture and `SHA256SUMS` from
-[GitHub Releases](https://github.com/Eris-Margeta/dctx/releases/tag/v1.3.2).
+[GitHub Releases](https://github.com/Eris-Margeta/dctx/releases/tag/v1.4.0).
 Compare the archive's SHA-256 with its matching entry before extracting it.
 Use `sha256sum ARCHIVE` on Linux or `shasum -a 256 ARCHIVE` on macOS,
 replacing `ARCHIVE` with the downloaded filename. This checks integrity against the release checksums.
@@ -269,7 +269,7 @@ wrappers resolve an explicit path, `DCTX_BIN`, their own platform package
 for each installation path. The Rust facade runs in-process.
 
 The CLI cache lives in `<cache-parent>/<engine-major.minor>/`. The parent is
-`DCTX_CACHE_DIR` or the platform-specific `v2` cache root. Engine 1.3 ignores
+`DCTX_CACHE_DIR` or the platform-specific `v2` cache root. Engine 1.4 ignores
 the unscoped cache used before 1.3. Ordinary commands neither migrate nor
 delete that data, and CLI cache commands target the current engine namespace
 (see [scopes](https://github.com/Eris-Margeta/dctx/blob/main/docs/SCOPES.md#cache-isolation)). A version/path line in every pack is

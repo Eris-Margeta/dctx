@@ -287,26 +287,26 @@ copies of all source contents. See [Choosing how to use dctx](https://www.dctx.i
 for huge-tree scoping and the behavior when the cache cap is reached.
 The CLI appends its engine major and minor version to the cache parent.
 Compatible patches such as 1.3.1 and 1.3.2 share the `1.3` directory and ledger
-when they use the same parent.
+when they use the same parent. The 1.4 CLI builds a separate index and leaves the 1.3 cache intact.
 With `DCTX_CACHE_DIR` unset or empty, the paths are:
 
-| Platform | Cache parent | Active cache directory (1.3) | Active ledger (1.3) |
+| Platform | Cache parent | Active cache directory (1.4) | Active ledger (1.4) |
 | --- | --- | --- | --- |
-| Linux (`XDG_CACHE_HOME` set and nonempty) | `$XDG_CACHE_HOME/dctx/v2` | `$XDG_CACHE_HOME/dctx/v2/1.3` | `$XDG_CACHE_HOME/dctx/v2/1.3/ledger.v1` |
-| Linux (`XDG_CACHE_HOME` unset or empty) | `$HOME/.cache/dctx/v2` | `$HOME/.cache/dctx/v2/1.3` | `$HOME/.cache/dctx/v2/1.3/ledger.v1` |
-| macOS | `$HOME/Library/Caches/dctx/v2` | `$HOME/Library/Caches/dctx/v2/1.3` | `$HOME/Library/Caches/dctx/v2/1.3/ledger.v1` |
+| Linux (`XDG_CACHE_HOME` set and nonempty) | `$XDG_CACHE_HOME/dctx/v2` | `$XDG_CACHE_HOME/dctx/v2/1.4` | `$XDG_CACHE_HOME/dctx/v2/1.4/ledger.v1` |
+| Linux (`XDG_CACHE_HOME` unset or empty) | `$HOME/.cache/dctx/v2` | `$HOME/.cache/dctx/v2/1.4` | `$HOME/.cache/dctx/v2/1.4/ledger.v1` |
+| macOS | `$HOME/Library/Caches/dctx/v2` | `$HOME/Library/Caches/dctx/v2/1.4` | `$HOME/Library/Caches/dctx/v2/1.4/ledger.v1` |
 
 Set `DCTX_CACHE_DIR` to an absolute cache parent path. For example, with
-`DCTX_CACHE_DIR=/path/to/dctx-cache`, the 1.3 CLI uses `/path/to/dctx-cache/1.3`
-and its ledger is `/path/to/dctx-cache/1.3/ledger.v1`.
+`DCTX_CACHE_DIR=/path/to/dctx-cache`, the 1.4 CLI uses `/path/to/dctx-cache/1.4`
+and its ledger is `/path/to/dctx-cache/1.4/ledger.v1`.
 
 When upgrading from 1.2.0, the pre-1.3 ledger is directly in the parent as
-`<cache-parent>/ledger.v1`. Version 1.3 leaves the unscoped ledger in place and
+`<cache-parent>/ledger.v1`. Version 1.4 leaves the unscoped ledger in place and
 builds an index in its own child directory on first use. To back up the active
-cache, copy the whole `1.3` directory so the backup includes the ledger, policy
+cache, copy the whole `1.4` directory so the backup includes the ledger, policy
 and managed objects. With the same environment as your map commands, `dctx doctor --json`
 reports that directory as `cache_root` on the row with `running: true` when run
-with the 1.3 binary. See [Cache isolation](https://github.com/Eris-Margeta/dctx/blob/main/docs/SCOPES.md#cache-isolation) for
+with the 1.4 binary. See [Cache isolation](https://github.com/Eris-Margeta/dctx/blob/main/docs/SCOPES.md#cache-isolation) for
 the pre-1.3 backup layout.
 
 The implemented lifecycle follows

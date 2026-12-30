@@ -12,14 +12,14 @@ provider caching can change its billed cost. Count both calls and session tokens
 
 | Modality | Install | Status | Best for |
 |---|---|---|---|
-| CLI / interactive terminal | [Prebuilt archives](https://github.com/Eris-Margeta/dctx/releases/tag/v1.3.2), or [build from source](https://www.dctx.internet.technology/docs/readme/#from-source) | Available now; crates.io publication pending | One-off chat (`pack --clipboard`), shell agents, scripts and CI; run `dctx` for the terminal menu |
+| CLI / interactive terminal | [Prebuilt archives](https://github.com/Eris-Margeta/dctx/releases/tag/v1.4.0), or [build from source](https://www.dctx.internet.technology/docs/readme/#from-source) | Available now; crates.io publication pending | One-off chat (`pack --clipboard`), shell agents, scripts and CI; run `dctx` for the terminal menu |
 | Rust library (`dctx` facade) | Tagged Git dependency in the [library section](#rust-library-embed-the-facade) | Available from Git; crates.io publication pending | Embedding pack, map, templates and cache in Rust tools and editors |
 | Desktop app | [Build the Tauri app](https://github.com/Eris-Margeta/dctx/blob/main/apps/dctx-desktop/README.md#quick-start) | Tauri 0.11 preview today; GPUI rebuild planned | Selecting projects and generating snapshots in a GUI |
 | Python, Node and Go wrappers | [Go checkout and local replacement](#python-node-and-go-wrappers), Python CI wheel artifacts, or `npm install @tejl/dctx` | Node published on npm; all wrappers tested in CI | Calling the engine over `dctx rpc` from Python, Node or Go projects |
 
 ## Choose by task
 
-The v1.3.2 release provides pack, map and named context. The source tree adds
+Alongside pack, map and named context, the CLI now supports
 [exact evidence](https://www.dctx.internet.technology/docs/evidence/) for a known range, file-local Rust declaration or
 direct containment relation. It runs locally and can be called from the CLI
 or embedded through `dctx::evidence`.
@@ -194,7 +194,7 @@ application's `Cargo.toml`:
 
 ```toml
 [dependencies]
-dctx = { git = "https://github.com/Eris-Margeta/dctx", tag = "v1.3.2" }
+dctx = { git = "https://github.com/Eris-Margeta/dctx", tag = "v1.4.0" }
 ```
 
 The [ten-line pack example](https://www.dctx.internet.technology/docs/readme/#use-as-a-library) is compiled and run as a

@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.3.2-8b5cf6" alt="Version">
+  <img src="https://img.shields.io/badge/version-1.4.0-8b5cf6" alt="Version">
   <a href="https://github.com/Eris-Margeta/dctx/actions/workflows/ci.yml?query=branch%3Amain">
     <img src="https://github.com/Eris-Margeta/dctx/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI">
   </a>
@@ -86,15 +86,15 @@ Every workflow below runs on every push to `main` and on every pull request, so 
 | Parser fuzz smoke | [![Parser fuzz smoke](https://github.com/Eris-Margeta/dctx/actions/workflows/fuzz-smoke.yml/badge.svg?branch=main)](https://github.com/Eris-Margeta/dctx/actions/workflows/fuzz-smoke.yml?query=branch%3Amain) |
 | Reproducible Linux release archive | [![Reproducible Linux release archive](https://github.com/Eris-Margeta/dctx/actions/workflows/reproducible.yml/badge.svg?branch=main)](https://github.com/Eris-Margeta/dctx/actions/workflows/reproducible.yml?query=branch%3Amain) |
 
-Release-only workflows (they run on release tags or by hand, never per commit): [Release](https://github.com/Eris-Margeta/dctx/actions/workflows/release.yml), [Release Desktop App](https://github.com/Eris-Margeta/dctx/actions/workflows/release-desktop.yml), [Deploy website](https://github.com/Eris-Margeta/dctx/actions/workflows/deploy-site.yml).
+Release-only workflows (they run on release tags or by hand, never per commit): [Release](https://github.com/Eris-Margeta/dctx/actions/workflows/release.yml), [Release Desktop App](https://github.com/Eris-Margeta/dctx/actions/workflows/release-desktop.yml), [Build and validate website](https://github.com/Eris-Margeta/dctx/actions/workflows/deploy-site.yml).
 
 ## Installation
 
 **System binary — available now.** Download the archive for your OS and architecture
-from [GitHub Releases](https://github.com/Eris-Margeta/dctx/releases/tag/v1.3.2),
+from [GitHub Releases](https://github.com/Eris-Margeta/dctx/releases/tag/v1.4.0),
 compare its SHA-256 with the matching entry in `SHA256SUMS`, extract it, and put
 `dctx` on `PATH`. The maintained targets are Linux and macOS on x64 and
-ARM64. The v1.3.2 release also shipped a legacy Windows x64 archive.
+ARM64. Version 1.4 adds exact evidence and uses a fresh 1.4 cache directory.
 Releases after 1.2.0 also ship cosign signatures,
 a CycloneDX SBOM, build provenance and offline bundles; see
 [verification, provenance and offline installation](https://github.com/Eris-Margeta/dctx/blob/main/docs/VERIFYING.md).
@@ -108,7 +108,7 @@ dctx --version
   publication is pending.
 - **Python.** Install the [wrapper and matching platform wheels](https://github.com/Eris-Margeta/dctx/blob/main/packages/python/README.md)
   from CI wheel artifacts. PyPI publication is pending.
-- **Node.** Run `npm install @tejl/dctx`, then `npx @tejl/dctx --version` to
+- **Node.** The npm release is independent. Run `npm install @tejl/dctx@1.3.2 --save-exact`, then `npx @tejl/dctx --version` to
   check it. The [shim](https://github.com/Eris-Margeta/dctx/blob/main/packaging/npm/dctx/README.md) pins optional native packages for Linux and macOS.
   npm selects the package for your architecture.
 - **Rust.** Use the [facade](https://www.dctx.internet.technology/docs/modalities/#rust-library-embed-the-facade)
@@ -305,7 +305,7 @@ see [Map mode: context for agents](https://www.dctx.internet.technology/docs/map
 
 ## Source evidence
 
-Use a [source build](#from-source) with the evidence command. From a project root
+Use the CLI from version 1.4 or a matching [source build](#from-source). From a project root
 containing a `src/lib.rs` file of at least 14 bytes, read bytes 0 through 13:
 
 ```sh
@@ -358,7 +358,7 @@ Git now; **crates.io publication is pending**.
 
 ```toml
 [dependencies]
-dctx = { git = "https://github.com/Eris-Margeta/dctx", tag = "v1.3.2" }
+dctx = { git = "https://github.com/Eris-Margeta/dctx", tag = "v1.4.0" }
 ```
 
 This example is generated from the [workspace doctest](https://github.com/Eris-Margeta/dctx/blob/main/examples/library/README.md):

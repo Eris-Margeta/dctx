@@ -9,8 +9,7 @@ selected them. Use [map](https://www.dctx.internet.technology/docs/map-mode/) to
 context](https://www.dctx.internet.technology/docs/context/) to gather related records, or [packs and templates](https://www.dctx.internet.technology/docs/readme/#which-mode)
 to prepare a document.
 
-The examples require the current [source build](https://www.dctx.internet.technology/docs/readme/#from-source) with
-evidence and Rust syntax support. The v1.3.2 release archives and wrappers
+Use the 1.4 CLI or a [source build](https://www.dctx.internet.technology/docs/readme/#from-source) with Rust syntax support. The v1.3.2 release archives and wrappers
 using those binaries predate this command. Run `dctx evidence --help` against
 the binary you intend to use.
 

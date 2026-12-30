@@ -1,19 +1,19 @@
 {
- "version": "1.3.2",
- "build_id": "916d57d41e0d1520e4199510181f778fa3b34b73f916639e60fee9c9dc3e199d",
- "source_sha256": "4fa3453f49ae3629b80c9a8d55525582014d4c466c86b9f07ec4b9114bcc4ce1",
+ "version": "1.4.0",
+ "build_id": "66f3b9c907c5a4f51bbb44dc09bb609cfef808c27e864ba425ed30a9137be887",
+ "source_sha256": "475116c68d93b26c8fc816606c7a97c622936a41b57f22e670528b46b47357ff",
  "sources": 70,
  "sources_updated": "2026-12-30",
- "latest_page_update": "2026-12-30T13:48:47+01:00",
+ "latest_page_update": "2026-12-30T14:23:23+01:00",
  "crawler_sha256": {
-  "llms-small.txt": "b274ad0faa0ad8508064a61bb9f5e26573403c16acb849d4275d1a44a4e6f2e6",
-  "llms.txt": "8f1e4a107e5054cb284f22c8212887b61d264fe127e27a4e8c290a616c97dc9b",
-  "llms-full.txt": "dadc4a7ec95a7b00066ed4826076709e4382828385152d9dce1fb5f38ff8dcec",
-  "sitemap.xml": "dbeab4fadbbb3d39879e07224919ce167d675e092eaa808ad31b8c8d33ed0ee7",
-  "robots.txt": "f3b9527b6f6d2ea21554034bfaba2088cd4856427bc2652a97ed1f7c8ebd1bf5",
-  "humans.txt": "29fe561c28fb536310be0d4d22ab452a5a747a8ffa1a25c56544cfffe57428e5",
+  "llms-small.txt": "825f99b1f5bab3ad136ff8ec4710de7690559b1af73f3e0759c7b3350f54295d",
+  "llms.txt": "26b43466a4cc861259df951d1f4841bcd609075f7671e3560b682bc378a1fcc2",
+  "llms-full.txt": "fea9d772548e6a83ca511c4c3c90f7c799b693d6b9f1eba0f9fd2a2e09f2e7d5",
+  "sitemap.xml": "04bae501470b102980dc37940f9ce91bf11f6be8f6ee57afe09a5b3bec254e91",
+  "robots.txt": "bb9e171e632a2e4ee4c84798b60fe141aaaeb04b5f9d546b81ccc3bf9c6b420e",
+  "humans.txt": "a83c60366cf1a0a9efc187e4ea058ea92ff12bc127d44cdd09c8e79ce6ba765e",
   "news/feed.xml": "3a30a94b76f462258c3e6c7f9550c7596c83f7f9b0f48b46e796bda039f982f4",
-  "changelog/feed.xml": "0d8f12dfa1e4318dec6f6616e7bdf9bc7b6a62b99e2411a86b96edefe44d7b29",
+  "changelog/feed.xml": "8ce9cc08733af6b5d06ba4043b5e4ff65edaf8d9d7e3d2ec83bd0538e8c78586",
   "opensearch.xml": "37736823a63eae51fa33d8019a6f099045a67253357a9b8361ec9d07a8b98902",
   "manifest.webmanifest": "39e7cd036978de01c09da28ef40ac2e162f2548cdfaf9fde60ef911a1d40cfd2",
   ".well-known/security.txt": "b48c7ce314114d138734d0cddf2ac7d78ae26a520b7c1864a904a8192ced2aab",
@@ -23,5 +23,5 @@
  },
  "pages": 47,
  "files": 262,
- "bytes": 26527336
+ "bytes": 26528815
 }
