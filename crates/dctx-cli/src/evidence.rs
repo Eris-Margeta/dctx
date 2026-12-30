@@ -2,7 +2,7 @@
 //! Bounded stdin and stdout transport. The facade owns evidence decisions and encoding.
 
 use crate::{exit::Failure, host};
-use dctx::evidence::{Claim, EvidenceSession, FRAME_LIMIT, Limits, PacketRequest, Reply, Stream};
+use dctx::evidence::{Claim, EvidenceSession, Limits, PacketRequest, Reply, Stream, FRAME_LIMIT};
 use std::io::{self, BufRead, Read, Write};
 use std::path::PathBuf;
 

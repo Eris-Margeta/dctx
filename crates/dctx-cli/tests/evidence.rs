@@ -4,7 +4,7 @@
 
 mod common;
 
-use serde_json::{Value, json};
+use serde_json::{json, Value};
 use std::fs;
 use std::io::{BufRead, BufReader, Write as _};
 use std::process::{Command, Output, Stdio};
@@ -192,10 +192,8 @@ fn captured_range_matches_wire_fixture_and_shortcut() {
         *field = expected.pointer(path).expect("fixture field").clone();
     }
     assert_eq!(actual, expected);
-    assert!(
-        !String::from_utf8_lossy(&output.stdout)
-            .contains(fixture.temp.path().to_str().expect("fixture path"))
-    );
+    assert!(!String::from_utf8_lossy(&output.stdout)
+        .contains(fixture.temp.path().to_str().expect("fixture path")));
 }
 
 #[test]
@@ -312,11 +310,9 @@ fn declaration_requires_a_supported_language_and_a_qualified_symbol() {
             .expect("declaration command")
     };
     let frame = response(&select("src/lib.rs", "outer::a"), 0, "ready");
-    assert!(
-        frame["witnesses"][0]["parser_revision"]
-            .as_u64()
-            .is_some_and(|r| r > 0)
-    );
+    assert!(frame["witnesses"][0]["parser_revision"]
+        .as_u64()
+        .is_some_and(|r| r > 0));
     let content = frame["fragments"][0]["content"].as_str().expect("source");
     assert!(content.contains(declaration));
     assert!(!content.contains("mod other"));
@@ -482,13 +478,11 @@ fn help_introduces_evidence_and_default_mode_leaves_no_files() {
         fs::read(project.join("src/lib.rs")).expect("source file"),
         RANGE_SOURCE.as_bytes()
     );
-    assert!(
-        !fixture
-            .temp
-            .path()
-            .join("unexpected-evidence-cache")
-            .exists()
-    );
+    assert!(!fixture
+        .temp
+        .path()
+        .join("unexpected-evidence-cache")
+        .exists());
     for name in ["cache", "config", "data", "home", "tmp"] {
         assert_eq!(
             fs::read_dir(fixture.temp.path().join(name))
