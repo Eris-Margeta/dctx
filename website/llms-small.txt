@@ -4,13 +4,13 @@
 
 ## About this file
 
-- Website revision: 66f3b9c907c5a4f51bbb44dc09bb609cfef808c27e864ba425ed30a9137be887
-- Latest page update: 2026-12-30T14:23:23+01:00. See https://www.dctx.internet.technology/build.json and https://www.dctx.internet.technology/sitemap.xml.
+- Website revision: 95e6a6e96188e5a5c5b8f3e5e037db734f34d7513263b4b12538f5c6266492a5
+- Latest page update: 2026-12-30T14:26:41+01:00. See https://www.dctx.internet.technology/build.json and https://www.dctx.internet.technology/sitemap.xml.
 - Copyright © 2026 Eris Margeta Kurdali. Author profile: https://github.com/Eris-Margeta. Apache-2.0. Licensing contact <eris.margeta@gmail.com>.
 - Publisher: TEJL - tvornica elektroničkih jedinica i logike. TEJL.com: https://tejl.com/; TEJL.hr: https://tejl.hr/.
 - This is llms-small.txt: the facts and the route table, with an outline of the start documents. The other entry points: https://www.dctx.internet.technology/llms.txt, https://www.dctx.internet.technology/llms-full.txt.
 - Engine: dctx 1.4.0. Captures are checked byte for byte with https://github.com/Eris-Margeta/dctx/blob/main/tools/website/capture.py.
-- Docs commit: 75ba4bb8892f424498cae5893b42799897d11933 (2026-12-30T14:23:23+01:00) for the captured documents only.
+- Docs commit: 53547823a053f16fb6a70c19b53c5f7a5580b75e (2026-12-30T14:26:00+01:00) for the captured documents only.
 - Command: `dctx map map docs/START.md --depth 2`; `dctx map map docs/WHY-DCTX.md --depth 2`; `dctx map map README.md --depth 2`; `dctx map map docs/MODALITIES.md --depth 2`
 - Document capture budget: 1,036 of 2,500 estimated tokens (ceil(2 * UTF-8 bytes / 7)), 4 documents.
 
@@ -123,7 +123,7 @@ These existed before 1.2.0 and no longer work. A transcript that uses them descr
 
 ### Examples
 
-- [Examples](https://www.dctx.internet.technology/examples/): Every dctx command on one sample project, with its exact output, exit code, bytes and estimated tokens.
+- [Examples](https://www.dctx.internet.technology/examples/): Selected dctx commands on a sample project, with its exact output, exit code, bytes and estimated tokens.
 - [Templates](https://www.dctx.internet.technology/templates/): The two built-in dctx templates, their source, their output on the same project and what changes between them.
 - [Playground](https://www.dctx.internet.technology/playground/): Run the real dctx binary on a sample project or on your own text files, in the browser.
 
@@ -157,20 +157,20 @@ These existed before 1.2.0 and no longer work. A transcript that uses them descr
 
 ```text
 # dctx map
-d:docs/START.md#What dctx is	heading	L3-283
-d:docs/START.md#Choose your path	heading	L20-168
+d:docs/START.md#What dctx is	heading	L3-284
+d:docs/START.md#Choose your path	heading	L20-169
 d:docs/START.md#One giant folder	heading	L30-48
 d:docs/START.md#Many small projects	heading	L49-72
-d:docs/START.md#Agent builder embedding a library	heading	L73-101
-d:docs/START.md#Team / enterprise admin	heading	L102-168
-d:docs/START.md#Air-gap install	heading	L123-168
-d:docs/START.md#Safe path in ten minutes	heading	L169-238
-d:docs/START.md#1. Install the system binary	heading	L171-189
-d:docs/START.md#2. Choose one project and inspect one answer	heading	L190-203
-d:docs/START.md#3. Use the CLI from your shell or agent	heading	L204-217
-d:docs/START.md#4. Measure before changing anything	heading	L218-238
-d:docs/START.md#Responsibilities	heading	L239-258
-d:docs/START.md#Two scopes, one binary	heading	L259-283
+d:docs/START.md#Agent builder embedding a library	heading	L73-102
+d:docs/START.md#Team / enterprise admin	heading	L103-169
+d:docs/START.md#Air-gap install	heading	L124-169
+d:docs/START.md#Safe path in ten minutes	heading	L170-239
+d:docs/START.md#1. Install the system binary	heading	L172-190
+d:docs/START.md#2. Choose one project and inspect one answer	heading	L191-204
+d:docs/START.md#3. Use the CLI from your shell or agent	heading	L205-218
+d:docs/START.md#4. Measure before changing anything	heading	L219-239
+d:docs/START.md#Responsibilities	heading	L240-259
+d:docs/START.md#Two scopes, one binary	heading	L260-284
 # dctx map
 d:docs/WHY-DCTX.md#Why dctx exists	heading	L3-167
 d:docs/WHY-DCTX.md#The problem	heading	L7-14
@@ -214,7 +214,7 @@ d:README.md#Open source and maintenance	heading	L569-578
 d:README.md#Where it comes from	heading	L579-583
 d:README.md#Contributing	heading	L584-594
 # dctx map
-d:docs/MODALITIES.md#Choosing how to use dctx	heading	L3-255
+d:docs/MODALITIES.md#Choosing how to use dctx	heading	L3-257
 d:docs/MODALITIES.md#Available surfaces and publication status	heading	L11-19
 d:docs/MODALITIES.md#Choose by task	heading	L20-36
 d:docs/MODALITIES.md#Human, one-off: pack to clipboard	heading	L37-56
@@ -223,5 +223,5 @@ d:docs/MODALITIES.md#Huge trees: scope before indexing	heading	L84-162
 d:docs/MODALITIES.md#CI / prompt-cache prefix stability	heading	L163-186
 d:docs/MODALITIES.md#Rust library: embed the facade	heading	L187-221
 d:docs/MODALITIES.md#Desktop app: Tauri preview today	heading	L222-229
-d:docs/MODALITIES.md#Python, Node and Go wrappers	heading	L230-255
+d:docs/MODALITIES.md#Python, Node and Go wrappers	heading	L230-257
 ```

@@ -20,7 +20,7 @@
 <meta name="description" content="The two built-in dctx templates, their source, their output on the same project and what changes between them.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="generator" content="dctx website builder">
-<meta name="dctx-build" content="66f3b9c907c5a4f51bbb44dc09bb609cfef808c27e864ba425ed30a9137be887">
+<meta name="dctx-build" content="95e6a6e96188e5a5c5b8f3e5e037db734f34d7513263b4b12538f5c6266492a5">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#fbfaff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#07060f" media="(prefers-color-scheme: dark)">
@@ -198,7 +198,7 @@
    "about": {
     "@id": "https://www.dctx.internet.technology/#software"
    },
-   "dateModified": "2026-12-30T14:23:23+01:00",
+   "dateModified": "2026-12-30T14:26:41+01:00",
    "breadcrumb": {
     "@id": "https://www.dctx.internet.technology/templates/#breadcrumb"
    },
@@ -260,7 +260,7 @@
 <p class="lede">The dctx Template System (DTS) defines the text <code>dctx pack</code> prints. dctx 1.4.0 ships two built-in templates; both are shown here with their real output on the sample project.</p></div>
 <section class="sec" aria-labelledby="which-h"><h2 id="which-h">Which template pack uses</h2>
 <p><code>dctx pack</code> renders the <b>default</b> template; <code>--tree-stamps=on</code> selects the <b>stamped</b> one, the 1.0.0 text. <a class="src" href="https://github.com/Eris-Margeta/dctx/blob/main/crates/dctx-template/src/legacy_output.rs#L60" title="Source: crates/dctx-template/src/legacy_output.rs">legacy_output.rs</a>
-<code>dctx template build &lt;PATH&gt;</code> parses and validates a template file and prints its compiled plan; with <code>--output PATH</code> it writes the plan. <code>dctx template list</code> lists explicit compiled plans. The 1.1.0 <code>pack</code> command has no option that selects a compiled plan, so this page shows no third, custom template.</p>
+<code>dctx template build &lt;PATH&gt;</code> parses and validates a template file and prints its compiled plan; with <code>--output PATH</code> it writes the plan. <code>dctx template list</code> lists explicit compiled plans. The 1.4.0 <code>pack</code> command has no option that selects a compiled plan, so this page shows no third, custom template.</p>
 <div class="term "><div class="term-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="title">dctx template build</span></div><div class="scroll"><pre><span class="ln cmd"><span class="p">$ </span><span class="t-f">dctx</span> template build default.dctx_template</span><span class="ln out">template <span class="t-a">source_version</span>=<span class="t-m">1</span> <span class="t-a">plan_bytes</span>=<span class="t-m">2191</span> <span class="t-a">digest</span>=<span class="t-v">5fdd4d1fd3ef127241bc661a6057dad7cf812b0081eec51e58b2bf09f3b802fb</span> <span class="t-a">views</span>=<span class="t-m">1</span> <span class="t-a">retention</span>=<span class="t-s">stdout</span></span><span class="ln meta"># <b>exit 0</b> &middot; 139 bytes &middot; ~40 est. tokens</span><span class="ln gap"></span><span class="ln cmd"><span class="p">$ </span><span class="t-f">dctx</span> template build stamped.dctx_template</span><span class="ln out">template <span class="t-a">source_version</span>=<span class="t-m">1</span> <span class="t-a">plan_bytes</span>=<span class="t-m">2243</span> <span class="t-a">digest</span>=<span class="t-v">e55e481eef9bec67a82232802068e28037389d0bdd1efbce5e3dcda73a327364</span> <span class="t-a">views</span>=<span class="t-m">1</span> <span class="t-a">retention</span>=<span class="t-s">stdout</span></span><span class="ln meta"># <b>exit 0</b> &middot; 139 bytes &middot; ~40 est. tokens</span></pre></div></div>
 </section>
 <section class="sec" aria-labelledby="diff-h"><h2 id="diff-h">What changes between them</h2>

@@ -244,9 +244,11 @@ unchanged. CI checks byte parity with the CLI.
 - **Python.** Install the wrapper and matching platform wheels from CI wheel
   artifacts, or build them locally as described in the Python README. PyPI
   publication is pending.
-- **Node.** Run `npm install @tejl/dctx`. The scoped shim pins four
+- **Node.** Run `npm install @tejl/dctx`. The scoped shim pins
   `@tejl/dctx-<platform>` optional native packages at its own version, and npm
   installs the package matching your OS and architecture by default.
+  The published npm shim is 1.3.2 and predates the evidence command.
+  The 1.4 source targets four native packages across Linux and macOS.
 
 Wrapper arguments carry full CLI authority, so never pass untrusted values as
 `--place`, `--output` or dash-leading arguments.
