@@ -199,6 +199,8 @@ def build(out: Path) -> int:
     files["opensearch.xml"] = llms.opensearch().encode()
     files["assets/search-index.json"] = llms.search_index(pages, routes).encode()
     files["assets/openapi.json"] = read_bytes("tools/playground/openapi.json")
+    for source, url in benchmarks.SAMPLES.items():
+        files[url.lstrip("/")] = read_bytes(source)
 
     for rel in files:
         if rel.endswith((".txt", ".xml")):

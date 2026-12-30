@@ -9,9 +9,14 @@ from components import table
 from md import Linker, to_html
 
 RAW = "docs/research/bench-3way-20261030/"
+SAMPLES = {f"docs/research/real-v1/{name}.json": f"/benchmarks/samples/{name}.json"
+           for name in ("macos", "linux", "discovery", "scale")}
 
 
 def benchmarks() -> tuple[str, list]:
+    project_source = "docs/REAL-PROJECTS.md"
+    project_text = read(project_source).split("\n", 3)[3]
+    project_html, _, _ = to_html(project_text, project_source, Linker(SAMPLES))
     session_source = "docs/BENCHMARK-20261111.md"
     session_text = read(session_source).split("\n", 3)[3]
     session_html, _, _ = to_html(session_text, session_source, Linker({}))
@@ -38,6 +43,9 @@ def benchmarks() -> tuple[str, list]:
     gl, gh, gn = r7["cold"]["graphify"]
     body = f"""<div class="wrap"><div class="page-head">{{{{crumbs}}}}<span class="eyebrow">Evidence</span><h1>Benchmarks</h1>
 <p class="lede">Compare dctx with grep plus file reads, then measure the whole agent session. Startup instructions, tool definitions and extra turns can outweigh smaller answers.</p></div>
+<h2 id="real-projects">Cold and warm source lookups</h2>
+<p>{src(project_source, "Method and raw measurements")}</p>
+<div class="prose">{project_html}</div>
 <h2 id="grep-read">Grep plus file reads</h2>
 <p>{src(session_source, "BENCHMARK-20261111.md")}</p>
 <div class="prose">{session_html}</div>

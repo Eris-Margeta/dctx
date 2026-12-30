@@ -222,6 +222,16 @@ class Routes(unittest.TestCase):
                      "/templates/", "/docs/map-mode/"):
             self.assertIn(f'href="{path}"', page)
 
+    def test_real_project_results_are_available_without_github(self):
+        from pages.benchmarks import SAMPLES, benchmarks
+        page, _ = benchmarks()
+        self.assertIn('id="real-projects"', page)
+        for source, url in SAMPLES.items():
+            with self.subTest(source=source):
+                self.assertIn(f'href="{url}"', page)
+                self.assertEqual((ROOT / "website" / url.lstrip("/")).read_bytes(),
+                                 (ROOT / source).read_bytes())
+
     def test_every_document_exists(self):
         for slug, file, *_ in DOCS:
             self.assertTrue((ROOT / file).is_file(), file)

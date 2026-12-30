@@ -313,6 +313,8 @@ dctx evidence --place . --range src/lib.rs 0 14 --max-bytes 8192
 ```
 
 See the [evidence command guide](docs/EVIDENCE.md) for range semantics and limits.
+Use `--excerpt` for the cited text alone. The [real-project measurements](docs/REAL-PROJECTS.md)
+compare first and repeated lookups, full packets and cited text on macOS and Linux.
 
 ## Map mode: context for agents
 

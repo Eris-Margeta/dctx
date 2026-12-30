@@ -203,6 +203,7 @@ jobs:
         run: |
           python3 -B docs/design/evidence-v1/schema/verify.py
           python3 -B -m unittest discover -s tools/bench/tests -p test_evidence_performance.py
+          python3 -B -m unittest discover -s tools/bench/tests -p test_real_projects.py
           python3 -B tools/bench/evidence_performance.py --binary "$DCTX_TEST_BIN" --source-revision "$(git rev-parse HEAD)" --smoke --output target/evidence-smoke.json
 
       - name: CLI and RPC golden byte parity

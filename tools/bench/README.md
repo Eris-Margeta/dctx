@@ -2,6 +2,60 @@
 <!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # Offline benchmarks
 
+## Real-project source lookups
+
+The [source comparison](real_projects.py) runs two dctx executables against
+identical public inputs. It also measures three local reads without dctx.
+Use Python 3.13, the repository toolchain, Git and a POSIX host. Fetch the
+dependencies and tokenizer once before disconnecting. Use separate build
+directories because the binary versions coincide.
+
+```sh
+old=ddb18fe578bfdaebc02adb5a8e1af5edaa480f19
+new=8f4852a58e0fe1a0c1ca67374252a30ff03548e7
+out=$(mktemp -d)
+for rev in "$old" "$new"; do
+  mkdir "$out/$rev"
+  git archive "$rev" | tar -xf - -C "$out/$rev"
+  (cd "$out/$rev" && DCTX_GIT_SHA="$rev" CARGO_TARGET_DIR="$out/$rev/target" cargo build --release --locked -p dctx-cli)
+done
+python3 -m venv "$out/venv"
+py="$out/venv/bin/python"
+"$py" -m pip install tiktoken==0.12.0
+export TIKTOKEN_CACHE_DIR="$out/vocabulary"
+"$py" -c 'import tiktoken; tiktoken.get_encoding("o200k_base")'
+"$py" tools/bench/real_inputs.py --crate-cache "$HOME"/.cargo/registry/cache/index.crates.io-1949cf8c6b5b557f --output "$out/cases"
+"$py" tools/bench/real_projects.py --cases "$out/cases" --blocks 5 --warm 5 --excerpt \
+  --old "$out/$old/target/release/dctx-cli" --new "$out/$new/target/release/dctx-cli" \
+  --revision "$new" --output "$out/result.json"
+# Optional name-only discovery test, requires ripgrep on PATH
+"$py" tools/bench/real_discovery.py --cases "$out/cases" \
+  --old "$out/$old/target/release/dctx-cli" --new "$out/$new/target/release/dctx-cli" \
+  --revision "$new" --output "$out/discovery.json"
+```
+
+If Cargo uses another registry cache, point `--crate-cache` at the directory
+containing the pinned memchr, regex and serde_json archives. The fixture
+builder requires a fresh output directory and checks each archive before
+extraction. Each suite checks every fixture file path and digest before timing.
+Regenerate the archives if a transfer introduced metadata files. On macOS
+use `COPYFILE_DISABLE=1 tar --no-xattrs` for source transfers.
+The benchmark checks the local vocabulary digest before loading
+the tokenizer. It never submits code to a provider. The full report includes
+binary and input hashes, raw timings, recovery costs, response sizes and
+context reset observations. Run on an idle host and report conditions.
+
+For peer parity use a local Docker engine with the pinned Rust image in
+[cross_platform.py](cross_platform.py) already cached. Supply executable
+paths for the local and matching Linux architecture builds. The script starts
+a disposable Linux container with networking disabled. It compares independent
+copies over stdio through Docker, simulates divergence, and removes that
+container on completion.
+
+```sh
+python3 tools/bench/cross_platform.py --local "$LOCAL_BINARY" --linux "$LINUX_BINARY"
+```
+
 ## Evidence packets
 
 Run the [evidence benchmark](evidence_performance.py) with the source
@@ -26,6 +80,23 @@ Use `--blocks 3 --warmups 5 --samples 100` for the sampling counts of
 these arms in the [acceptance plan](../../docs/design/evidence-v1/ACCEPTANCE.md).
 The run covers part of that plan. It cannot establish provider savings,
 cross-platform performance or end-to-end task quality.
+
+The [real-project report](../../docs/REAL-PROJECTS.md) also contains a
+separate scale check. Reuse the candidate executable from the first example.
+
+```sh
+"$py" tools/bench/evidence_performance.py --binary "$out/$new/target/release/dctx-cli" \
+  --source-revision "$new" --compiler "$(rustc -V)" --features default \
+  --scale-files 1000 --scale-files 100000 --blocks 3 --warmups 5 \
+  --samples 100 --edits 2 --output "$out/scale.json"
+```
+
+The checked-in scale measurements group the original rows by block, state
+and method. Array offsets are sample numbers. All other fields are constant
+within a group. For each tree size and state, pool the three blocks and
+select the nearest-rank 95th percentile from the 300 elapsed times in ns.
+Run `python3 -B -m unittest discover -s tools/bench/tests -p test_real_projects.py`
+to verify aggregate calculations, input identity, completeness and pins.
 
 ## Presentation and cost experiments
 

@@ -19,6 +19,7 @@ proposed behavior.
 ## Modalities
 
 - [Exact source evidence](EVIDENCE.md) explains bounded byte ranges, Rust declarations and JSON packets.
+- [Real-project measurements](REAL-PROJECTS.md) compare local reads and both builds with cold and warm caches.
 - [Named context](CONTEXT.md) gathers source and related records for a file or symbol.
 - [CLI](MODALITIES.md#human-one-off-pack-to-clipboard): terminal, clipboard and shell workflows.
 - [Agents](MODALITIES.md#choose-by-task): short tasks, repeated source reads and huge-tree scoping.
