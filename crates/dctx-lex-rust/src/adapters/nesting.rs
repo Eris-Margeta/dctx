@@ -50,8 +50,21 @@ impl Frame {
     }
 }
 
+// A leading inner doc comment becomes # ! [doc = "..."]. Syn reads these
+// attributes in a loop. Count each one and its contents, then reset only
+// at the root and only while this exact, flat file preamble continues.
+fn flat_doc(group: &proc_macro2::Group) -> bool {
+    let mut parts = group.stream().into_iter();
+    group.delimiter() == Delimiter::Bracket
+        && matches!(parts.next(), Some(TokenTree::Ident(name)) if name == "doc")
+        && matches!(parts.next(), Some(TokenTree::Punct(p)) if p.as_char() == '=')
+        && matches!(parts.next(), Some(TokenTree::Literal(_)))
+        && parts.next().is_none()
+}
+
 pub(super) fn check(stream: &TokenStream, limit: u32) -> Result<(), Refusal> {
     let mut stack = vec![Frame::new(stream.clone(), 0)];
+    let mut preamble = true;
     while let Some(frame) = stack.last_mut() {
         let Some(tree) = frame.tokens.next() else {
             stack.pop();
@@ -64,6 +77,14 @@ pub(super) fn check(stream: &TokenStream, limit: u32) -> Result<(), Refusal> {
             return Err(Refusal::TooDeep { line, limit });
         }
         let joint = frame.joint.take();
+        if preamble && frame.base == 0 {
+            match (frame.open, &tree) {
+                (1, TokenTree::Punct(p)) if p.as_char() == '#' => {}
+                (2, TokenTree::Punct(p)) if p.as_char() == '!' => {}
+                (3, TokenTree::Group(g)) if flat_doc(g) => frame.reset(),
+                _ => preamble = false,
+            }
+        }
         match &tree {
             TokenTree::Group(group) => {
                 let child = Frame::new(group.stream(), cost);
@@ -105,6 +126,15 @@ mod tests {
     fn cost_ok(source: &str, limit: u32) -> bool {
         let stream = TokenStream::from_str(source).unwrap_or_default();
         check(&stream, limit).is_ok()
+    }
+
+    #[test]
+    fn leading_doc_lines_do_not_accumulate_or_hide_deep_expressions() {
+        let docs = "//! documentation\n".repeat(300);
+        assert!(cost_ok(&format!("{docs}pub fn sample() {{}}"), 16));
+        assert!(!cost_ok(&docs, 5));
+        assert!(!cost_ok(&format!("{docs}{}x", "-".repeat(40)), 16));
+        assert!(!cost_ok(&"#![doc = include_str!(\"file\")]".repeat(30), 16));
     }
 
     #[test]

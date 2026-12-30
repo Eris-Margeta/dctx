@@ -41,7 +41,8 @@ const MAGIC: &[u8] = b"dctxgen1";
 // 3: each file row ends with its stat stamp (DCX-P-C5); a version-2 cache lacks it and is rebuilt.
 // 4: scoped queries retain per-file parser and completion provenance.
 // 5: interned strings, structural node ids and numeric edge endpoints; older caches rebuild.
-const VERSION: u32 = 5;
+// 6: re-extract Rust files whose leading documentation previously forced a line scan.
+const VERSION: u32 = 6;
 const MAX_STRING: usize = 1_048_576;
 const MAX_COUNT: usize = 1_000_000;
 const SYNTAX_PARSER: &str = "dctx-lex-rust/syn-3.0.9";

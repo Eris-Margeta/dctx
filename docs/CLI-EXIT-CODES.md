@@ -34,6 +34,9 @@ Every failure prints two lines on stderr: `❌ Error: <what went wrong>` (prefix
 
 ## Evidence
 
+The optional `--excerpt` display mode keeps the same exit codes. A failed
+request writes no excerpt to stdout.
+
 The source-build [evidence command](EVIDENCE.md) uses the same numeric
 categories with distinct JSON states. In one-shot mode check the exit code
 and the entire frame.

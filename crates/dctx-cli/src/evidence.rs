@@ -2,7 +2,7 @@
 //! Bounded stdin and stdout transport. The facade owns evidence decisions and encoding.
 
 use crate::{exit::Failure, host};
-use dctx::evidence::{Claim, EvidenceSession, Limits, PacketRequest, Reply, Stream, FRAME_LIMIT};
+use dctx::evidence::{Claim, EvidenceSession, FRAME_LIMIT, Limits, PacketRequest, Reply, Stream};
 use std::io::{self, BufRead, Read, Write};
 use std::path::PathBuf;
 
@@ -15,6 +15,7 @@ Return a verified JSON packet. Ranges are half-open UTF-8 byte offsets.
 Use relative file paths inside the project. Rust declarations use qualified names.
 --request - reads one v1 packet request. --stdio requires a v1 hello first.
 --explain reports bounded local counters on stderr for a one-shot request.
+--excerpt prints only cited text for one --range or --declaration after verification.
 --storage ephemeral (default) or managed retains syntax facts in the managed cache.
 --cache-max-bytes N lowers the disk admission ceiling for managed storage.
 ";
@@ -38,6 +39,7 @@ struct Options {
     input: Input,
     cap: Option<u64>,
     explain: bool,
+    excerpt: bool,
     managed: bool,
     cache_cap: Option<u64>,
 }
@@ -48,6 +50,7 @@ fn parse(args: &[String]) -> Result<Options, Failure> {
     let mut input = None;
     let mut cap = None;
     let mut explain = false;
+    let mut excerpt = false;
     let mut managed = None;
     let mut cache_cap = None;
     while let Some(flag) = args.next() {
@@ -66,6 +69,7 @@ fn parse(args: &[String]) -> Result<Options, Failure> {
             "--place" if place.is_none() => place = Some(take()?.into()),
             "--max-bytes" if cap.is_none() => cap = Some(take()?.parse().map_err(|_| usage())?),
             "--explain" if !explain => explain = true,
+            "--excerpt" if !excerpt => excerpt = true,
             "--request" if input.is_none() && take()? == "-" => input = Some(Input::Request),
             "--stdio" if input.is_none() => input = Some(Input::Stream),
             "--range" if input.is_none() => {
@@ -87,7 +91,7 @@ fn parse(args: &[String]) -> Result<Options, Failure> {
         }
     }
     let input = input.ok_or_else(usage)?;
-    if (cap.is_some() && !matches!(input, Input::Target(_)))
+    if ((cap.is_some() || excerpt) && !matches!(input, Input::Target(_)))
         || (explain && matches!(input, Input::Stream))
     {
         return Err(usage());
@@ -101,6 +105,7 @@ fn parse(args: &[String]) -> Result<Options, Failure> {
         input,
         cap,
         explain,
+        excerpt,
         managed,
         cache_cap,
     })
@@ -108,6 +113,27 @@ fn parse(args: &[String]) -> Result<Options, Failure> {
 
 fn emit(out: &mut impl Write, reply: &Reply) -> Result<(), Failure> {
     out.write_all(&reply.bytes)
+        .and_then(|()| out.flush())
+        .map_err(io_failure)
+}
+
+// Only project a successful, full, single-claim response created in this process.
+// The engine already enforced its complete-frame budget and release checks.
+fn emit_excerpt(out: &mut impl Write, reply: &Reply) -> Result<(), Failure> {
+    let invalid = || Failure::index("missing verified excerpt", "request the full packet");
+    let packet: serde_json::Value = serde_json::from_slice(&reply.bytes).map_err(|_| invalid())?;
+    let [fragment] = packet["fragments"]
+        .as_array()
+        .ok_or_else(invalid)?
+        .as_slice()
+    else {
+        return Err(invalid());
+    };
+    if packet["status"] != "ready" || fragment["mode"] != "full" {
+        return Err(invalid());
+    }
+    let text = fragment["content"].as_str().ok_or_else(invalid)?;
+    out.write_all(text.as_bytes())
         .and_then(|()| out.flush())
         .map_err(io_failure)
 }
@@ -155,6 +181,7 @@ pub(crate) fn run(args: &[String]) -> Result<(), Failure> {
         input,
         cap,
         explain,
+        excerpt,
         managed,
         cache_cap,
     } = parse(args)?;
@@ -195,7 +222,13 @@ pub(crate) fn run(args: &[String]) -> Result<(), Failure> {
         }
         Input::Stream => return Err(usage()),
     };
-    emit(&mut out, &reply)?;
+    if excerpt {
+        if reply.reason.is_none() {
+            emit_excerpt(&mut out, &reply)?;
+        }
+    } else {
+        emit(&mut out, &reply)?;
+    }
     if explain {
         let s = engine.statistics();
         eprintln!(

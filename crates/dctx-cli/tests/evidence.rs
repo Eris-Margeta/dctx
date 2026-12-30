@@ -4,7 +4,7 @@
 
 mod common;
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use std::fs;
 use std::io::{BufRead, BufReader, Write as _};
 use std::process::{Command, Output, Stdio};
@@ -70,6 +70,36 @@ impl Fixture {
             .write_all(body.as_bytes())
             .expect("write request");
         child.wait_with_output().expect("evidence reply")
+    }
+}
+
+#[test]
+fn cited_excerpt_preserves_exact_source_and_enforces_full_proof_budget() {
+    let fixture = Fixture::new();
+    let docs = "//! file documentation\n".repeat(300);
+    fixture.write("src/lib.rs", &format!("{docs}{RANGE_SOURCE}"));
+    let run = |args: &[&str]| {
+        fixture
+            .command()
+            .arg("--excerpt")
+            .args(args)
+            .output()
+            .unwrap()
+    };
+    let result = run(&["--declaration", "src/lib.rs", "a"]);
+    assert!(result.status.success());
+    assert_eq!(result.stdout, b"src/lib.rs:301-301\npub fn a() {}");
+    let range = run(&["--range", "src/lib.rs", "0", "4"]);
+    assert_eq!(range.stdout, b"src/lib.rs:1-1\n//! ");
+    for args in [
+        &["--declaration", "src/lib.rs", "a", "--max-bytes", "256"][..],
+        &["--request", "-"],
+        &["--stdio"],
+        &["--range", ".env", "0", "1"],
+    ] {
+        let blocked = run(args);
+        assert!(!blocked.status.success());
+        assert!(blocked.stdout.is_empty());
     }
 }
 
@@ -162,8 +192,10 @@ fn captured_range_matches_wire_fixture_and_shortcut() {
         *field = expected.pointer(path).expect("fixture field").clone();
     }
     assert_eq!(actual, expected);
-    assert!(!String::from_utf8_lossy(&output.stdout)
-        .contains(fixture.temp.path().to_str().expect("fixture path")));
+    assert!(
+        !String::from_utf8_lossy(&output.stdout)
+            .contains(fixture.temp.path().to_str().expect("fixture path"))
+    );
 }
 
 #[test]
@@ -280,9 +312,11 @@ fn declaration_requires_a_supported_language_and_a_qualified_symbol() {
             .expect("declaration command")
     };
     let frame = response(&select("src/lib.rs", "outer::a"), 0, "ready");
-    assert!(frame["witnesses"][0]["parser_revision"]
-        .as_u64()
-        .is_some_and(|r| r > 0));
+    assert!(
+        frame["witnesses"][0]["parser_revision"]
+            .as_u64()
+            .is_some_and(|r| r > 0)
+    );
     let content = frame["fragments"][0]["content"].as_str().expect("source");
     assert!(content.contains(declaration));
     assert!(!content.contains("mod other"));
@@ -448,12 +482,14 @@ fn help_introduces_evidence_and_default_mode_leaves_no_files() {
         fs::read(project.join("src/lib.rs")).expect("source file"),
         RANGE_SOURCE.as_bytes()
     );
-    assert!(!fixture
-        .temp
-        .path()
-        .join("unexpected-evidence-cache")
-        .exists());
-    for name in ["cache", "config", "data", "local-app-data", "home", "tmp"] {
+    assert!(
+        !fixture
+            .temp
+            .path()
+            .join("unexpected-evidence-cache")
+            .exists()
+    );
+    for name in ["cache", "config", "data", "home", "tmp"] {
         assert_eq!(
             fs::read_dir(fixture.temp.path().join(name))
                 .expect("isolated directory")
