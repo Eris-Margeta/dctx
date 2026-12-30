@@ -43,6 +43,9 @@ class Accounting(unittest.TestCase):
 
     def test_published_sessions_and_dollar_equivalents(self):
         d = json.loads((SAMPLES / "sol.json").read_text())
+        self.check_sessions(d)
+
+    def check_sessions(self, d):
         self.assertEqual((d["plan"], d["cases"]), (sha(sol.PLAN), sha(agent_cases.PLAN)))
         self.assertEqual(d["trees"], json.loads(agent_cases.BASE.read_text())["trees"])
         self.assertEqual((d["model"], d["effort"]), (sol.MODEL, "low"))
@@ -60,6 +63,9 @@ class Accounting(unittest.TestCase):
 
     def test_published_physical_peer_cut(self):
         d = json.loads((SAMPLES / "partition.json").read_text())
+        self.check_partition(d)
+
+    def check_partition(self, d):
         self.assertEqual(d["status"], "pass")
         self.assertEqual({d["local"]["os"], d["peer"]["os"]}, {"Darwin", "Linux"})
         self.assertGreaterEqual(d["measured_cut_ms"], d["requested_cut_ms"])
@@ -68,6 +74,23 @@ class Accounting(unittest.TestCase):
         self.assertEqual(len(set(d["checks"])), 10)
         self.assertIn("policy_refusal_after_restart", d["checks"])
         self.assertIn("same_pin_retry", d["checks"])
+
+    def test_candidate_sessions_and_recovery_use_the_verified_binaries(self):
+        trial = json.loads((SAMPLES / "rehearsal.json").read_text())
+        self.check_sessions(trial["sol"])
+        self.check_partition(trial["partition"])
+        identities = trial["binaries"]["sha256"]
+        mac, linux = identities["aarch64-apple-darwin"], identities["x86_64-unknown-linux-musl"]
+        self.assertEqual(len(set(identities.values())), 4)
+        self.assertEqual(trial["sol"]["tools"]["dctx"]["sha256"], mac)
+        self.assertEqual(trial["partition"]["local"]["binary_sha256"], mac)
+        self.assertEqual(trial["partition"]["peer"]["binary_sha256"], linux)
+        self.assertCountEqual([row["sha256"] for row in trial["parity"]], identities.values())
+        for row in trial["parity"]:
+            self.assertEqual(row["cases"], 30)
+            self.assertEqual(row["tool"], trial["sol"]["tools"]["dctx"]["version"])
+            self.assertEqual(set(row["response_hashes"]), {"full", "signature", "facts"})
+            self.assertEqual(row["response_hashes"], trial["parity"][0]["response_hashes"])
 
 
 if __name__ == "__main__":

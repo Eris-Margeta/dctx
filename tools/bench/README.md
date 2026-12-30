@@ -47,6 +47,30 @@ for the directory policy checks, then `2d585c8e` for exact rule reuse.
 The same runner may have different load across
 passes. Inspect the raw before/after fields before drawing conclusions.
 
+### Local release rehearsal
+
+[The rehearsal data](../../docs/research/finder-v1/rehearsal.json) separates
+the four executable hashes, packet comparisons, peer interruption, two
+lookup suites and hosted sessions. The executable base is `7bd318a4`.
+The isolated source export used `VERSION` set to `1.4.0`, a dated release
+heading in place of Unreleased and `sh tools/sync-version.sh --write`.
+Use the pinned Rust toolchain from `tools/release/toolchain.env`, the base
+commit as `DCTX_GIT_SHA` and its UTC commit time as `SOURCE_DATE_EPOCH`.
+The version string identifies an unsigned rehearsal. Do not fetch a tag
+or install a registry version to reproduce it.
+
+Use the commands above with that engine. Move `--signature` from the ten
+to the thirty so that the latter covers both parsed facts and signatures.
+For packet comparisons group the thirty in registered order by project.
+Send the names as LF-terminated lines to one `evidence --find-stdio src`
+process per project, repeating with `--signature` and `--facts`. Within
+each mode hash the concatenated response lines including their trailing
+LF, preserving first project occurrence. Check each answer against the
+source before comparing digests. The CLI shell experiment below uses the
+native Apple Silicon executable. Keep its counters separate from those of
+the earlier build. Run both `test_finder.py` and `test_sol_integration.py`
+to verify the checked-in measurements offline.
+
 ### Scoped connection interruption
 
 Run `"$py" tools/bench/partition_replay.py --binary "$bin" --partition-seconds 30`

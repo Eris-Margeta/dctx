@@ -31,6 +31,15 @@ class Samples(unittest.TestCase):
         pin = json.loads((ROOT / "docs/research/real-v1/macos.json").read_text())
         self.assertEqual(sample["inputs"]["trees"], {k: v["sha256"] for k, v in pin["trees"].items()})
 
+    def test_candidate_lookup_replay(self):
+        trial = read("rehearsal")
+        base = ["rg", "cli", "stream", "rg1"]
+        self.matrix(trial["mac10"], 10, base, 5, 5)
+        self.matrix(trial["mac30"], 30, base + ["facts", "signature"], 3, 3)
+        for sample in ("mac10", "mac30"):
+            for tool in ("dctx", "rg"):
+                self.assertEqual(trial[sample]["inputs"][tool], trial["sol"]["tools"][tool])
+
     def test_paired_blocks(self):
         names = {"mac-a", "mac-b", "mac-c", "linux-a", "linux-b", "linux-c", "linux-d", "linux-e"}
         for series in ("fleet", "validation", "policy", "rules"):
