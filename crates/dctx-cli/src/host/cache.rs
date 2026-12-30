@@ -246,6 +246,7 @@ pub fn evidence_store(
         place.as_os_str().as_encoded_bytes(),
         cap,
     )
+    .map(|facts| facts.with_overlay_ttl_ms(policy.auto.overlay_ttl_ms))
 }
 
 /// Loads the facade ledger. A missing file is an empty product ledger. Corruption is returned.
