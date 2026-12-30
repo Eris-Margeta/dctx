@@ -4,7 +4,19 @@ use super::super::{EvidenceSource, FILE_LIMIT, FRAME_LIMIT, Reason, domain::READ
 use dctx_core::{budget::estimate_tokens, filter, ids::RelativePath};
 use std::time::Instant;
 mod cache;
-type Span = (std::ops::Range<usize>, usize);
+#[derive(Clone, Debug, PartialEq)]
+struct Span {
+    range: std::ops::Range<usize>,
+    body_start: usize,
+    parameters: usize,
+    generics: usize,
+}
+
+enum Projection {
+    Body,
+    Header,
+    Facts,
+}
 
 /// A host may opt into subtree search. Every visited file must be authorized before reading.
 pub trait FunctionSource: EvidenceSource {
@@ -26,6 +38,12 @@ pub struct FunctionMatch {
     pub body: String,
     #[serde(skip)]
     head: usize,
+    /// Number of explicit parameters in the source, before cfg evaluation.
+    #[serde(skip)]
+    pub parameters: usize,
+    /// Count of generic lifetimes, type and const parameters.
+    #[serde(skip)]
+    pub generics: usize,
 }
 
 impl FunctionMatch {
@@ -121,13 +139,18 @@ fn plain(text: &str, name: &str) -> bool {
 
 #[cfg(feature = "syntax-rust")]
 fn locate(text: &str, name: &str) -> Result<Option<Span>, Reason> {
-    use dctx_lex_rust::{Limits, plain_functions};
-    let mut matches = plain_functions(text, name, Limits::narrowed(text.len(), 256, 2))
+    use dctx_lex_rust::{Limits, plain_function_details};
+    let mut matches = plain_function_details(text, name, Limits::narrowed(text.len(), 256, 2))
         .map_err(|_| Reason::Incomplete)?;
     if matches.len() > 1 {
         return Err(Reason::Ambiguous);
     }
-    Ok(matches.pop())
+    Ok(matches.pop().map(|hit| Span {
+        range: hit.range,
+        body_start: hit.body_start,
+        parameters: hit.parameters,
+        generics: hit.generics,
+    }))
 }
 
 #[cfg(not(feature = "syntax-rust"))]
@@ -182,17 +205,24 @@ impl<S: FunctionSource> FunctionFinder<S> {
     /// # Errors
     /// No source is emitted on failure, even when a cached span exists.
     pub fn line(&mut self, name: &str, cap: u64) -> Result<Vec<u8>, Reason> {
-        self.render(name, cap, false)
+        self.render(name, cap, Projection::Body)
     }
 
     /// Return path, byte offset and signature with no function body.
     /// # Errors
     /// Like a full line, requires the complete authorized item to fit first.
     pub fn signature_line(&mut self, name: &str, cap: u64) -> Result<Vec<u8>, Reason> {
-        self.render(name, cap, true)
+        self.render(name, cap, Projection::Header)
     }
 
-    fn render(&mut self, name: &str, cap: u64, signature: bool) -> Result<Vec<u8>, Reason> {
+    /// Return a JSON line with the location and parsed counts, without source text.
+    /// # Errors
+    /// Subject to the full match's authorization, work and output limits.
+    pub fn facts_line(&mut self, name: &str, cap: u64) -> Result<Vec<u8>, Reason> {
+        self.render(name, cap, Projection::Facts)
+    }
+
+    fn render(&mut self, name: &str, cap: u64, projection: Projection) -> Result<Vec<u8>, Reason> {
         let epoch = self.source.epoch()?;
         let hit = search(
             &mut self.source,
@@ -201,12 +231,15 @@ impl<S: FunctionSource> FunctionFinder<S> {
             cap,
             Some(&mut self.cache),
         )?;
-        let mut line = if signature {
-            serde_json::to_vec(
+        let mut line = match projection {
+            Projection::Header => serde_json::to_vec(
                 &serde_json::json!({"path":hit.path,"start":hit.start,"signature":hit.signature()}),
-            )
-        } else {
-            serde_json::to_vec(&hit)
+            ),
+            Projection::Facts => serde_json::to_vec(&serde_json::json!({
+                "path":hit.path, "start":hit.start, "end":hit.start + hit.body.len(),
+                "body_start":hit.start + hit.head, "parameters":hit.parameters, "generics":hit.generics
+            })),
+            Projection::Body => serde_json::to_vec(&hit),
         }
         .map_err(|_| Reason::Corrupt)?;
         line.push(b'\n');
@@ -275,7 +308,16 @@ fn search(
     };
     source.walk_rust(root, &mut scan)?;
     scan.visit(0)?;
-    let (path, bytes, (span, open)) = scan.candidate.take().ok_or(Reason::Unknown)?;
+    let (
+        path,
+        bytes,
+        Span {
+            range: span,
+            body_start: open,
+            parameters,
+            generics,
+        },
+    ) = scan.candidate.take().ok_or(Reason::Unknown)?;
     if !path.strip_prefix(root).is_some_and(|p| p.starts_with('/')) {
         return Err(Reason::Unavailable);
     }
@@ -302,6 +344,8 @@ fn search(
     scan.visit(0)?;
     Ok(FunctionMatch {
         path,
+        parameters,
+        generics,
         start: span.start,
         head: open
             .checked_sub(span.start)

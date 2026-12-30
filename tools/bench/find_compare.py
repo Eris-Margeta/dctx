@@ -73,7 +73,7 @@ def measure(arm, root, name, gold, tools, warm):
                     got = subprocess.check_output(command, cwd=root, env=env, timeout=10)
                 else:
                     if not i:
-                        flags = ["--signature"] if arm == "signature" else []
+                        flags = ["--" + arm] if arm in ("signature", "facts") else []
                         proc = subprocess.Popen([binary, "evidence", "--find-stdio", "src", *flags], cwd=root,
                                                 env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
                     proc.stdin.write(name.encode() + b"\n")
@@ -81,8 +81,12 @@ def measure(arm, root, name, gold, tools, warm):
                     if not select.select([proc.stdout], [], [], 10)[0]:
                         raise TimeoutError(arm)
                     record = json.loads(proc.stdout.readline(2 << 20))
-                    field = "signature" if arm == "signature" else "body"
-                    got = (record["path"] + "\n" + record[field] + "\n").encode()
+                    if arm == "facts":
+                        got = (record["path"], record["parameters"], record["start"],
+                               record["body_start"], record["end"])
+                    else:
+                        field = "signature" if arm == "signature" else "body"
+                        got = (record["path"] + "\n" + record[field] + "\n").encode()
                 elapsed = time.perf_counter_ns() - started
                 if got != gold:
                     raise ValueError(f"{arm} returned a wrong answer for {name}")
@@ -124,6 +128,7 @@ def main():
     parser.add_argument("--stream", action="store_true")
     parser.add_argument("--signature", action="store_true")
     parser.add_argument("--single", action="store_true", help="also measure ripgrep with one thread")
+    parser.add_argument("--facts", action="store_true", help="check parsed counts in the registered cases")
     parser.add_argument("--blocks", type=int, default=5, choices=range(1, 21))
     parser.add_argument("--warm", type=int, default=5, choices=range(1, 11))
     args = parser.parse_args()
@@ -153,10 +158,16 @@ def main():
                 arms.append("signature")
             if args.single:
                 arms.append("rg1")
+            if args.facts:
+                arms.append("facts")
             rng.shuffle(arms)
             for arm in arms:
                 # Only for the frozen fixtures. Their signatures contain no brace.
                 target = gold.partition(b"{")[0].rstrip() + b"\n" if arm == "signature" else gold
+                if arm == "facts":
+                    body = gold.split(b"\n", 1)[1][:-1]
+                    start = (root / path).read_bytes().index(body)
+                    target = (path, fixture["counts"][task], start, start + body.index(b"{"), start + len(body))
                 times = measure(arm, root, name, target, tools, args.warm)
                 rows.append(dict(task=task, block=block, arm=arm, ns=times))
     after = conditions()

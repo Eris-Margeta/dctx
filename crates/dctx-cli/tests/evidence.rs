@@ -743,3 +743,55 @@ fn signature_projection_uses_the_parsed_boundary_and_honors_full_limits() {
         );
     }
 }
+
+#[test]
+fn syntax_facts_are_typed_bounded_and_invalidated() {
+    let f = Fixture::new();
+    let prefix = "// cœur\n";
+    let header = "pub fn a<'a, T, const N: usize>(pair: (T, T), f: fn(u8, u8), x: &'a [u8; N],) ";
+    let item = format!("{header}{{ /* hidden */ }}");
+    f.write("src/lib.rs", &format!("{prefix}{item}\n"));
+    let invoke = || {
+        let mut c = f.command();
+        c.args(["--find-fn", "src", "a", "--facts"]);
+        c
+    };
+    let out = invoke().output().unwrap();
+    check_exit(&out, 0);
+    let gold = json!({"path":"src/lib.rs","start":prefix.len(),"body_start":prefix.len()+header.len(),
+                     "end":prefix.len()+item.len(),"parameters":3,"generics":3});
+    assert_eq!(serde_json::from_slice::<Value>(&out.stdout).unwrap(), gold);
+    for args in [
+        vec!["--signature"],
+        vec!["--max-bytes", "32"],
+        vec!["--facts"],
+    ] {
+        let out = invoke().args(args).output().unwrap();
+        assert!(!out.status.success());
+        assert!(out.stdout.is_empty());
+    }
+    let mut child = f
+        .command()
+        .args(["--find-stdio", "src", "--facts"])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let mut stdin = child.stdin.take().unwrap();
+    let mut stdout = BufReader::new(child.stdout.take().unwrap());
+    let mut read = || {
+        stdin.write_all(b"a\n").unwrap();
+        let mut line = String::new();
+        stdout.read_line(&mut line).unwrap();
+        serde_json::from_str::<Value>(&line).unwrap()
+    };
+    assert_eq!(read(), gold);
+    assert_eq!(read(), gold);
+    f.write("src/lib.rs", "pub fn a() {}\n");
+    assert_eq!(read()["parameters"], 0);
+    f.write(".dctxignore", "src/lib.rs\n");
+    let denied = read();
+    assert!(denied.get("parameters").is_none() && denied.get("path").is_none());
+    drop(stdin);
+    assert!(child.wait().unwrap().success());
+}

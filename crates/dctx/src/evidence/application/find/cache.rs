@@ -61,7 +61,12 @@ mod tests {
         for _ in 0..2 {
             assert_eq!(
                 cache.resolve(source, "a").unwrap(),
-                Some((0..source.len(), 11))
+                Some(Span {
+                    range: 0..source.len(),
+                    body_start: 11,
+                    parameters: 0,
+                    generics: 0
+                })
             );
         }
         for i in 0..40 {
@@ -72,7 +77,12 @@ mod tests {
         assert_eq!((cache.frequent.len(), cache.recent.len()), (1, 32));
         assert_eq!(
             cache.resolve(source, "a").unwrap(),
-            Some((0..source.len(), 11))
+            Some(Span {
+                range: 0..source.len(),
+                body_start: 11,
+                parameters: 0,
+                generics: 0
+            })
         );
         assert_eq!(cache.hits, 2);
         assert!(cache.resolve(source, "b").unwrap().is_none());

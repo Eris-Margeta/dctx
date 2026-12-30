@@ -11,8 +11,8 @@ const HELP: &str =
        dctx evidence [--place PATH] --declaration FILE QUALIFIED_NAME [--max-bytes N] [--excerpt]
        dctx evidence [--place PATH] --request -
        dctx evidence [--place PATH] --stdio
-       dctx evidence [--place PATH] --find-fn DIR NAME [--max-bytes N] [--signature]
-       dctx evidence [--place PATH] --find-stdio DIR [--max-bytes N] [--signature]
+       dctx evidence [--place PATH] --find-fn DIR NAME [--max-bytes N] [--signature | --facts]
+       dctx evidence [--place PATH] --find-stdio DIR [--max-bytes N] [--signature | --facts]
 
 Return a verified JSON packet. Ranges are half-open UTF-8 byte offsets.
 Use relative file paths inside the project. Rust declarations use qualified names.
@@ -23,6 +23,7 @@ Use relative file paths inside the project. Rust declarations use qualified name
   --cache-max-bytes N lowers the disk admission ceiling for managed storage.
   --find-fn searches included Rust files for one top-level plain public function.
   It prints the relative file and body. Use --declaration for a full proof.
+  --facts returns JSON offsets, parameter count and generic count, with no source text.
   --signature returns only the location and declaration header for either finder.
   --find-stdio reads one name per line and returns JSON lines. :reset forgets cached spans.
 ";
@@ -43,13 +44,19 @@ fn io_failure(_: io::Error) -> Failure {
     Failure::index("evidence transport failed", "check stdin and stdout")
 }
 
+enum Projection {
+    Body,
+    Header,
+    Facts,
+}
+
 struct Options {
     source: PathBuf,
     input: Input,
     cap: Option<u64>,
     explain: bool,
     excerpt: bool,
-    signature: bool,
+    projection: Projection,
     managed: bool,
     cache_cap: Option<u64>,
 }
@@ -61,7 +68,7 @@ fn parse(args: &[String]) -> Result<Options, Failure> {
     let mut cap = None;
     let mut explain = false;
     let mut excerpt = false;
-    let mut signature = false;
+    let mut projection = None;
     let mut managed = None;
     let mut cache_cap = None;
     while let Some(flag) = args.next() {
@@ -80,7 +87,8 @@ fn parse(args: &[String]) -> Result<Options, Failure> {
             "--place" if place.is_none() => place = Some(take()?.into()),
             "--max-bytes" if cap.is_none() => cap = Some(take()?.parse().map_err(|_| usage())?),
             "--explain" if !explain => explain = true,
-            "--signature" if !signature => signature = true,
+            "--signature" if projection.is_none() => projection = Some(Projection::Header),
+            "--facts" if projection.is_none() => projection = Some(Projection::Facts),
             "--excerpt" if !excerpt => excerpt = true,
             "--request" if input.is_none() && take()? == "-" => input = Some(Input::Request),
             "--stdio" if input.is_none() => input = Some(Input::Stream),
@@ -105,7 +113,7 @@ fn parse(args: &[String]) -> Result<Options, Failure> {
         }
     }
     let input = input.ok_or_else(usage)?;
-    if (signature && !matches!(input, Input::Find(..) | Input::Finder(_)))
+    if (projection.is_some() && !matches!(input, Input::Find(..) | Input::Finder(_)))
         || (excerpt && !matches!(input, Input::Target(_)))
         || (cap.is_some()
             && !matches!(input, Input::Target(_) | Input::Find(..) | Input::Finder(_)))
@@ -124,7 +132,7 @@ fn parse(args: &[String]) -> Result<Options, Failure> {
         cap,
         explain,
         excerpt,
-        signature,
+        projection: projection.unwrap_or(Projection::Body),
         managed,
         cache_cap,
     })
@@ -193,7 +201,7 @@ fn stream(
 fn find_stream(
     source: host::EvidenceDirectory,
     root: String,
-    signature: bool,
+    projection: Projection,
     cap: u64,
     mut out: impl Write,
 ) -> Result<(), Failure> {
@@ -218,7 +226,10 @@ fn find_stream(
                 finder.reset();
                 Ok(b"{\"status\":\"reset\"}\n".to_vec())
             }
-            Ok(name) if signature => finder.signature_line(name, cap),
+            Ok(name) if matches!(projection, Projection::Facts) => finder.facts_line(name, cap),
+            Ok(name) if matches!(projection, Projection::Header) => {
+                finder.signature_line(name, cap)
+            }
             Ok(name) => finder.line(name, cap),
             Err(_) => Err(Reason::Invalid),
         };
@@ -243,18 +254,31 @@ pub(crate) fn run(args: &[String]) -> Result<(), Failure> {
         cap,
         explain,
         excerpt,
-        signature,
+        projection,
         managed,
         cache_cap,
     } = parse(args)?;
     let mut out = io::stdout().lock();
     let mut directory = host::EvidenceDirectory::open(&source);
     if let Input::Finder(root) = input {
-        return find_stream(directory, root, signature, cap.unwrap_or(8192), out);
+        return find_stream(directory, root, projection, cap.unwrap_or(8192), out);
     }
     if let Input::Find(dir, name) = input {
-        let found = dctx::evidence::find_function(&mut directory, &dir, &name, cap.unwrap_or(8192))
-            .map_err(|r| {
+        let cap = cap.unwrap_or(8192);
+        if matches!(projection, Projection::Facts) {
+            let bytes = dctx::evidence::FunctionFinder::new(directory, dir)
+                .facts_line(&name, cap)
+                .map_err(|r| {
+                    Failure::new(
+                        r.exit_code(),
+                        format!("find: {r:?}"),
+                        "narrow the source directory or use --declaration",
+                    )
+                })?;
+            return out.write_all(&bytes).map_err(io_failure);
+        }
+        let found =
+            dctx::evidence::find_function(&mut directory, &dir, &name, cap).map_err(|r| {
                 Failure::new(
                     r.exit_code(),
                     format!("find: {r:?}"),
@@ -265,7 +289,7 @@ pub(crate) fn run(args: &[String]) -> Result<(), Failure> {
             out,
             "{}\n{}",
             found.path,
-            if signature {
+            if matches!(projection, Projection::Header) {
                 found.signature()
             } else {
                 &found.body

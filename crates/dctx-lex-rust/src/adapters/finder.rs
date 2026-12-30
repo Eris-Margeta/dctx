@@ -6,6 +6,19 @@ use crate::{Limits, Refusal};
 use proc_macro2::{Delimiter, TokenStream, TokenTree};
 use std::ops::Range;
 
+/// Byte offsets and syntactic counts for a single parsed public function.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct PlainFunction {
+    /// Half-open range from `pub` through the closing brace.
+    pub range: Range<usize>,
+    /// Absolute byte offset of the opening brace.
+    pub body_start: usize,
+    /// Explicit arguments before cfg evaluation, independent of generic parameters.
+    pub parameters: usize,
+    /// Declared lifetimes, type parameters and const parameters.
+    pub generics: usize,
+}
+
 /// Locate at most two plain public functions with a column-zero `pub fn NAME`
 /// header. Return the item byte range and absolute body-opening offset. Two results suffice to report ambiguity. The whole file must lex
 /// and each selected function must parse. Other items may be syntactically invalid.
@@ -17,6 +30,20 @@ pub fn plain_functions(
     name: &str,
     limits: Limits,
 ) -> Result<Vec<(Range<usize>, usize)>, Refusal> {
+    Ok(plain_function_details(text, name, limits)?
+        .into_iter()
+        .map(|hit| (hit.range, hit.body_start))
+        .collect())
+}
+
+/// Like [`plain_functions`], with counts from the same parsed syntax tree.
+/// # Errors
+/// Refuses invalid tokens, unsupported heads or exhausted limits.
+pub fn plain_function_details(
+    text: &str,
+    name: &str,
+    limits: Limits,
+) -> Result<Vec<PlainFunction>, Refusal> {
     if text.len() > limits.max_bytes() {
         return Err(Refusal::TooLarge {
             bytes: text.len(),
@@ -34,7 +61,7 @@ pub fn plain_functions(
     })
 }
 
-fn locate(text: &str, name: &str, limits: Limits) -> Result<Vec<(Range<usize>, usize)>, Refusal> {
+fn locate(text: &str, name: &str, limits: Limits) -> Result<Vec<PlainFunction>, Refusal> {
     let stream = text
         .parse::<TokenStream>()
         .map_err(|_| Refusal::Lex { line: 0 })?;
@@ -78,7 +105,12 @@ fn locate(text: &str, name: &str, limits: Limits) -> Result<Vec<(Range<usize>, u
         if function.sig.ident != name || spans.len() >= limits.max_records() {
             return Err(Refusal::Syntax { line: 0 });
         }
-        spans.push((start..end, open));
+        spans.push(PlainFunction {
+            range: start..end,
+            body_start: open,
+            parameters: function.sig.inputs.len(),
+            generics: function.sig.generics.params.len(),
+        });
         if spans.len() == 2 {
             break;
         }
