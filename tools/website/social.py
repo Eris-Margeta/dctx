@@ -44,7 +44,12 @@ def render_cards(routes, geo: dict) -> dict[str, bytes]:
             page.evaluate("args => window.loadCard(args[0], args[1])", ["base.png?v=" + str(seed), geo])
             for frame in range(24):
                 page.evaluate("t => window.renderFrame(t)", frame / 8)
-                shot = cdp.send("Page.captureScreenshot", {"format": "png", "captureBeyondViewport": False, "optimizeForSpeed": True})
+                # Headless Chrome can clamp the viewport to the available display.
+                # Capture the entire canvas even on a shorter display.
+                shot = cdp.send("Page.captureScreenshot", {
+                    "format": "png", "captureBeyondViewport": True, "optimizeForSpeed": True,
+                    "clip": {"x": 0, "y": 0, "width": W, "height": H, "scale": 1},
+                })
                 (work / f"frame-{frame:02d}.png").write_bytes(base64.b64decode(shot["data"]))
             # Single palette across all 24 frames, with fixed encoder threading.
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-threads", "1", "-filter_complex_threads", "1",

@@ -469,15 +469,15 @@
   },
   "examples": {
     "gif": {
-      "bytes": 142459,
+      "bytes": 151464,
       "file": "examples.gif",
-      "sha256": "d47844f15e49b07e914c308b845e1a86617a4a6377c5c6b73b18f78d908ee8d0"
+      "sha256": "35424f057019ce8bba58800707ccd007116d9cafe51133a8bb0f04a800101453"
     },
     "inputs_sha256": "f2b70392560193c679e3feae7abeb7b888ead554499e5ddccd1765080831f087",
     "png": {
-      "bytes": 160594,
+      "bytes": 173443,
       "file": "examples.png",
-      "sha256": "85195e02b8f39f5f327c0ce0fe714f61248087e62b2a7def87fdae6fafc11987"
+      "sha256": "73985e485a6859dcca46f6e6710b346dc7ae92ea9ea6ba0c5df7ed3edb13c030"
     },
     "twitter": {
       "bytes": 120674,
