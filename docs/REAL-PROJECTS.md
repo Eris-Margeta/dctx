@@ -220,7 +220,7 @@ Each of the 18 fresh sessions ran its observation command exactly once.
 Signatures saved 8,908 input tokens and used 84 more output tokens.
 The provider also counted 11,776 more input tokens as cached. That
 uncontrolled advantage explains most of the 33.6% lower API equivalent.
-Pricing all input as uncached reduces the saving to 3.2% ($0.529776
+At the uncached input rate the saving falls to 3.2% ($0.529776
 versus $0.512800). The 1.431 s gap over nine batches per route gives
 little evidence of a speed advantage for an entire agent session. Keep
 the results separate from the first study. The questions overlap and
