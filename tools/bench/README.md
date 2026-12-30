@@ -1,6 +1,9 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
-# Offline benchmarks
+# Benchmarks
+
+The default workloads run locally. Only the explicit cloud experiment
+below invokes a hosted model.
 
 ## Function discovery, recovery and local inference
 
@@ -43,6 +46,34 @@ signature method on the ten and facts on the thirty. Repeat with `667db404`
 for the directory policy checks, then `2d585c8e` for exact rule reuse.
 The same runner may have different load across
 passes. Inspect the raw before/after fields before drawing conclusions.
+
+### Scoped connection interruption
+
+Run `"$py" tools/bench/partition_replay.py --binary "$bin" --partition-seconds 30`
+for two local workers. To run against a physical peer, add
+`--peer-sha256 "$digest" --peer ssh -T -o BatchMode=yes "$peer" "$command"`.
+Use a trusted login, an independently verified remote executable digest,
+and a fixed remote command that runs `python3 -B tools/bench/partition_replay.py
+--binary PATH --serve-stdio` in the peer checkout. Only relay frames on the
+test link are dropped. No network configuration changes are required.
+
+### Optional hosted agent experiment
+
+Review the [Sol protocol](sol-plan.md). The following command checks the
+public inputs, full bodies, signatures and deterministic answers offline.
+
+```sh
+"$py" tools/bench/sol_integration.py "$out/cases" "$bin" "$out/sol.json"
+```
+
+Only with approval for cloud inference and an authenticated ChatGPT
+session, append `--allow-cloud`. This uses the Codex CLI, sends public
+observations and consumes account usage. Use an isolated test account
+and environment with no unrelated data or tools. The captured report
+omits response prose, source and session identifiers. A partial report
+without a summary cannot support a cost claim. Run
+`python3 -B -m unittest discover -s tools/bench/tests -p test_sol_integration.py`
+to check the committed counters without invoking any model.
 
 ### Optional local model experiment
 

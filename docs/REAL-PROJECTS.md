@@ -156,6 +156,44 @@ The deterministic regression checks confirmed the exact path, item start,
 body start, end offsets and named parameter count without model inference.
 [Reproduction commands](../tools/bench/README.md)
 
+### GPT-6.2 Sol with a live shell tool
+
+The same 30 questions ran in batches of ten on dctx, memchr and serde_json.
+Each arm used nine fresh Codex CLI sessions, three per project. Every
+session invoked its observation command once and returned ten ordered
+answers. GPT-6.2 Sol ran with low reasoning effort. All 180 answers gave
+the exact path and argument count. Both routes recorded zero reasoning
+tokens. The local facts check solved all 30 without a model call.
+
+| Route | Correct | Input | Cached input | Output | Total s | Median batch s | USD equivalent |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `rg` + sed | 90/90 | 258,437 | 213,562 | 1,369 | 70.418 | 7.728 | 0.1247962 |
+| dctx signatures | 90/90 | 249,488 | 213,562 | 1,361 | 70.023 | 7.369 | 0.1068182 |
+
+Input includes cached tokens and the agent's instructions. At $2 per
+million uncached input tokens, $0.10 cached and $10 output, signatures
+saved 14.4% per correct answer. Treating every input token as uncached
+would yield $0.530564 versus $0.512586, a 3.4% saving. That calculation
+models a different rate mix. Provider cache state was uncontrolled.
+These are API equivalents for included access. The 0.395 s total
+difference is too small to establish an end-to-end speed advantage.
+The same tasks were reused and answers share a session. This integration
+check does not qualify a default routing change.
+[Session counters](research/finder-v1/sol.json) · [Protocol and rate source](../tools/bench/sol-plan.md)
+
+### A 30-second interruption between two machines
+
+A macOS ARM64 client and a Linux x64 peer exercised a dedicated test
+connection. A relay suppressed one completed reply and one request for
+30.010 seconds while the underlying SSH session stayed connected. Local
+reads and edits continued. An exact-pin retry succeeded, the stale peer
+refused a divergent pin without exposing content, and explicit catch-up
+restored agreement. An ignore rule still blocked the peer after restart.
+All ten checks passed. This exercises the application's response to
+missing messages. It leaves network infrastructure, external storage and
+production grant services outside the test.
+[Two-host replay](research/finder-v1/partition.json)
+
 ## Historical experiments
 
 **When the file and Rust function are known, keep one evidence process open
