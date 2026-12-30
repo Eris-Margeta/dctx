@@ -668,3 +668,39 @@ fn discovery_rejects_bad_roots_links_truncation_and_invalid_input() {
     check_exit(&run(), 1);
     assert!(run().stdout.is_empty());
 }
+
+#[test]
+fn finder_rechecks_mutations_ambiguity_and_exclusions_in_one_process() {
+    let f = Fixture::new();
+    let mut child = f
+        .command()
+        .args(["--find-stdio", "src"])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let mut stdin = child.stdin.take().unwrap();
+    let mut stdout = BufReader::new(child.stdout.take().unwrap());
+    let mut query = |name: &str| {
+        writeln!(stdin, "{name}").unwrap();
+        let mut line = String::new();
+        stdout.read_line(&mut line).unwrap();
+        serde_json::from_str::<Value>(&line).unwrap()
+    };
+    let first = query("a");
+    assert_eq!(first["body"], "pub fn a() {}");
+    assert_eq!(first, query("a"));
+    f.write("src/lib.rs", "pub fn a() { 1; }");
+    assert_eq!(query("a")["body"], "pub fn a() { 1; }");
+    f.write("src/other.rs", RANGE_SOURCE);
+    assert_eq!(query("a")["reason"], "ambiguous");
+    f.write(".dctxignore", "src/other.rs\n");
+    assert_eq!(query("a")["body"], "pub fn a() { 1; }");
+    assert_eq!(query(":reset")["status"], "reset");
+    f.write(".dctxignore", "src/\n");
+    let refused = query("a");
+    assert!(refused.get("body").is_none());
+    assert_eq!(refused["reason"], "unavailable");
+    drop(stdin);
+    assert!(child.wait().unwrap().success());
+}

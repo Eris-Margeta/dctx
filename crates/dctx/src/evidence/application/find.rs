@@ -3,6 +3,7 @@
 use super::super::{EvidenceSource, FILE_LIMIT, FRAME_LIMIT, Reason, domain::READ_LIMIT};
 use dctx_core::{budget::estimate_tokens, filter, ids::RelativePath};
 use std::time::Instant;
+mod cache;
 
 /// A host may opt into subtree search. Every visited file must be authorized before reading.
 pub trait FunctionSource: EvidenceSource {
@@ -14,6 +15,7 @@ pub trait FunctionSource: EvidenceSource {
 }
 
 /// A syntax match in the authorized traversal. No claim about compiler resolution.
+#[derive(serde::Serialize)]
 pub struct FunctionMatch {
     /// Place-relative file path.
     pub path: String,
@@ -25,6 +27,7 @@ pub struct FunctionMatch {
 
 /// Single-use accumulator. The sole retained candidate is reauthorized at release.
 pub struct FunctionScan<'a> {
+    cache: Option<&'a mut cache::Cache>,
     name: &'a str,
     remaining: u64,
     per_file: u64,
@@ -76,7 +79,11 @@ impl FunctionScan<'_> {
         {
             return Ok(());
         }
-        if let Some(span) = locate(text, self.name)? {
+        let span = match &mut self.cache {
+            Some(cache) => cache.resolve(text, self.name)?,
+            None => locate(text, self.name)?,
+        };
+        if let Some(span) = span {
             if self.candidate.is_some() {
                 return Err(Reason::Ambiguous);
             }
@@ -119,6 +126,79 @@ pub fn find_function(
     name: &str,
     max_bytes: u64,
 ) -> Result<FunctionMatch, Reason> {
+    search(source, root, name, max_bytes, None)
+}
+
+/// One root and authority per resident client. Drop or reset at context boundaries.
+/// Each lookup enumerates live policy and files. Only syntax spans survive a request.
+pub struct FunctionFinder<S> {
+    source: S,
+    root: String,
+    cache: cache::Cache,
+}
+
+impl<S: FunctionSource> FunctionFinder<S> {
+    /// Create a confined, ephemeral finder. No process-global state or writes.
+    pub fn new(source: S, root: String) -> Self {
+        Self {
+            source,
+            root,
+            cache: cache::Cache::default(),
+        }
+    }
+
+    /// Discard all previously derived spans, including the hit count.
+    pub fn reset(&mut self) {
+        self.cache = cache::Cache::default();
+    }
+
+    /// Number of exact object/name matches in the current authority epoch.
+    #[must_use]
+    pub fn hits(&self) -> u64 {
+        self.cache.hits
+    }
+
+    /// Resolve one name and charge the complete JSON line including its LF.
+    /// # Errors
+    /// No source is emitted on failure, even when a cached span exists.
+    pub fn line(&mut self, name: &str, cap: u64) -> Result<Vec<u8>, Reason> {
+        let epoch = self.source.epoch()?;
+        let hit = search(
+            &mut self.source,
+            &self.root,
+            name,
+            cap,
+            Some(&mut self.cache),
+        )?;
+        let mut line = serde_json::to_vec(&hit).map_err(|_| Reason::Corrupt)?;
+        line.push(b'\n');
+        let limits = self.source.limits()?;
+        let bytes = line.len() as u64;
+        if bytes
+            > cap
+                .min(FRAME_LIMIT as u64)
+                .min(limits.encoded_bytes.unwrap_or(u64::MAX))
+            || limits
+                .estimated_tokens
+                .is_some_and(|n| estimate_tokens(bytes) > n)
+        {
+            return Err(Reason::Budget);
+        }
+        if self.source.epoch()? != epoch {
+            self.reset();
+            return Err(Reason::Stale);
+        }
+        Ok(line)
+    }
+}
+
+fn search(
+    source: &mut impl FunctionSource,
+    root: &str,
+    name: &str,
+    max_bytes: u64,
+    mut cache: Option<&mut cache::Cache>,
+) -> Result<FunctionMatch, Reason> {
     let path = RelativePath::parse(root).map_err(|_| Reason::Invalid)?;
     if path.is_root()
         || root.chars().any(char::is_control)
@@ -134,11 +214,15 @@ pub fn find_function(
         return Err(Reason::Unsupported);
     }
     let epoch = source.epoch()?;
+    if let Some(ref mut cache) = cache {
+        cache.bind(epoch);
+    }
     let limits = source.limits()?;
     if limits.records == Some(0) {
         return Err(Reason::Limit);
     }
     let mut scan = FunctionScan {
+        cache,
         name,
         remaining: READ_LIMIT
             .min(limits.source_bytes.unwrap_or(u64::MAX))

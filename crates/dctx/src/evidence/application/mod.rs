@@ -13,7 +13,7 @@ use input::{Capture, Facts, Work};
 use packet::Packet;
 use std::time::Instant;
 
-pub use find::{FunctionMatch, FunctionScan, FunctionSource, find_function};
+pub use find::{FunctionFinder, FunctionMatch, FunctionScan, FunctionSource, find_function};
 pub use transfer::Channel;
 pub use wire::{Reply, Stream};
 

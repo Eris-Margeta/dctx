@@ -12,6 +12,7 @@ const HELP: &str =
        dctx evidence [--place PATH] --request -
        dctx evidence [--place PATH] --stdio
        dctx evidence [--place PATH] --find-fn DIR NAME [--max-bytes N]
+       dctx evidence [--place PATH] --find-stdio DIR [--max-bytes N]
 
 Return a verified JSON packet. Ranges are half-open UTF-8 byte offsets.
 Use relative file paths inside the project. Rust declarations use qualified names.
@@ -22,9 +23,11 @@ Use relative file paths inside the project. Rust declarations use qualified name
   --cache-max-bytes N lowers the disk admission ceiling for managed storage.
   --find-fn searches included Rust files for one top-level plain public function.
   It prints the relative file and body. Use --declaration for a full proof.
+  --find-stdio reads one name per line and returns JSON lines. :reset forgets cached spans.
 ";
 
 enum Input {
+    Finder(String),
     Find(String, String),
     Target(Claim),
     Request,
@@ -78,6 +81,7 @@ fn parse(args: &[String]) -> Result<Options, Failure> {
             "--request" if input.is_none() && take()? == "-" => input = Some(Input::Request),
             "--stdio" if input.is_none() => input = Some(Input::Stream),
             "--find-fn" if input.is_none() => input = Some(Input::Find(take()?, take()?)),
+            "--find-stdio" if input.is_none() => input = Some(Input::Finder(take()?)),
             "--range" if input.is_none() => {
                 input = Some(Input::Target(Claim::Range {
                     id: "a".into(),
@@ -98,8 +102,9 @@ fn parse(args: &[String]) -> Result<Options, Failure> {
     }
     let input = input.ok_or_else(usage)?;
     if (excerpt && !matches!(input, Input::Target(_)))
-        || (cap.is_some() && !matches!(input, Input::Target(_) | Input::Find(..)))
-        || (matches!(input, Input::Find(..)) && (explain || managed.is_some()))
+        || (cap.is_some()
+            && !matches!(input, Input::Target(_) | Input::Find(..) | Input::Finder(_)))
+        || (matches!(input, Input::Find(..) | Input::Finder(_)) && (explain || managed.is_some()))
         || (explain && matches!(input, Input::Stream))
     {
         return Err(usage());
@@ -179,6 +184,46 @@ fn stream(
     Ok(())
 }
 
+fn find_stream(
+    source: host::EvidenceDirectory,
+    root: String,
+    cap: u64,
+    mut out: impl Write,
+) -> Result<(), Failure> {
+    use dctx::evidence::{FunctionFinder, Reason};
+    let mut finder = FunctionFinder::new(source, root);
+    let mut input = io::stdin().lock();
+    let mut line = Vec::new();
+    loop {
+        line.clear();
+        let n = Read::by_ref(&mut input)
+            .take(130)
+            .read_until(b'\n', &mut line)
+            .map_err(io_failure)?;
+        if n == 0 {
+            return Ok(());
+        }
+        if line.pop() != Some(b'\n') {
+            return Err(usage());
+        }
+        let reply = match std::str::from_utf8(&line) {
+            Ok(":reset") => {
+                finder.reset();
+                Ok(b"{\"status\":\"reset\"}\n".to_vec())
+            }
+            Ok(name) => finder.line(name, cap),
+            Err(_) => Err(Reason::Invalid),
+        };
+        let bytes = reply.unwrap_or_else(|reason| Reply::refusal(None, reason, cap).bytes);
+        if bytes.is_empty() || bytes.len() as u64 > cap {
+            return Err(usage());
+        }
+        out.write_all(&bytes)
+            .and_then(|()| out.flush())
+            .map_err(io_failure)?;
+    }
+}
+
 pub(crate) fn run(args: &[String]) -> Result<(), Failure> {
     if args == ["--help"] {
         print!("{HELP}");
@@ -195,6 +240,9 @@ pub(crate) fn run(args: &[String]) -> Result<(), Failure> {
     } = parse(args)?;
     let mut out = io::stdout().lock();
     let mut directory = host::EvidenceDirectory::open(&source);
+    if let Input::Finder(root) = input {
+        return find_stream(directory, root, cap.unwrap_or(8192), out);
+    }
     if let Input::Find(dir, name) = input {
         let found = dctx::evidence::find_function(&mut directory, &dir, &name, cap.unwrap_or(8192))
             .map_err(|r| {
@@ -239,7 +287,7 @@ pub(crate) fn run(args: &[String]) -> Result<(), Failure> {
             }
             engine.request(&line)
         }
-        Input::Stream | Input::Find(..) => return Err(usage()),
+        Input::Stream | Input::Find(..) | Input::Finder(_) => return Err(usage()),
     };
     if excerpt {
         if reply.reason.is_none() {
