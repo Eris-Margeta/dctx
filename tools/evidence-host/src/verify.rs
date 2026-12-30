@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// SPDX-FileCopyrightText: 2026 Eris Margeta
+// SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali
 //! Verify the supported v1 full-frame profile against an independent manifest walk.
 
 use std::collections::{BTreeMap, BTreeSet};

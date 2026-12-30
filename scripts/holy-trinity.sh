@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
-# SPDX-FileCopyrightText: 2026 Eris Margeta
+# SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali
 # Run the official CLI against this checkout. Only --prepare fetches tool sources.
 set -euo pipefail
 cd "$(dirname "$0")/.."

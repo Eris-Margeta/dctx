@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// SPDX-FileCopyrightText: 2026 Eris Margeta
+// SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali
 // apps/dctx-desktop/src/settings-manager.ts
 //
 // Settings Manager - Handles loading, saving, and syncing desktop settings with backend

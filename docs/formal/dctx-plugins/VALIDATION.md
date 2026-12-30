@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # Plugin model validation report
 
 Observed remote TLC results for the models and configurations in this directory.

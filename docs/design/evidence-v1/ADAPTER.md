@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # Optional orchestration adapter
 
 **Proposed external integration profile for [evidence v1](README.md).** Keep the host-specific implementation in a separate package or consumer repository. The public library and CLI must build, test and operate with this package absent. A developer can supply an ordinary local folder and receive exactly the same evidence semantics. The adapter does not replace the host's decision maker, persistent store or audit log.

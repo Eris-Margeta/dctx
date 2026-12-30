@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# SPDX-FileCopyrightText: 2026 Eris Margeta
+# SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali
 """Offline regressions: evidence equivalence, accounting, reproducibility, bounds."""
 import copy
 import json

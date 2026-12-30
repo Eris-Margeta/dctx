@@ -20,8 +20,8 @@ ROOT = Path(__file__).resolve().parents[2]
 MAP_GUIDE = "docs/guides/MAP-MODE.md"
 SCOPES = "docs/SCOPES.md"
 PARENTS = (
-    ("Linux / other Unix (XDG_CACHE_HOME set and nonempty)", PurePosixPath("$XDG_CACHE_HOME/dctx/v2")),
-    ("Linux / other Unix (XDG_CACHE_HOME unset or empty)", PurePosixPath("$HOME/.cache/dctx/v2")),
+    ("Linux (XDG_CACHE_HOME set and nonempty)", PurePosixPath("$XDG_CACHE_HOME/dctx/v2")),
+    ("Linux (XDG_CACHE_HOME unset or empty)", PurePosixPath("$HOME/.cache/dctx/v2")),
     ("macOS", PurePosixPath("$HOME/Library/Caches/dctx/v2")),
 )
 OVERRIDE = PurePosixPath("/path/to/dctx-cache")

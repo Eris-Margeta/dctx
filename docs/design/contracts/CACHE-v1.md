@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # Cache lifecycle contract v1
 
 Status: current design reference. Lifecycle and ledger sketch v1, managed directory namespace v2. Ownership and expiry use dctx manifests, leases, TTL and file metadata; the core never reads `.git/` or spawns Git.

@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: Apache-2.0
-# SPDX-FileCopyrightText: 2026 Eris Margeta
+# SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali
 set -eu
 
 here=$(cd "$(dirname "$0")" && pwd)

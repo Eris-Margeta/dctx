@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # Bend 2 evidence predictions
 
 This is the executable-model leg of [Holy Trinity Testing](https://github.com/Eris-Margeta/holy-trinity-testing).

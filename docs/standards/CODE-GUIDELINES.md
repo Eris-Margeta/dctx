@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # Code guidelines
 
 These conventions apply to first-party dctx contributions. See the
@@ -18,5 +18,5 @@ Run the checks in [TESTING.md](../TESTING.md). New dependencies need a clear rea
 version and feature scope, license inventory and review of native or unsafe code.
 Preserve compatibility fixtures when changing formats or replacing implementations.
 
-All first-party contributions are Apache-2.0, copyright Eris Margeta; see
+All first-party contributions are Apache-2.0, copyright Eris Margeta Kurdali; see
 [CONTRIBUTING.md](../../CONTRIBUTING.md) for contributor sign-off requirements.

@@ -1,7 +1,7 @@
 Historical design record; superseded by [the current documentation](../../SPEC.md).
 
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # D3 compatibility obligations
 
 DX-D3-01 froze legacy behaviour as fixed bytes and facts (D3-LEGACY-REMOVAL.md §3 and §5 packet D3-01; ARCHITECTURE-PROPOSAL.md row DX-D3). DX-D3-08b deletes the core IO wrappers and their exports under the PA decision in decision 114, after D3-02 codec, D3-03b renderer, D3-04c CLI and D3-07a/b test migration. The fixed compatibility fixtures remain the oracle.

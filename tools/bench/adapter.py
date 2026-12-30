@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# SPDX-FileCopyrightText: 2026 Eris Margeta
+# SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali
 """Owner implementation boundary. The offline CLI never imports a provider SDK.
 
 Implement these protocols separately to run the preregistered experiment. Do not

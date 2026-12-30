@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # Optional sealed evidence host
 
 `dctx-evidence-host` is a local Rust library in a separate workspace. It uses the public `dctx::evidence` API with `evidence` and `syntax-rust` enabled. The ordinary facade and CLI have no dependency on this package. The package implements a narrow [orchestration profile](../../docs/design/evidence-v1/ADAPTER.md) over immutable in-memory inputs and a synchronous trusted consumer.

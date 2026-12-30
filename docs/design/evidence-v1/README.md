@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # Evidence packets for dctx
 
 **Target contract, revision 1.** See the [source guide](../../EVIDENCE.md) for the subset implemented in this checkout. The design includes capabilities and performance gates beyond the current executable. Version 1 of this proposal is independent of the product version. Existing [named context](../../CONTEXT.md), [RPC](../../protocol/README.md), pack, map and desktop behavior stay intact.

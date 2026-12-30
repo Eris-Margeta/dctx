@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// SPDX-FileCopyrightText: 2026 Eris Margeta
+// SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali
 'use strict';
 // Invoked as `node rpc` in an isolated fixture directory, on every OS.
 const { createInterface } = require('node:readline');

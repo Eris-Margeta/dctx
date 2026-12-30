@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// SPDX-FileCopyrightText: 2026 Eris Margeta
+// SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali
 //! Single-audience consent, clock checks and bounded attempt admission.
 
 use std::collections::BTreeSet;

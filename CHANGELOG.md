@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # Changelog
 
 All notable changes to dctx are recorded here. The format follows
@@ -9,7 +9,7 @@ All notable changes to dctx are recorded here. The format follows
 For current functionality and limitations, see the [README](README.md).
 Historical entries describe the behavior and support scope of that release.
 Current licensing: all first-party code and documentation, including the desktop app
-and planned GPUI rebuild, are Apache-2.0, copyright Eris Margeta. Historical license
+and planned GPUI rebuild, are Apache-2.0, copyright Eris Margeta Kurdali. Historical license
 and distribution plans below do not describe the current release.
 
 ## [Unreleased]

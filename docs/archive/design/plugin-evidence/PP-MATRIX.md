@@ -1,7 +1,7 @@
 Historical design record; superseded by [the current documentation](../../../guides/PLUGINS.md).
 
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # PP1–PP10: PL-V acceptance scout
 
 2026-10-17 · PL-Vs · source inspection only; no Cargo, model checker, network or native experiment ran in this packet.

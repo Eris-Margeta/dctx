@@ -1,7 +1,7 @@
 Historical design record; superseded by [the current documentation](../TESTING.md).
 
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # Code quality review: initial improvements
 
 Measured on a Linux build host, 2026-10-22. The review completed an initial subset of improvements;

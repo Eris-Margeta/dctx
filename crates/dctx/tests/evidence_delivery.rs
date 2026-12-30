@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// SPDX-FileCopyrightText: 2026 Eris Margeta
+// SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali
 //! Real packet transfer, validation, expiry and reset through the public host API.
 #![cfg(feature = "evidence")]
 #![forbid(unsafe_code)]

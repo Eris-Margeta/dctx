@@ -1,10 +1,10 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # Changelog - dctx Desktop
 
 All notable changes to the desktop application will be documented in this file.
 
-**Current license: Apache-2.0. Copyright Eris Margeta.** This covers the desktop
+**Current license: Apache-2.0. Copyright Eris Margeta Kurdali.** This covers the desktop
 app and planned GPUI rebuild. The app is free; historical entries below record
 earlier licensing and pricing and are not current terms. See [LICENSE](LICENSE).
 

@@ -1,7 +1,7 @@
 Historical design record; superseded by [the current documentation](../../../guides/PLUGINS.md).
 
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # Candidate recipe R1: raw-byte root .gitignore staging
 
 PL-R · 2026-10-16 · PLUGINS §6.3 and PL-C git.add-ignore/admin contract.

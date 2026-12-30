@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # ADR-001: System Architecture, Configuration Hierarchy & State Management
 
 > Historical design record. See [current platform support](START.md) for maintained targets.

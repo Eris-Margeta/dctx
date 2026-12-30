@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # Deploying the dctx website and playground
 
 For the operator. Nothing here runs automatically. `$DEPLOY` is the SSH target of the Dokploy host

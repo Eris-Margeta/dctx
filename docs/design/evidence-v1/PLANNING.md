@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # Evidence and packet selection
 
 **Target for [evidence v1](README.md).** A packet answers a finite question over a named projection. It can certify which witnesses it contains under a declared rule. It cannot certify that an arbitrary program is correct, that every relevant question was asked or that an agent understood the result.

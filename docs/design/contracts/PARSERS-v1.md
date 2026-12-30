@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # Parser and precision contract v1
 
 Status: current design reference. Bounded extraction and independent edge-confidence labels. This is a design contract; use the current language registry and CLI help for implemented coverage.

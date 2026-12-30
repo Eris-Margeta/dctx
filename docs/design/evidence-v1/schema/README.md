@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # Evidence v1 wire schema
 
 [Draft 2020-12 schema](evidence-v1.schema.json) for the current [evidence protocol](../PROTOCOL.md). Use `#/$defs/requestFrame` for request frames, `#/$defs/replyFrame` for replies, or the document root when accepting either direction. The schema covers packet requests, successful packets, blockers, errors, and the `hello` and `close` controls.

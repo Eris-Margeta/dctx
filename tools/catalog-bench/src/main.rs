@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// SPDX-FileCopyrightText: 2026 Eris Margeta
+// SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali
 //! Linux benchmark CLI. Outputs one key=value per line for reproducible capture.
 
 use catalog_bench::{

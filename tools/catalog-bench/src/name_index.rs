@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// SPDX-FileCopyrightText: 2026 Eris Margeta
+// SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali
 //! Mmap token dictionary and delta-varint file/token postings.
 use crate::Entry;
 use crate::format::{invalid, number, put, token_byte};

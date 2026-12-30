@@ -1,7 +1,7 @@
 Historical design record; superseded by [the current documentation](../../design/PRODUCT-CONTRACTS.md).
 
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # dctx product contracts
 
 DX-A0b · contract revision 1 · 2026-10-16.

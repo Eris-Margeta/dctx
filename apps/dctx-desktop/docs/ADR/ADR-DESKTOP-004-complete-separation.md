@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # ADR-DESKTOP-004: Complete Separation of CLI and Desktop Cache/Config
 
 **Date:** 2026-02-04

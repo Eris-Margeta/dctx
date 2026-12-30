@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-# SPDX-FileCopyrightText: 2026 Eris Margeta
+# SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali
 """Exercise the local evidence CLI on the pinned synthetic scale_v1 recipe.
 
 Default: 16 files, one block, three samples per state. Use --smoke for one

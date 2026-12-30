@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # dctx product contracts
 
 Status: current design reference. The [specification](../SPEC.md) distinguishes
@@ -54,6 +54,6 @@ delivery. It includes a staged acceptance plan and does not change shipped APIs.
 
 ## Licensing and desktop direction
 
-All first-party dctx code and documentation are Apache-2.0, copyright Eris Margeta.
+All first-party dctx code and documentation are Apache-2.0, copyright Eris Margeta Kurdali.
 This includes the current Tauri desktop and the planned GPUI rebuild. The desktop
 is free; organizations can fund [maintenance](../../MAINTENANCE.md).

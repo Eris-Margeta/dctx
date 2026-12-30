@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # DCX-PERFCI-01 — performance CI and flaky-test audit
 
 Started: 7 November 2026; validation continued on 8 November. Engine revision:

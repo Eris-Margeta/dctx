@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # Benchmark protocol: whole agent tasks and the template effect
 
 Status: proposed owner-run experiment, 7 November 2026. This is a protocol and

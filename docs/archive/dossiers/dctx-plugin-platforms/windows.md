@@ -1,7 +1,7 @@
 Historical design record; superseded by [the current documentation](../../../guides/PLUGINS.md).
 
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # Windows confinement profile
 
 PL-R · 2026-10-16 · DX-PLUGIN §4.2 and PL-C S-ADMISSION/PP4.

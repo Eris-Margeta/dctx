@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # Implementation and acceptance plan
 
 **Target for [evidence v1](README.md).** Every gate below is prospective. No performance number here is a reported result. A stage may ship behind an opt-in capability only after its own prerequisites pass. Preserve the existing CLI until the separate default-change gate. A passing fixture oracle certifies neither the engine nor a production deployment.

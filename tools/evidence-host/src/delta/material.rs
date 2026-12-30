@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// SPDX-FileCopyrightText: 2026 Eris Margeta
+// SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali
 //! Validate bounded batch identities and independently recompute the staged manifest.
 
 use std::collections::{BTreeMap, BTreeSet};

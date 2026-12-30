@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # Holy Trinity Testing for evidence
 
 The [official Holy Trinity Testing CLI](https://github.com/Eris-Margeta/holy-trinity-testing/tree/1cbb903e994a0270ff1692e81ae54a35c1005b30/packages/cli)

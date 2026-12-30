@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// SPDX-FileCopyrightText: 2026 Eris Margeta
+// SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali
 // The npm registry refused the unscoped name "dctx" (too similar to existing packages), and the
 // publish order depends on these pins: every package is @tejl/..., all at one version.
 'use strict';

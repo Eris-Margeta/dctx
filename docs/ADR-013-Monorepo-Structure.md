@@ -1,11 +1,11 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # ADR-013: Monorepo Structure
 
 **Date:** 2026-01-25
 **Status:** superseded — historical design and implementation record.
 
-The monorepo layout remains current. Desktop pricing, direct-core integration and unified-version examples below are historical; the free desktop and planned GPUI rebuild are Apache-2.0, copyright Eris Margeta. See [product contracts](design/PRODUCT-CONTRACTS.md) and [maintenance](../MAINTENANCE.md).
+The monorepo layout remains current. Desktop pricing, direct-core integration and unified-version examples below are historical; the free desktop and planned GPUI rebuild are Apache-2.0, copyright Eris Margeta Kurdali. See [product contracts](design/PRODUCT-CONTRACTS.md) and [maintenance](../MAINTENANCE.md).
 
 ---
 
@@ -120,7 +120,7 @@ dctx/
 
 ### Licensing Model
 
-**Everything is Apache-2.0** for all first-party code and documentation. Copyright holder: Eris Margeta.
+**Everything is Apache-2.0** for all first-party code and documentation. Copyright holder: Eris Margeta Kurdali.
 - `crates/dctx-core/` - Core library
 - `crates/dctx-cli/` - CLI with ALL features
 - `bindings/dctx-py/` - Python bindings (future)

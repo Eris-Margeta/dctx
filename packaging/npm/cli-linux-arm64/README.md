@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # @tejl/dctx-linux-arm64
 
 Native linux-arm64 binary for [@tejl/dctx](https://www.npmjs.com/package/@tejl/dctx).

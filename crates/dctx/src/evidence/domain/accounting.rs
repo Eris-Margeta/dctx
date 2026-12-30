@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// SPDX-FileCopyrightText: 2026 Eris Margeta
+// SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali
 //! Provider-neutral usage normalization and exact, basis-specific cost accounting.
 
 use std::{collections::BTreeMap, num::NonZeroU64};

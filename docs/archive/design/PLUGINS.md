@@ -1,7 +1,7 @@
 Historical design record; superseded by [the current documentation](../../design/PLUGINS.md).
 
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # dctx plugins: architecture and API
 
 DX-PLUGIN · 2026-10-16 · Design only; no implementation or release authorization.

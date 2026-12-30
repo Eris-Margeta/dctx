@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
-# SPDX-FileCopyrightText: 2026 Eris Margeta
+# SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali
 # Signing/verification jobs run on Linux x86_64. Pin both version and downloaded bytes.
 set -euo pipefail
 umask 022

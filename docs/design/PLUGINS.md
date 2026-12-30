@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # dctx plugins: architecture and API
 
 Status: current design reference. See the [user guide](../guides/PLUGINS.md) for
@@ -52,4 +52,4 @@ staging. The core does not spawn Git or use Git object identities. The
 A bundled exception must be reported explicitly; it does not authorize an
 independently installed override or imply native confinement.
 
-All first-party plugins use Apache-2.0, copyright Eris Margeta, like the host.
+All first-party plugins use Apache-2.0, copyright Eris Margeta Kurdali, like the host.

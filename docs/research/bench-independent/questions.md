@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # Independent benchmark: question set and protocol (protocol v1)
 
 Written on 31 October 2026, before the v1.0.0 tag exists, so before anyone knows which repos the seed will pick. Nothing

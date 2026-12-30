@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # Independent benchmark (protocol v1)
 
 This benchmark uses a protocol the dctx team did not tune. The repos are picked by seed, the gold comes from language

@@ -3,7 +3,7 @@
 # Fails unless every workspace member's Cargo.toml declares `license = "Apache-2.0"` in [package], or inherits it with
 # `license.workspace = true` (or `license = { workspace = true }`) while [workspace.package] sets `license = "Apache-2.0"`.
 # Also fails unless LICENSE (the Apache License, Version 2.0 text) and a non-empty NOTICE exist at the root.
-# Desktop application TS/JS/CSS/HTML sources must carry Apache-2.0 and Eris Margeta headers.
+# Desktop application TS/JS/CSS/HTML sources must carry Apache-2.0 and Eris Margeta Kurdali headers.
 # Test trees, generated output and third-party dependencies are outside this source-header check.
 # Members come from [workspace] members/exclude of the root Cargo.toml; a root [package] is checked as well. No cargo needed.
 set -eu
@@ -69,6 +69,12 @@ done
 if [ ! -s LICENSE ]; then bad "LICENSE missing or empty"
 elif ! grep -q 'Apache License' LICENSE || ! grep -q 'Version 2\.0' LICENSE; then bad "LICENSE is not the Apache License, Version 2.0"; fi
 [ -s NOTICE ] || bad "NOTICE missing or empty"
+grep -Fxq 'Copyright 2026 Eris Margeta Kurdali <eris.margeta@gmail.com>' NOTICE ||
+  bad "NOTICE must identify the personal copyright holder and licensing contact"
+for package in packages/go packages/python packaging/npm/dctx packaging/npm/cli-*; do
+  cmp -s LICENSE "$package/LICENSE" || bad "$package/LICENSE differs from the Apache license"
+  cmp -s NOTICE "$package/NOTICE" || bad "$package/NOTICE differs from the root notice"
+done
 
 # Restrict traversal to first-party application sources. Keep HTML's doctype first;
 # both SPDX fields must appear in the first eight lines in the language's comment form.
@@ -92,8 +98,8 @@ for source in ${sources[@]+"${sources[@]}"}; do
   if ! grep -Eq "^${prefix}SPDX-License-Identifier: Apache-2\.0${suffix}$" <<< "$header"; then
     bad "$source: missing Apache-2.0 SPDX source header"
   fi
-  if ! grep -Eq "^${prefix}SPDX-FileCopyrightText: [0-9]{4} Eris Margeta${suffix}$" <<< "$header"; then
-    bad "$source: missing Eris Margeta copyright header"
+  if ! grep -Eq "^${prefix}SPDX-FileCopyrightText: [0-9]{4} Eris Margeta Kurdali${suffix}$" <<< "$header"; then
+    bad "$source: missing Eris Margeta Kurdali copyright header"
   fi
 done
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-# SPDX-FileCopyrightText: 2026 Eris Margeta
+# SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali
 """Run separate first/warm processes, capture evidence, and delete every catalog.
 
 Only scratch and the supplied report (both inside the worktree) are written.

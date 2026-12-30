@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// SPDX-FileCopyrightText: 2026 Eris Margeta
+// SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali
 import { connect, cacheBinaryPath, resolveBinary } from '../dctx/src/index.js';
 import type { Client, Id, OperationResponse, Request, Response, Verb } from '../dctx/src/index.js';
 

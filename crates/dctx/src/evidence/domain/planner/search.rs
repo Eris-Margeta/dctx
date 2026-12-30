@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// SPDX-FileCopyrightText: 2026 Eris Margeta
+// SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali
 //! Enumerate, fully measure and rank prerequisite-closed selections.
 
 use super::compile::{BitSet, Prepared};

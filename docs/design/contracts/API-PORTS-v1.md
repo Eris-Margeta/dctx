@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # Facade, ports and wire contract v1
 
 Status: current design reference. One library boundary serves all surfaces. API sketch v1, JSON protocol v2 and proposed C ABI v1 are independent version axes.

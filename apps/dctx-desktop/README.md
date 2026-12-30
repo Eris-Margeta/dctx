@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # dctx Desktop
 
 > **Cross-platform GUI for dctx - Deterministic Evidence and Context Engine**
@@ -13,7 +13,7 @@
 ## About
 
 dctx Desktop is a modern, cross-platform GUI application for generating AI-ready context snapshots from your codebase. Built with **Tauri 2.0** and powered through `dctx-desktop-api` and the shared `dctx` facade. The planned GPUI
-rebuild will also use Apache-2.0. Copyright Eris Margeta.
+rebuild will also use Apache-2.0. Copyright Eris Margeta Kurdali.
 
 ### Why Desktop?
 

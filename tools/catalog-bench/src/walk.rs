@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// SPDX-FileCopyrightText: 2026 Eris Margeta
+// SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali
 //! Parallel ignore-aware traversal. No regular source file is opened.
 
 use crate::{Entry, Metadata, Tier};

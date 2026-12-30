@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# SPDX-FileCopyrightText: 2026 Eris Margeta
+# SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali
 """Check the staged website on a local URL. Live playground checks are opt-in.
 
 Usage: python tools/website/browser/e2e.py BASE [frontpage,motion,reduced,nojs,search]

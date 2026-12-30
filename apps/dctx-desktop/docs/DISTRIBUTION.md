@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # Desktop distribution
 
-The desktop app is free and open source under Apache-2.0, copyright Eris Margeta.
+The desktop app is free and open source under Apache-2.0, copyright Eris Margeta Kurdali.
 The current Tauri preview and planned GPUI rebuild use the same project license.
 See [LICENSE](../LICENSE) and the root [NOTICE](../../../NOTICE).
 

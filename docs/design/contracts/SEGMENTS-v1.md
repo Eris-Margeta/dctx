@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # Segment and manifest format contract v1
 
 Status: current design reference. Immutable segment and manifest design. Binary format versions evolve independently of product releases.

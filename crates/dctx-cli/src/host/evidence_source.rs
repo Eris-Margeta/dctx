@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// SPDX-FileCopyrightText: 2026 Eris Margeta
+// SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali
 //! One opened project per stream. Query only the invoked file's ancestor policy.
 //! An unreadable rule cannot be silently reinterpreted as an empty exclusion list.
 

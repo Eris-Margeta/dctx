@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # Views, incremental work and storage
 
 **Target for [evidence v1](README.md).** One answer has one declared source boundary and one effective authority. Work, storage and confidence are bounded independently. A cache miss can change latency or cause a typed refusal. It must never give an old fact a new meaning.

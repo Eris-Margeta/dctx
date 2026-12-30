@@ -1,7 +1,7 @@
 Historical design record; superseded by [the current documentation](../../../guides/PLUGINS.md).
 
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # Resource and executable binding
 
 PL-R · 2026-10-16 · PL-C S-FILE, S-ADMISSION, S-PRIVACY and PP2/PP4/PP10.

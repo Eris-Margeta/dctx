@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # The dctx Context Management Specification
 
 Version 1.0 · draft 2 · 21.10.2026 · Apache-2.0 · measured against
@@ -782,7 +782,7 @@ the code, without becoming a memory product.
 
 ## 27. Dependencies and build profiles
 
-All first-party code and documentation are Apache-2.0, copyright Eris Margeta,
+All first-party code and documentation are Apache-2.0, copyright Eris Margeta Kurdali,
 including the desktop app and planned GPUI rebuild. This section records build
 engineering goals, not an edition, license tier or certification of suitability.
 The current dependency inventories are [THIRD_PARTY.md](../THIRD_PARTY.md) and

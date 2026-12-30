@@ -39,8 +39,8 @@ Set `DCTX_CACHE_DIR` to an absolute cache parent path. For example, with `DCTX_C
 
 | Platform | Cache parent | Active cache directory (1.3) | Active ledger (1.3) |
 | --- | --- | --- | --- |
-| Linux / other Unix (`XDG_CACHE_HOME` set and nonempty) | `$XDG_CACHE_HOME/dctx/v2` | `$XDG_CACHE_HOME/dctx/v2/1.3` | `$XDG_CACHE_HOME/dctx/v2/1.3/ledger.v1` |
-| Linux / other Unix (`XDG_CACHE_HOME` unset or empty) | `$HOME/.cache/dctx/v2` | `$HOME/.cache/dctx/v2/1.3` | `$HOME/.cache/dctx/v2/1.3/ledger.v1` |
+| Linux (`XDG_CACHE_HOME` set and nonempty) | `$XDG_CACHE_HOME/dctx/v2` | `$XDG_CACHE_HOME/dctx/v2/1.3` | `$XDG_CACHE_HOME/dctx/v2/1.3/ledger.v1` |
+| Linux (`XDG_CACHE_HOME` unset or empty) | `$HOME/.cache/dctx/v2` | `$HOME/.cache/dctx/v2/1.3` | `$HOME/.cache/dctx/v2/1.3/ledger.v1` |
 | macOS | `$HOME/Library/Caches/dctx/v2` | `$HOME/Library/Caches/dctx/v2/1.3` | `$HOME/Library/Caches/dctx/v2/1.3/ledger.v1` |
 
 The `v2` parent is the existing cache-container name; the next directory selects the engine family. All normal CLI cache readers, writers, policy, ledger, auto-clean and cache commands use the selected namespace. Explicit Rust host APIs that accept a cache root continue to use the exact root supplied by that host; custom hosts must supply an isolated engine namespace themselves.

@@ -1,7 +1,7 @@
 Historical design record; superseded by [the current documentation](../../../BENCHMARK-20261030.md).
 
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # BENCH-01a: dctx vs Trail-Code, 2026-10-22
 
 Status: **ESC — incomplete paired benchmark.** Trail completed the root build and returned lookup outputs in this run; dctx's immutable release cannot build this snapshot under its compiled source-content ceiling. This is an observed functional advantage for Trail on the supplied root, with exact selected coverage and answer quality still unqualified. A failed scan returning zero bytes is not a token-efficiency win. Graphify belongs to BENCH-01b and was not run.

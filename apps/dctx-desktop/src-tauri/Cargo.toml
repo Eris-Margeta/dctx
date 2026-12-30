@@ -2,7 +2,7 @@
 name = "dctx-desktop"
 version = "0.11.0"
 description = "dctx Desktop - Desktop interface to the Deterministic Evidence and Context Engine"
-authors = ["Eris Margeta <eris.margeta@gmail.com>"]
+authors = ["Eris Margeta Kurdali <eris.margeta@gmail.com>"]
 edition = "2021"
 publish = false
 license.workspace = true

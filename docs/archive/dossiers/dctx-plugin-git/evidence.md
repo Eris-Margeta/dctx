@@ -1,7 +1,7 @@
 Historical design record; superseded by [the current documentation](../../../guides/PLUGINS.md).
 
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # Git qualification evidence plan
 
 PL-R · 2026-10-16 · PLUGINS §6.4, PL-C PP2/PP4/PP9/PP10.

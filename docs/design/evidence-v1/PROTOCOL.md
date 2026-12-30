@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
+<!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # Evidence API and receiver protocol
 
 **Proposed surface for [evidence v1](README.md).** Keep the [engine boundary](../../PHILOSOPHY.md). One implementation owns authorization, pinning, claims, rendering, sizing, cursor validation and delivery state. Existing commands, RPC v1 and wrapper goldens are unchanged. The new surface is opt-in. The commands below are interface examples for a future build.

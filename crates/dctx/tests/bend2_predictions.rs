@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// SPDX-FileCopyrightText: 2026 Eris Margeta
+// SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali
 //! Replay the Bend 2 prediction table through the public evidence APIs.
 #![cfg(feature = "evidence")]
 #![forbid(unsafe_code)]
