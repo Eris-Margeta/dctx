@@ -1,0 +1,6 @@
+# Generated timing samples contain hundreds of thousands of array cells.
+# Index the reports, scripts, schemas and tests. The raw data and its site
+# copies remain available to the benchmark tools and as explicit file inputs.
+docs/research/finder-v1/*.json
+docs/research/real-v1/*.json
+website/benchmarks/samples/*.json

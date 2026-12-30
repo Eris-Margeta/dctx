@@ -77,7 +77,7 @@ impl Lifecycle {
             return Err(CacheError::DiskFull);
         }
         if need > 0 && !self.admission_allows(need) {
-            return Err(self.limit(need));
+            return Err(self.limit(need, None));
         }
         let mut charged: BTreeMap<(super::RootId, ChargeClass), u64> = BTreeMap::new();
         for (_, root, kind, bytes) in &copies {
@@ -89,7 +89,7 @@ impl Lifecycle {
         }
         for ((root, class), bytes) in charged {
             if !self.ceiling_allows(root, class, bytes) {
-                return Err(self.limit(bytes));
+                return Err(self.limit(bytes, Some((root, class))));
             }
         }
         if self.object_bytes(id) != Some(born) {

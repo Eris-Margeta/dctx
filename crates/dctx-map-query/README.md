@@ -80,8 +80,12 @@ The landed APIs impose these limits:
 - Model read records allow at most a 400-line location span. Larger nodes are
   served in explicit windows with continuation commands.
 
-`tests/recall.toml` contains 30 hand-written questions with fixed expected ids
-from this workspace. The repository integration test indexes the workspace,
+`tests/recall.toml` contains 50 hand-written questions with fixed expected ids
+from this workspace. The repository integration test copies tracked files and
+applies the same project policy as ordinary indexing. The root `.dctxignore`
+excludes per-trial JSON in the two benchmark data directories and their
+published copies. The reports, schemas, tests and benchmark scripts remain
+in scope. The test
 checks that each expected definition exists, reports recall@10 and full-index
 and prepared-query p95 timings, and checks that an unchanged refresh reparses
 and rewrites nothing. The competing file set grows, so set `DCTX_MAP_RECALL=1`
@@ -101,7 +105,7 @@ remote test commands use the test profile; release timing targets require a
 separate optimized run. Source-byte counters apply to FileSource IO; Git may
 perform its own reads when computing revision and dirty metadata.
 
-Final VM test-profile evidence: repository recall 29/30, reopened query p95
+Historical VM test-profile evidence: repository recall 29/30, reopened query p95
 72.5 ms; the 500-file fixture had p95 58.8 ms, zero warm content reads and zero
 reindexes. Its one-file update took 263 ms; the 5k-file pre-filter took 126 ms.
 These unoptimized, shared-VM measurements do **not** establish the 30/50/20 ms

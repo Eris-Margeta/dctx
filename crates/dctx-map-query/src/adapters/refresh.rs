@@ -47,10 +47,22 @@ impl Index {
             return Ok(self.fresh_report(snapshot, started));
         }
         self.writing = true;
-        self.persist()?;
-        self.apply_snapshot(snapshot, started, deadline)?;
+        if let Err(error) = self
+            .persist()
+            .and_then(|()| self.apply_snapshot(snapshot, started, deadline).map(|_| ()))
+        {
+            self.ready = false;
+            self.snapshot = None;
+            return Err(error);
+        }
         self.writing = false;
-        self.persist()?;
+        // apply_snapshot has built a usable graph, but a disk-backed reader
+        // must never see it as committed if the final publication failed.
+        if let Err(error) = self.persist() {
+            self.ready = false;
+            self.snapshot = None;
+            return Err(error);
+        }
         Ok(&self.report)
     }
 
@@ -85,5 +97,53 @@ impl Index {
                         || old.readable != file.readable
                 })
             })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{Error, FileSource};
+    use dctx_adapter_store::{SegmentStore, StdFs, StoreError, StoreOptions};
+    use std::fmt::Write as _;
+
+    #[test]
+    fn publication_refusal_never_becomes_a_warm_hit() {
+        let project = tempfile::tempdir().unwrap();
+        let cache = tempfile::tempdir().unwrap();
+        let database = cache.path().join("test.sqlite");
+        let directory = database.with_extension("segments");
+        let source = FileSource::new(project.path()).unwrap();
+        let mut code = String::new();
+        for i in 0..400 {
+            writeln!(code, "pub fn example_{i}() {{}}").unwrap();
+        }
+        std::fs::write(project.path().join("module.rs"), code).unwrap();
+        let mut index = Index::open("test", &database).unwrap();
+        index.segments = Some(
+            SegmentStore::open(
+                StdFs::open(&directory).unwrap(),
+                StoreOptions::capped(65536),
+            )
+            .unwrap(),
+        );
+        for _ in 0..2 {
+            let error = index.refresh(&source, None).unwrap_err();
+            assert!(
+                matches!(error, Error::Segment(StoreError::CacheLimit { .. })),
+                "{error:?}"
+            );
+            assert!(!index.ready);
+            assert!(
+                !index.writing,
+                "the final publication should be the one refused"
+            );
+        }
+        drop(index);
+        let mut retry = Index::open("test", &database).unwrap();
+        assert!(!retry.ready);
+        retry.refresh(&source, None).unwrap();
+        drop(retry);
+        assert!(Index::open("test", &database).unwrap().ready);
     }
 }

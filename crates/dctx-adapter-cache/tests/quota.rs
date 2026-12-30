@@ -155,15 +155,36 @@ fn root_ceilings_sit_inside_the_global_cap() {
     let other = RootId::new(2);
     life.register_root(other).expect("root");
     life.publish_view(root(), 80, &[]).expect("view");
-    assert!(life.publish_view(root(), 30, &[]).is_err());
+    assert!(matches!(
+        life.publish_view(root(), 30, &[]),
+        Err(CacheError::CacheLimit {
+            requested: 30,
+            available: 20,
+            ..
+        })
+    ));
     assert_eq!(life.admitted(), 80);
     life.insert_fact(200, &[root()])
         .expect("facts use the global pool");
     assert_eq!(life.admitted(), 280);
     life.publish_pack(root(), 40, &[]).expect("pack");
-    assert!(life.publish_pack(root(), 20, &[]).is_err());
+    assert!(matches!(
+        life.publish_pack(root(), 20, &[]),
+        Err(CacheError::CacheLimit {
+            requested: 20,
+            available: 10,
+            ..
+        })
+    ));
     life.publish_preview(root(), 30, &[]).expect("preview");
-    assert!(life.publish_preview(root(), 1, &[]).is_err());
+    assert!(matches!(
+        life.publish_preview(root(), 1, &[]),
+        Err(CacheError::CacheLimit {
+            requested: 1,
+            available: 0,
+            ..
+        })
+    ));
     let shared = life.insert_fact(50, &[root(), other]).expect("shared");
     assert_eq!(life.object_bytes(shared), Some(50));
     assert_eq!(life.admitted(), 280 + 40 + 30 + 50);
@@ -182,6 +203,29 @@ fn root_ceilings_sit_inside_the_global_cap() {
     assert_eq!(other_row.shared_bytes, 50);
     assert_eq!(other_row.exclusive_bytes, 0);
     assert!(life.p4_holds());
+}
+
+#[test]
+fn compaction_names_root_headroom_and_preserves_input() {
+    let quota = Quota::scaled(1_000).with_ceilings(100, 50, 30);
+    let mut life = Lifecycle::new(quota).expect("quota");
+    life.register_root(root()).expect("root");
+    let segment = life
+        .insert_segment(100, 500_000, &[root()])
+        .expect("segment");
+    life.publish_view(root(), 80, &[segment]).expect("view");
+
+    assert!(matches!(
+        life.compact_segment(segment),
+        Err(CacheError::CacheLimit {
+            requested: 80,
+            available: 20,
+            ..
+        })
+    ));
+    assert_eq!(life.object_bytes(segment), Some(100));
+    assert_eq!(life.admitted(), 180);
+    assert!(life.p3_holds() && life.p4_holds());
 }
 
 #[test]

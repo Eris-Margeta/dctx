@@ -15,7 +15,6 @@ use dctx_map_segment::{
     Completion, Coverage, DeclarationDraft, DeclarationKind, FactDraft, Language, NodeDraft,
     SegmentBuilder, SummarySource, ViewKeyDraft, decode,
 };
-use dctx_ports::Cache;
 use std::path::Path;
 use std::sync::{Mutex, MutexGuard};
 
@@ -23,6 +22,7 @@ use std::sync::{Mutex, MutexGuard};
 pub(crate) type Segments = SegmentStore<StoreFs>;
 
 const BATCH: usize = 8_000_000;
+const STORE_CAP: u64 = 512 * 1024 * 1024;
 
 /// Root id accepted by the segment store. Empty and `.git` become `place`.
 pub(super) fn root_id(place: &str) -> String {
@@ -45,7 +45,7 @@ pub(super) fn root_id(place: &str) -> String {
 
 pub(super) fn open_store(directory: &Path, _place: &str, _database: &Path) -> Result<Segments> {
     let fs = StoreFs::open(directory)?;
-    let store = SegmentStore::open(fs, StoreOptions::capped(512 * 1024 * 1024))?;
+    let store = SegmentStore::open(fs, StoreOptions::capped(STORE_CAP))?;
     // Recovery validates the on-disk pointers even when a journal is remembered.
     store.recover()?;
     Ok(store)
@@ -67,13 +67,18 @@ pub(super) fn persist(index: &mut Index) -> Result<()> {
     index.generation = generation;
     let journal = Journal::capture(index);
     let text = serde_json::to_string(&journal)?;
+    // The journal is stored verbatim in fact summaries. Refuse an impossible
+    // generation before copying it into batches and allocating segment blobs.
+    check_generation_size(u64::try_from(text.len()).unwrap_or(u64::MAX))?;
     let facts = fact_blobs(&text, generation)?;
+    drop(text);
     let view = view_blob(index, &root, generation)?;
     let view_digest = digest_bytes(&view)?;
-    let mut admitted = view.len();
+    let view_bytes = u64::try_from(view.len()).unwrap_or(u64::MAX);
+    let mut fact_bytes = 0u64;
     let mut segments = Vec::new();
     for bytes in facts {
-        admitted += bytes.len();
+        fact_bytes = fact_bytes.saturating_add(u64::try_from(bytes.len()).unwrap_or(u64::MAX));
         segments.push(SegmentBlob {
             role: SegmentRole::Fact,
             bytes,
@@ -83,7 +88,7 @@ pub(super) fn persist(index: &mut Index) -> Result<()> {
         role: SegmentRole::View,
         bytes: view,
     });
-    admit(u64::try_from(admitted).unwrap_or(u64::MAX))?;
+    admit(fact_bytes, view_bytes)?;
     let request = PublishRequest {
         root,
         generation,
@@ -352,19 +357,48 @@ fn decode_hex(text: &str) -> Option<[u8; 32]> {
     Some(out)
 }
 
-fn admit(bytes: u64) -> Result<()> {
-    if bytes == 0 {
-        return Ok(());
+fn check_generation_size(requested: u64) -> Result<()> {
+    if requested > STORE_CAP {
+        return Err(StoreError::CacheLimit {
+            requested,
+            available: STORE_CAP,
+        }
+        .into());
     }
+    Ok(())
+}
+
+// Model one new generation. Fact segments are charged globally, the view
+// references them, and overlay state already lives inside the journal.
+// The store checks retained generations and metadata at publication time.
+fn admit(fact_bytes: u64, view_bytes: u64) -> Result<u64> {
+    check_generation_size(fact_bytes.saturating_add(view_bytes))?;
     let root = RootId::new(1);
     let mut life = Lifecycle::product_default();
     life.register_root(root)?;
-    let object = life.insert_segment(bytes, 0, &[root])?;
-    life.publish_view(root, bytes, &[object])?;
-    life.publish_overlay(root, bytes, &[object])?;
-    let reservation =
-        Cache::reserve(&mut life, bytes).map_err(|error| Error::Request(error.to_string()))?;
-    Cache::commit(&mut life, reservation, bytes)
-        .map_err(|error| Error::Request(error.to_string()))?;
-    Ok(())
+    let object = life.insert_segment(fact_bytes, 0, &[root])?;
+    life.publish_view(root, view_bytes, &[object])?;
+    Ok(life.admitted())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn charge_facts_and_view_once_and_keep_the_physical_limit() {
+        assert_eq!(admit(194, 31).unwrap(), 225);
+        assert_eq!(admit(STORE_CAP - 1, 1).unwrap(), STORE_CAP);
+        for (facts, view) in [(STORE_CAP, 1), (u64::MAX, 1)] {
+            let Err(Error::Segment(StoreError::CacheLimit {
+                requested,
+                available,
+            })) = admit(facts, view)
+            else {
+                panic!("oversized generation must fail closed");
+            };
+            assert_eq!(requested, facts.saturating_add(view));
+            assert_eq!(available, STORE_CAP);
+        }
+    }
 }

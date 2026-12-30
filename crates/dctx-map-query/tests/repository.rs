@@ -43,6 +43,33 @@ fn missing_definition_escapes_hostile_id() {
 }
 
 #[test]
+fn repository_policy_excludes_raw_samples_only_from_their_data_directories() {
+    use dctx_map_query::ports::Source;
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let project = tempfile::tempdir().unwrap();
+    let dir = project.path();
+    std::fs::copy(root.join(".dctxignore"), dir.join(".dctxignore")).unwrap();
+    let outputs = [
+        "docs/research/finder-v1",
+        "docs/research/real-v1",
+        "website/benchmarks/samples",
+    ];
+    for path in outputs {
+        std::fs::create_dir_all(dir.join(path)).unwrap();
+        std::fs::write(dir.join(path).join("result.json"), "{}").unwrap();
+        std::fs::write(dir.join(path).join("report.md"), "# Results").unwrap();
+    }
+    std::fs::write(dir.join("result.json"), "{}").unwrap();
+    let source = FileSource::new(dir).unwrap();
+    let snapshot = source.snapshot().unwrap();
+    for path in outputs {
+        assert!(snapshot.files[&format!("{path}/report.md")].readable);
+        assert!(!snapshot.files.contains_key(&format!("{path}/result.json")));
+    }
+    assert!(snapshot.files["result.json"].readable);
+}
+
+#[test]
 fn dctx_repository_recall_and_latency() {
     // The last green Intel run took about eleven minutes for this test. Leave
     // room for a cold runner and fail here, with the phase, before the job cap.

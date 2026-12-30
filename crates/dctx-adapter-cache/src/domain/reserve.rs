@@ -119,14 +119,27 @@ impl Lifecycle {
             .is_some_and(|sum| sum <= self.ceiling_for(class))
     }
 
-    pub(super) fn limit(&self, requested: u64) -> CacheError {
+    pub(super) fn limit(
+        &self,
+        requested: u64,
+        scope: Option<(super::RootId, ChargeClass)>,
+    ) -> CacheError {
+        let available = if self.legacy_frozen {
+            0
+        } else {
+            let global = self.payload_ceiling().saturating_sub(self.admitted());
+            scope
+                .filter(|(_, class)| !matches!(class, ChargeClass::Global))
+                .map_or(global, |(root, class)| {
+                    let remaining = self
+                        .ceiling_for(class)
+                        .saturating_sub(self.class_charge(root, class));
+                    global.min(remaining)
+                })
+        };
         CacheError::CacheLimit {
             requested,
-            available: if self.legacy_frozen {
-                0
-            } else {
-                self.payload_ceiling().saturating_sub(self.admitted())
-            },
+            available,
             pinned: self.pinned_bytes(),
             pending: self.pending_bytes(),
         }
@@ -172,7 +185,7 @@ impl Lifecycle {
                 && root.is_none_or(|id| life.ceiling_allows(id, class, bytes))
         };
         if !self.evict_until(protect, fits) {
-            return Err(self.limit(bytes));
+            return Err(self.limit(bytes, root.map(|id| (id, class))));
         }
         let id = self.ids.reservation;
         self.ids.reservation =
@@ -359,7 +372,7 @@ impl Lifecycle {
             });
         }
         if self.legacy_frozen {
-            return Err(self.limit(bytes));
+            return Err(self.limit(bytes, None));
         }
         if self.staged_bytes() != 0 || self.reserved_bytes() != 0 {
             return Err(CacheError::InvalidRequest {
