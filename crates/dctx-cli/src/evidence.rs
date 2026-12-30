@@ -6,18 +6,18 @@ use dctx::evidence::{Claim, EvidenceSession, Limits, PacketRequest, Reply, Strea
 use std::io::{self, BufRead, Read, Write};
 use std::path::PathBuf;
 
-const HELP: &str = "Usage: dctx evidence [--place PATH] --range FILE START END [--max-bytes N]
-       dctx evidence [--place PATH] --declaration FILE QUALIFIED_NAME [--max-bytes N]
+const HELP: &str = "Usage: dctx evidence [--place PATH] --range FILE START END [--max-bytes N] [--excerpt]
+       dctx evidence [--place PATH] --declaration FILE QUALIFIED_NAME [--max-bytes N] [--excerpt]
        dctx evidence [--place PATH] --request -
        dctx evidence [--place PATH] --stdio
 
 Return a verified JSON packet. Ranges are half-open UTF-8 byte offsets.
 Use relative file paths inside the project. Rust declarations use qualified names.
---request - reads one v1 packet request. --stdio requires a v1 hello first.
---explain reports bounded local counters on stderr for a one-shot request.
---excerpt prints only cited text for one --range or --declaration after verification.
---storage ephemeral (default) or managed retains syntax facts in the managed cache.
---cache-max-bytes N lowers the disk admission ceiling for managed storage.
+  --request - reads one v1 packet request. --stdio requires a v1 hello first.
+  --explain reports bounded local counters on stderr for a one-shot request.
+  --excerpt prints only cited text for one --range or --declaration after verification.
+  --storage ephemeral (default) or managed retains syntax facts in the managed cache.
+  --cache-max-bytes N lowers the disk admission ceiling for managed storage.
 ";
 
 enum Input {

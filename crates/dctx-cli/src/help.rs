@@ -77,9 +77,9 @@ pub fn text() -> String {
     let mut out = String::from(
         "\
 Usage: dctx <COMMAND> [OPTIONS]
-       dctx evidence --place PATH --range FILE START END [--max-bytes N]
-       dctx evidence --place PATH --declaration FILE SYMBOL [--max-bytes N]
-       dctx evidence --place PATH --request - | --stdio
+       dctx evidence [--place PATH] --range FILE START END [--max-bytes N] [--excerpt]
+       dctx evidence [--place PATH] --declaration FILE SYMBOL [--max-bytes N] [--excerpt]
+       dctx evidence [--place PATH] --request - | --stdio
        dctx pack [PATH] [--output PATH] [--clipboard] [--json]
        dctx pack [PATH] --for <TEXT> [--budget TOKENS]
        dctx map <map|find|neighbors|explain|read|skeleton|grep|hubs|path|export> [--json]

@@ -464,6 +464,7 @@ fn help_introduces_evidence_and_default_mode_leaves_no_files() {
     let text = String::from_utf8(help.stdout).expect("help text");
     assert!(text.contains("Deterministic Evidence and Context Engine"));
     assert!(text.contains("dctx evidence"));
+    assert_eq!(text.matches("[--excerpt]").count(), 2);
     response(&fixture.range("src/lib.rs", "0", "14"), 0, "ready");
 
     let project = fixture.temp.path().join("project");
