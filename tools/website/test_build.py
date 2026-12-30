@@ -85,6 +85,7 @@ class PublisherCredit(unittest.TestCase):
 
     def test_atom_and_composite_page_metadata(self):
         import datetime as dt
+        import json
         from common import AUTHOR_PROFILE, ORIGIN, iso_of
         from page_dates import inputs
         from xml.etree import ElementTree as ET
@@ -105,6 +106,12 @@ class PublisherCredit(unittest.TestCase):
                 self.assertIsNotNone(stamp.tzinfo)
                 self.assertEqual(stamp, max(dt.datetime.fromisoformat(iso_of(p).replace("Z", "+00:00"))
                                             for p in inputs(route)))
+                html = (ROOT / "website" / route.path.lstrip("/") / "index.html").read_text()
+                graph = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>',
+                                             html, re.S)[1])["@graph"]
+                for node in graph:
+                    if node["@type"] in ("WebPage", "TechArticle", "BlogPosting"):
+                        self.assertEqual(node["dateModified"], dates[0].text)
 
     def test_sitemap_tracks_only_relevant_inputs_and_requires_dates(self):
         from page_dates import lastmod
@@ -388,6 +395,39 @@ class PageScripts(unittest.TestCase):
         self.assertIn("changelog/index.html", covered)
         self.assertIn("examples/index.html", covered)
         self.assertIn("how-it-works/index.html", covered)
+
+    def test_crawler_bundle_rejects_mixed_revisions_and_stale_bytes(self):
+        import check
+        import json
+        from llms import CRAWLER_FILES
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            for name in (*CRAWLER_FILES, "build.json", "index.html"):
+                (site / name).parent.mkdir(parents=True, exist_ok=True)
+                (site / name).write_bytes((ROOT / "website" / name).read_bytes())
+            errors = []
+            check.check_revision(site, errors)
+            self.assertEqual(errors, [])
+            revision = json.loads((site / "build.json").read_text())["build_id"]
+            for name in ("llms.txt", "llms-small.txt", "llms-full.txt", "sitemap.xml", "index.html"):
+                path = site / name
+                path.write_text(path.read_text().replace(revision, "old"))
+            (site / "news/feed.xml").write_text("<feed/>")
+            check.check_revision(site, errors)
+            for name in ("llms.txt", "llms-small.txt", "llms-full.txt", "sitemap.xml", "index.html"):
+                self.assertTrue(any(e.startswith(name + ": wrong website revision") for e in errors), errors)
+            self.assertIn("news/feed.xml: bytes differ from build.json", errors)
+
+    def test_feed_and_sitemap_agree_on_news_updates(self):
+        from xml.etree import ElementTree as ET
+        site = ROOT / "website"
+        urls = ET.parse(site / "sitemap.xml").findall("{*}url")
+        modified = {u.findtext("{*}loc"): u.findtext("{*}lastmod") for u in urls}
+        entries = ET.parse(site / "news/feed.xml").findall("{*}entry")
+        self.assertEqual(len(entries), len(NEWS))
+        for item, post in zip(entries, NEWS):
+            self.assertEqual(item.findtext("{*}published")[:10], post["date"])
+            self.assertEqual(item.findtext("{*}updated"), modified[item.findtext("{*}id")])
 
     def test_every_html_page_has_build_meta_and_version_check(self):
         import json

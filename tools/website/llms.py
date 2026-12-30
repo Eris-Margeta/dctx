@@ -5,6 +5,7 @@ The three llms files are the entry points of AI evaluators: the facts block (dat
 table, then the dctx binary's own output over the documents (data/llms.json, from `capture.py --llms`)."""
 from __future__ import annotations
 
+import datetime as dt
 import hashlib
 import html
 import json
@@ -18,6 +19,7 @@ from common import (
 )
 from components import command
 from pages.news_content import NEWS
+from shell import BUILD_MARK
 
 SECURITY_EXPIRES = "2027-11-01T00:00:00.000Z"  # check.py fails when this is in the past or more than a year ahead
 AI_CRAWLERS = ["GPTBot", "ClaudeBot", "Google-Extended", "PerplexityBot", "CCBot"]
@@ -28,6 +30,9 @@ def abs_url(path: str) -> str:
 
 
 LLMS_LIMIT = {"llms-small.txt": 20_480, "llms.txt": 102_400, "llms-full.txt": 1_048_576}
+CRAWLER_FILES = (*LLMS_LIMIT, "sitemap.xml", "robots.txt", "humans.txt", "news/feed.xml",
+                 "changelog/feed.xml", "opensearch.xml", "manifest.webmanifest", ".well-known/security.txt",
+                 "assets/openapi.json", "assets/search-index.json", "assets/tejl-logo-off-black.svg")
 LLMS_SECTIONS = ["Overview", "Docs", "CLI", "Examples", "Evidence", "Project", "Optional"]
 HISTORICAL = ("CHANGELOG.md", "docs/research/")  # records of what was true then; removed commands may appear
 TIER_LINE = {"llms-small.txt": "the facts and the route table, with an outline of the start documents",
@@ -127,17 +132,18 @@ def route_table(pages: dict[str, str], routes, *, index: bool = False) -> str:
 
 
 def about(name: str) -> str:
+    from page_dates import latest_update
     cap, t = llms_capture(), tier(name)
     others = ", ".join(f"{ORIGIN}/{n}" for n in TIER_LINE if n != name)
     cmds = "; ".join("`" + " ".join(c) + "`" for c in t["commands"])
     out = ["## About this file", "",
+           f"- Website revision: {BUILD_MARK}",
+           f"- Latest page update: {latest_update()}. See {ORIGIN}/build.json and {ORIGIN}/sitemap.xml.",
            f"- Copyright © 2026 {COPYRIGHT_HOLDER}. Author profile: {AUTHOR_PROFILE}. Apache-2.0. Licensing contact <{LICENSING_CONTACT}>.",
            f"- Publisher: {PUBLISHER}. TEJL.com: https://tejl.com/; TEJL.hr: https://tejl.hr/.",
            f"- This is {name}: {TIER_LINE[name]}. The other entry points: {others}.",
-           f"- Engine: dctx {cap['version']}. Document captures are the unedited output of the dctx binary on a copy of "
-           f"the documents, recorded by {BLOB}tools/website/capture.py; the site check re-runs them and fails on any byte of drift. "
-           f"Read the pack at {ORIGIN}/llms-full.txt.",
-           f"- Docs commit: {cap['docs_commit']} ({cap['docs_date']}), the last commit that changed one of the documents.",
+           f"- Engine: dctx {cap['version']}. Captures are checked byte for byte with {BLOB}tools/website/capture.py.",
+           f"- Docs commit: {cap['docs_commit']} ({cap['docs_date']}) for the captured documents only.",
            f"- Command: {cmds}",
            f"- Document capture budget: {t['est_tokens']:,} of {t['budget']:,} estimated tokens "
            f"(ceil(2 * UTF-8 bytes / 7)), {len(t['files'])} documents."]
@@ -238,21 +244,26 @@ def llms_full(pages: dict[str, str], routes) -> str:
     return full
 
 
-def atom(title: str, self_path: str, page_path: str, entries: list[tuple[str, str, str, str, str]]) -> str:
-    """entries: (title, url, updated ISO date, summary text, html content)."""
-    updated = max(x[2] for x in entries)
+def atom(title: str, self_path: str, page_path: str, entries: list[tuple[str, str, str, str, str]],
+         modified: dict[str, str] | None = None) -> str:
+    """Entries retain the original publication day when an article changes."""
+    dates = {u: (modified or {}).get(u, d + "T00:00:00Z") for _, u, d, _, _ in entries}
+    updated = max(dates.values(), key=lambda s: dt.datetime.fromisoformat(s.replace("Z", "+00:00")))
     items = "".join(
-        f"<entry><title>{e(t)}</title><link href=\"{u}\"/><id>{u}</id><updated>{d}T00:00:00Z</updated>"
+        f"<entry><title>{e(t)}</title><link href=\"{u}\"/><id>{u}</id><published>{d}T00:00:00Z</published><updated>{dates[u]}</updated>"
         f"<summary>{e(s)}</summary>" + (f"<content type=\"html\">{e(c)}</content>" if c else "") + "</entry>\n"
         for t, u, d, s, c in entries)
     return (f'<?xml version="1.0" encoding="utf-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom"><title>{e(title)}</title>'
             f'<link href="{ORIGIN}{page_path}"/><link rel="self" href="{ORIGIN}{self_path}"/><id>{ORIGIN}{page_path}</id>'
-            f"<updated>{updated}T00:00:00Z</updated><author><name>{COPYRIGHT_HOLDER}</name><uri>{AUTHOR_PROFILE}</uri></author>\n{items}</feed>\n")
+            f"<updated>{updated}</updated><author><name>{COPYRIGHT_HOLDER}</name><uri>{AUTHOR_PROFILE}</uri></author>\n{items}</feed>\n")
 
 
 def news_feed() -> str:
+    from page_dates import lastmod
+    from routes import build_routes
+    modified = {ORIGIN + r.path: lastmod(r) for r in build_routes(NEWS) if r.kind == "post"}
     return atom("dctx news", "/news/feed.xml", "/news/",
-                [(n["title"], f"{ORIGIN}/news/{n['slug']}/", n["date"], n["summary"], "") for n in NEWS])
+                [(n["title"], f"{ORIGIN}/news/{n['slug']}/", n["date"], n["summary"], "") for n in NEWS], modified)
 
 
 def changelog_feed(releases: list[dict]) -> str:
@@ -273,12 +284,13 @@ def sitemap(routes) -> str:
         if not r.indexable:
             continue
         rows.append(f"<url><loc>{ORIGIN}{r.path}</loc><lastmod>{lastmod(r)}</lastmod></url>\n")
-    return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(rows) + "</urlset>\n"
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n' + f'<!-- dctx-build: {BUILD_MARK} -->\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(rows) + "</urlset>\n")
 
 
 def robots() -> str:
     bots = "".join(f"User-agent: {b}\nAllow: /\n\n" for b in AI_CRAWLERS)
-    return f"# dctx is a developer tool: people and AI crawlers are welcome to read it.\nUser-agent: *\nAllow: /\n\n{bots}Sitemap: {ORIGIN}/sitemap.xml\n"
+    return f"# dctx-build: {BUILD_MARK}\nUser-agent: *\nAllow: /\n\n{bots}Sitemap: {ORIGIN}/sitemap.xml\n"
 
 
 def security_txt() -> str:
@@ -297,6 +309,7 @@ Site: https://tejl.com/ and https://tejl.hr/
 Copyright: © 2026 {COPYRIGHT_HOLDER}
 License: Apache-2.0
 Licensing contact: {LICENSING_CONTACT}
+Website revision: {BUILD_MARK}
 Last update: {updated}
 Language: English
 Standards: HTML, CSS, schema.org JSON-LD, Atom, Open Graph, llms.txt, OpenAPI 3.1

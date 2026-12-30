@@ -51,9 +51,16 @@ class DeployChanged(unittest.TestCase):
         self.assertEqual(commands, [GH, ANCESTOR, DIFF])
 
     def test_ancestor_without_website_changes_skips(self):
-        result, commands = self.decide(paths="crates/example.rs\0README.md\0")
+        result, commands = self.decide(paths="crates/example.rs\0examples/library/Cargo.toml\0")
         self.assertFalse(result)
         self.assertEqual(commands, [GH, ANCESTOR, DIFF])
+
+    def test_site_inputs_trigger_checks_before_regeneration(self):
+        for path in ("README.md", "VERSION", "SECURITY.md", "MAINTENANCE.md",
+                     "tools/playground/openapi.json", "tools/playground/nginx.conf",
+                     "crates/dctx-template/templates/default.dctx_template"):
+            with self.subTest(path=path):
+                self.assertTrue(self.decide(paths=path + "\0")[0])
 
     def test_no_changes_skips(self):
         self.assertFalse(self.decide()[0])

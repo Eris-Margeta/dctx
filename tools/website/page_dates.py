@@ -78,6 +78,12 @@ def lastmod(route: Route) -> str:
     return max(stamps).isoformat()
 
 
+def latest_update() -> str:
+    """Newest indexable content timestamp, comparing instants across zones."""
+    return max((lastmod(r) for r in build_routes(NEWS) if r.indexable),
+               key=dt.datetime.fromisoformat)
+
+
 def source_dates(root: Path) -> dict[str, str]:
     def git(*args: str) -> str:
         return subprocess.check_output(["git", "-C", str(root), *args], text=True).rstrip()

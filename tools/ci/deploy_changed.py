@@ -30,9 +30,12 @@ def changed(event):
         # Missing history or an unavailable API must never hide a website update.
         return True
     return any(
-        path.startswith(("website/", "tools/website/", "docs/"))
+        path.startswith(("website/", "tools/website/", "docs/", "tools/playground/",
+                         "crates/dctx-template/templates/", "crates/dctx-core/templates/"))
         or path in {
-            "CHANGELOG.md", ".github/workflows/deploy-site.yml",
+            "CHANGELOG.md", "README.md", "VERSION", "CONTRIBUTING.md", "RELEASING.md",
+            "SECURITY.md", "TRADEMARK.md", "MAINTENANCE.md", "crates/dctx-template/src/legacy_output.rs",
+            ".github/workflows/deploy-site.yml",
             "tools/ci/deploy_changed.py", "tools/ci/test_deploy_changed.py",
         }
         for path in paths

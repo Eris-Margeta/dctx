@@ -8,7 +8,8 @@ Site: https://tejl.com/ and https://tejl.hr/
 Copyright: © 2026 Eris Margeta Kurdali
 License: Apache-2.0
 Licensing contact: eris.margeta@gmail.com
-Last update: 2026-12-30
+Website revision: 916d57d41e0d1520e4199510181f778fa3b34b73f916639e60fee9c9dc3e199d
+Last update: 2026-12-30T13:48:47+01:00
 Language: English
 Standards: HTML, CSS, schema.org JSON-LD, Atom, Open Graph, llms.txt, OpenAPI 3.1
 Components: a Python standard-library generator with Markdown, an in-house build-time syntax highlighter and Pillow for images; Geist and JetBrains Mono (SIL OFL 1.1); no frameworks, no third-party requests

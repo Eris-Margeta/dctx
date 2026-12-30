@@ -111,6 +111,11 @@ files include its description and link, without copying its historical commands.
 lines absent verbatim from the pack are added, so formatting changes and page details remain readable
 without copying the same prose twice. Search, offline and error pages are included too.
 
+All three files carry the website revision from `build.json` and the newest content timestamp
+across the indexable pages. The docs commit identifies only the inputs to the document pack.
+It can be older than a benchmark, page or sitemap edit. The engine version identifies the
+public release used for captures. Each sitemap URL retains its own modification time.
+
 `routes.llms_tiers()` defines the document capture budgets. Documents are taken in order while the
 capture stays within its estimated-token budget; the rest are named as left out. If the engine changes
 a document's bytes inside the pack, the file says so and names the documents. Those capture budgets
@@ -176,7 +181,11 @@ weighted advance widths of Geist against each fallback. Every showcase panel is 
 with JS the panels share one grid cell, so the tallest sets the height and switching steps never moves the page. With motion
 on, the steps advance every 7 s (paused on hover, focus, a hidden tab or off screen) and the lines of the shown panel brighten
 in order (never blank); with motion off or reduced motion nothing moves and every step stays one click away. Every page also carries the id of its build
-(`<meta name="dctx-build">`, a digest of every output file); `site.js` compares it with `/build.json` (fetched with
+(`<meta name="dctx-build">`). The same ID appears in all three LLM files, the sitemap XML comment,
+`robots.txt` and `humans.txt`. The generator hashes the public payload with fixed-width placeholders
+before stamping those files. It excludes `build.json` itself to avoid a circular reference.
+The `crawler_sha256` entries in `build.json` digest the final bytes after stamping.
+`site.js` compares the page ID with `/build.json` (fetched with
 `cache: 'no-store'` on load, when the tab becomes visible and every 10 minutes) and offers a reload when they differ.
 The CSS is minified at build time (`assets.minify_css`). `check.py` enforces the first-load
 budget (requests, bytes, largest asset) of every page.

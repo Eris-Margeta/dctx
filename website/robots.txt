@@ -1,4 +1,4 @@
-# dctx is a developer tool: people and AI crawlers are welcome to read it.
+# dctx-build: 916d57d41e0d1520e4199510181f778fa3b34b73f916639e60fee9c9dc3e199d
 User-agent: *
 Allow: /
 

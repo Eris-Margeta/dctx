@@ -64,7 +64,8 @@ def build(out: Path) -> int:
     import og
     import shell
     from assets import Assets, favicon_ico
-    from common import ICON, READS, ROOT, VERSION, date_of, read_bytes
+    from common import ICON, READS, ROOT, VERSION, read_bytes
+    from page_dates import latest_update
     from pages import animations, benchmarks, docs, examples, home, misc, paths, playground, reference
     from pages.news_content import NEWS
     from routes import DOCS, POLICIES, build_routes, doc_path
@@ -186,7 +187,7 @@ def build(out: Path) -> int:
     files["sitemap.xml"] = llms.sitemap(routes).encode()
     files["robots.txt"] = llms.robots().encode()
     files[".well-known/security.txt"] = llms.security_txt().encode()
-    updated = max(d for d in (date_of(r.source) for r in routes if r.source) if d)
+    updated = latest_update()
     files["humans.txt"] = llms.humans_txt(updated).encode()
     files["manifest.webmanifest"] = llms.manifest().encode()
     files["opensearch.xml"] = llms.opensearch().encode()
@@ -199,17 +200,25 @@ def build(out: Path) -> int:
         if rel.endswith((".txt", ".xml")):
             files[rel] = glyphs.plain(files[rel].decode("utf-8")).encode("utf-8")
 
+    # Include the static publisher logo in the same revision as generated assets.
+    static = {name: read_bytes("website/" + name) for name in STATIC if name != ".gitignore"}
     # build.json: what was built from what. No clock: the source digest identifies the inputs.
     digest = hashlib.sha256("".join(f"{k}\0{v}\n" for k, v in sorted(READS.items())).encode()).hexdigest()
-    # build_id: every output file (pages still carrying the mark), so a change of code, style or content
-    # gives a new id; each page carries it in <meta name="dctx-build"> and site.js compares it with build.json.
-    build_id = hashlib.sha256("".join(f"{k}\0{hashlib.sha256(v).hexdigest()}\n" for k, v in sorted(files.items())).encode()).hexdigest()
+    # Hash once with fixed-width placeholders. The manifest itself is excluded.
+    payload = files | static
+    build_id = hashlib.sha256("".join(f"{k}\0{hashlib.sha256(v).hexdigest()}\n" for k, v in sorted(payload.items())).encode()).hexdigest()
     mark = shell.BUILD_MARK.encode()
-    for rel in [r for r in files if r.endswith(".html")]:
+    stamped = {*llms.LLMS_LIMIT, "sitemap.xml", "robots.txt", "humans.txt"}
+    for rel in [r for r in files if r.endswith(".html") or r in stamped]:
+        if files[rel].count(mark) != 1:
+            raise ValueError(f"{rel} needs one unambiguous website revision")
         files[rel] = files[rel].replace(mark, build_id.encode())
+    hashes = {name: hashlib.sha256((static if name in static else files)[name]).hexdigest()
+              for name in llms.CRAWLER_FILES}
     total = sum(len(v) for v in files.values())
     files["build.json"] = (json.dumps({"version": VERSION, "build_id": build_id, "source_sha256": digest, "sources": len(READS),
-                                        "sources_updated": updated, "pages": len(pages), "files": len(files) + 1 + len(STATIC),
+                                        "sources_updated": updated[:10], "latest_page_update": updated, "crawler_sha256": hashes,
+                                        "pages": len(pages), "files": len(files) + 1 + len(STATIC),
                                         "bytes": total}, indent=1) + "\n").encode()
 
     # Write: keep the static inputs, replace everything else.

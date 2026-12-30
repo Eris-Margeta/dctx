@@ -581,7 +581,9 @@ def check_page_ld(label: str, route, static_image: str | None, nodes: dict, by_k
     page = nodes.get(page_id, {})
     expected = {"@type": "WebPage", "url": url, "name": plain_glyphs(route.title), "description": plain_glyphs(route.desc)}
     if route.indexable:
+        from page_dates import lastmod
         expected["about"] = APP
+        expected["dateModified"] = lastmod(route)
     if route.kind == "home":
         expected["mainEntity"] = APP
     else:
@@ -608,6 +610,8 @@ def check_page_ld(label: str, route, static_image: str | None, nodes: dict, by_k
             errors.append(f"{label}: JSON-LD {article_type} must identify the canonical page")
         if not static_image or article.get("image") != static_image:
             errors.append(f"{label}: JSON-LD {article_type}.image must match the static social card")
+        if route.indexable and article.get("dateModified") != expected["dateModified"]:
+            errors.append(f"{label}: JSON-LD {article_type}.dateModified must match sitemap lastmod")
         expected["mainEntity"] = {"@id": article_id}
 
     mentions = [{"@id": node["@id"]} for node in nodes.values() if node["@type"] in ("Dataset", "WebAPI")]
@@ -854,6 +858,37 @@ def check_social_manifest(site: Path, errors: list[str]) -> None:
         errors.append(str(error))
 
 
+def check_revision(site: Path, errors: list[str]) -> None:
+    """Reject mixed snapshots even if every file is independently valid."""
+    from llms import CRAWLER_FILES
+    from page_dates import latest_update
+    meta = json.loads((site / "build.json").read_text())
+    revision = meta.get("build_id", "")
+    if not re.fullmatch(r"[a-f0-9]{64}", revision):
+        errors.append("build.json: invalid website revision")
+        return
+    updated = latest_update()
+    if meta.get("latest_page_update") != updated:
+        errors.append("build.json: latest page update differs from sitemap sources")
+    hashes = meta.get("crawler_sha256", {})
+    if set(hashes) != set(CRAWLER_FILES):
+        errors.append("build.json: wrong set of crawler files")
+    for name in CRAWLER_FILES:
+        if hashlib.sha256((site / name).read_bytes()).hexdigest() != hashes.get(name):
+            errors.append(f"{name}: bytes differ from build.json")
+    for name in LLMS_LIMIT:
+        lines = (site / name).read_text().splitlines()[:16]
+        if (lines.count(f"- Website revision: {revision}") != 1
+                or not any(line.startswith(f"- Latest page update: {updated}.") for line in lines)):
+            errors.append(f"{name}: wrong website revision or content timestamp")
+    for name in ("sitemap.xml", "robots.txt", "humans.txt"):
+        if (site / name).read_text().count(revision) != 1:
+            errors.append(f"{name}: wrong website revision")
+    for page in site.rglob("*.html"):
+        if page.read_text().count(f'<meta name="dctx-build" content="{revision}">') != 1:
+            errors.append(f"{page.relative_to(site)}: wrong website revision")
+
+
 def check_site(site: Path, errors: list[str], report: dict) -> None:
     from pages.news_content import NEWS
     from routes import DOCS, POLICIES, build_routes
@@ -1079,7 +1114,7 @@ def check_site(site: Path, errors: list[str], report: dict) -> None:
               "apple-touch-icon.png", "assets/search-index.json", "assets/openapi.json", "llms-small.txt", "llms-full.txt"):
         if not (site / f).is_file():
             errors.append(f"missing {f}")
-    json.loads((site / "build.json").read_text())
+    check_revision(site, errors)
     json.loads((site / "manifest.webmanifest").read_text())
     if (site / "assets/search-index.json").stat().st_size > 300_000:
         errors.append("search-index.json > 300 KB")

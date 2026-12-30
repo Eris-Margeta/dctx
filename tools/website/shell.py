@@ -54,7 +54,7 @@ def nav_links(section: str | None) -> str:
 
 # Replaced in every page by build.py with the build id that build.json also carries; site.js compares
 # the two to offer a reload when a newer build is deployed. Same length as a SHA-256 hex digest.
-BUILD_MARK = "dctx-build-id-pending".ljust(64, "-")
+BUILD_MARK = "dctx-build-id-pending".ljust(64, "0")  # also legal inside XML comments
 
 
 def footer() -> str:
@@ -115,7 +115,9 @@ def page(route: Route, body: str, assets, *, graph: list | None = None, parents=
                "inLanguage": "en", "isPartOf": {"@id": SITE_ID}, "publisher": {"@id": ORG_ID},
                "copyrightHolder": {"@id": PERSON_ID}}
     if route.indexable:
+        from page_dates import lastmod
         webpage["about"] = {"@id": APP_ID}
+        webpage["dateModified"] = lastmod(route)
     if route.kind == "home":
         webpage["mainEntity"] = {"@id": APP_ID}
     crumbs = None
@@ -133,6 +135,8 @@ def page(route: Route, body: str, assets, *, graph: list | None = None, parents=
             case "TechArticle" | "BlogPosting":
                 if node["mainEntityOfPage"] == {"@id": webpage["@id"]}:
                     webpage["mainEntity"] = {"@id": node["@id"]}
+                    if route.indexable:
+                        node["dateModified"] = webpage["dateModified"]
                 node.update(url=url, about={"@id": APP_ID}, isPartOf={"@id": SITE_ID})
                 card = assets.social[route.slug]["png"]["file"]
                 node["image"] = ORIGIN + assets.url("/assets/og/" + card)
@@ -150,6 +154,8 @@ def page(route: Route, body: str, assets, *, graph: list | None = None, parents=
     robots = "noindex, follow" if not route.indexable else "index, follow, max-image-preview:large"
     og, twitter = og_tags(route, assets)
     published, modified = article_times
+    if route.indexable and og_type == "article":
+        modified = webpage["dateModified"]
     times = ""
     if published:
         times += f'<meta property="article:published_time" content="{published}">\n'
