@@ -45,3 +45,22 @@ CARGO_TARGET_DIR="$PWD/target/host-check" CARGO_INCREMENTAL=0 \
 ```
 
 The tests compare normalized hosted and standalone proofs and compare replayed sealed packets byte for byte with fresh rebuilds. Fault cases cover foreign scopes, changed inputs, stale pins, failed byte verification, expired and non-monotonic clocks, lost audit acknowledgements, failed consumers and revocation before or during release. Qualify against the pinned engine and parser again when updating either dependency. Frame schema or identity changes fail verification until the profile is updated.
+
+### Local process boundary fixture
+
+`tests/process_boundary.rs` opens independent manifest and object copies in
+separate child processes. A test controller uses anonymous pipes and bounded
+ASCII frames. The fixture checks stale revision and foreign audience refusal,
+lease invalidation after disconnect and revocation, and audit intent before a
+local effect. It closes the pipe after an effect without acknowledging the
+result, then opens the same revision from a third manifest copy. A replay with
+a stale sequence floor is refused against the existing audit intent. A
+reopened profile with the recorded floor rejects that sequence at admission.
+
+Run just this fixture with the command above and add `--test process_boundary`.
+The clock, caller identity, revision descriptors and sequence floors are
+fixture inputs. The local exclusive files stand in for host-owned audit and
+effect boundaries. This fixture exercises process loss and replay after a
+completed file write. Crash consistency, partial audit writes, durable external
+sequence allocation, remote authentication and networking require separate
+qualification.
