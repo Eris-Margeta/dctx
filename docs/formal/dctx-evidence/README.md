@@ -13,7 +13,7 @@ tool, unexpected result, stale model header or failed Rust replay fails the run.
 | [Lean 4](lean/Delivery.lean) | Does reference admission require current proof? | Pure rules for delivery, reset, [accounting](lean/Accounting.lean), underflow and receipt replay. Two false propositions must fail. |
 | [Bend 2](bend2/README.md) | Does Rust agree on concrete boundary cases? | Six laws, one broken reset rule, and a generated table of 24 cases [replayed in Rust](../../../crates/dctx/tests/bend2_predictions.rs). |
 
-Use the repository Rust toolchain, Git, Bash, curl, shasum, Java 17, Lean
+Use the repository Rust toolchain, Git, Bash, Python 3, curl, shasum, Java 17, Lean
 4.22.0 and Bun 1.5.0 on PATH. The [CI job](../../../.github/workflows/holy-trinity.yml)
 shows the Linux setup. Use a full clone for the Git ancestry check. Run from
 the repository root with a working Rust dependency cache.
@@ -24,6 +24,7 @@ cargo test --locked --no-run -p dctx --lib
 cargo test --locked --no-run -p dctx --test bend2_predictions
 cargo test --locked --no-run -p dctx --test evidence_delivery
 cargo test --locked --no-run -p dctx-cli --test evidence
+cargo test --locked --no-run -p dctx-cli --test managed_evidence
 just trinity
 ```
 
@@ -33,6 +34,11 @@ only the pinned sources, disables Bend telemetry and runs Cargo offline.
 The same scripts work without just via `bash scripts/holy-trinity.sh --prepare`
 and `bash scripts/holy-trinity.sh`. A complete run reports **21 as expected,
 0 failed, 0 skipped**, five Rust replays, paired controls and current headers.
+The same command then runs the [cache lifecycle model](../dctx-cache/README.md)
+with the verified TLC jar. All three configurations must pass, and all nine
+mutations or reachability checks must exhibit the expected counterexample.
+Finally, the managed-cache CLI tests exercise actual quota, expiry, locking,
+publication, corruption and scoped-purge behavior. Missing cases fail the gate.
 
 When a counterexample appears, preserve the trace locally and reproduce it
 against the corresponding Rust boundary. Add a regression test, fix the

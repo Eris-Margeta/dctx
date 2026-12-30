@@ -38,8 +38,13 @@ here=$(cd "$(dirname "$0")" && pwd)
 [ $# -gt 0 ] || set -- "$here/expect-fail"
 status=0
 n=0
+configs=$(mktemp "${TMPDIR:-/tmp}/dctx-configs.XXXXXXXX") || exit 1
+trap 'rm -f "$configs"' EXIT
 for dir in "$@"; do
-  for cfg in $(find "$dir" -name '*.cfg' | sort); do
+  # Carry paths with spaces intact and keep the counters in this shell.
+  find "$dir" -name '*.cfg' -type f -print > "$configs" || exit 1
+  LC_ALL=C sort -o "$configs" "$configs" || exit 1
+  while IFS= read -r cfg <&3; do
     n=$((n + 1))
     want=$(sed -n 's/^\\\* EXPECT: *\([A-Za-z0-9_]*\).*/\1/p' "$cfg" | head -1)
     rel=$(sed -n 's/^\\\* SPEC: *\(.*\)$/\1/p' "$cfg" | head -1)
@@ -65,7 +70,7 @@ for dir in "$@"; do
       printf '%s\n' "$out" | grep -E "violated|Error|error" | head -8
       status=1
     fi
-  done
+  done 3< "$configs"
 done
 [ "$n" -gt 0 ] || { echo "no expect-fail configs found"; status=1; }
 exit "$status"

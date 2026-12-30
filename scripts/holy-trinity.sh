@@ -64,3 +64,11 @@ export CARGO_NET_OFFLINE=true
 bun "$work/packages/cli/src/cli.ts" check --dir "$suite" --headers strict --pairs strict | tee "$work/gate.log"
 grep -Fxq 'MODELS: headers: ok.' "$work/gate.log"
 grep -Fxq '21 as expected, 0 failed, 0 skipped.' "$work/gate.log"
+
+# Keep the existing cache publication model in the same gate. Run it in
+# scratch space so TLC never writes traces beside checked-in sources.
+cp -R docs/formal/dctx-cache "$work/cache"
+TLC_WORKERS=1 sh "$work/cache/check.sh" | tee "$work/cache.log"
+[[ "$(grep -c '^OK ' "$work/cache.log")" -eq 3 ]]
+[[ "$(grep -c '^KILLED ' "$work/cache.log")" -eq 9 ]]
+cargo test --locked --offline -p dctx-cli --test managed_evidence
