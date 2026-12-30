@@ -16,7 +16,7 @@
  "docs/CRATE-MAP.md": "2026-12-30T11:54:22+01:00",
  "docs/EVIDENCE.md": "2026-12-30T13:02:43+01:00",
  "docs/MODALITIES.md": "2026-12-30T11:54:22+01:00",
- "docs/REAL-PROJECTS.md": "2026-12-30T13:22:44+01:00",
+ "docs/REAL-PROJECTS.md": "2026-12-30T13:48:47+01:00",
  "docs/SPEC.md": "2026-12-30T13:02:43+01:00",
  "docs/START.md": "2026-12-30T11:54:22+01:00",
  "docs/WHY-DCTX.md": "2026-12-30T11:54:22+01:00",
@@ -26,5 +26,5 @@
  "docs/guides/PLUGINS.md": "2026-12-30T11:54:22+01:00",
  "docs/research/stability-20261105/REPORT.md": "2026-12-30T11:54:22+01:00",
  "docs/research/trail-code-2026-10/REPORT.md": "2026-12-30T11:54:22+01:00",
- "tools/website/pages/benchmarks.py": "2026-12-30T13:22:44+01:00"
+ "tools/website/pages/benchmarks.py": "2026-12-30T13:48:26+01:00"
 }

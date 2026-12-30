@@ -9629,7 +9629,8 @@ The deterministic regression checks confirmed the exact path, item start,
 body start, end offsets and named parameter count without model inference.
 Reproduction commands
 GPT-6.2 Sol with a live shell tool #
-The same 30 questions ran in batches of ten on dctx, memchr and serde_json.
+Build 2d585c8 ran the same 30 questions in batches of ten on dctx,
+memchr and serde_json.
 Each arm used nine fresh Codex CLI sessions, three per project. Every
 session invoked its observation command once and returned ten ordered
 answers. GPT-6.2 Sol ran with low reasoning effort. All 180 answers gave
@@ -9669,6 +9670,72 @@ difference is too small to establish an end-to-end speed advantage.
 The same tasks were reused and answers share a session. This integration
 check does not qualify a default routing change.
 Session counters · Protocol and rate source
+Release rehearsal on macOS and Linux #
+The unsigned 1.4.0 rehearsal used source revision 7bd318a4 with the
+release version applied in an isolated export. The table shows sums of
+per-task median times across the same 40 lookups on one Apple Silicon
+Mac with other tests running. Cold starts a new process and tool state.
+The operating system file cache remained enabled.
+Route
+Cold ms
+Warm ms
+rg + sed
+453.949
+428.232
+rg -j1 + sed
+398.830
+350.475
+dctx CLI
+337.466
+293.356
+dctx resident
+330.374
+141.395
+The resident finder cut total latency by 27.2% cold and 67.0% warm
+against default ripgrep plus sed. It lost four individual cold comparisons
+and zero warm ones. Against single-threaded ripgrep it lost three cold
+and one warm. These are repeat measurements on a familiar corpus.
+The 30 registered cases also returned identical bytes across four binaries
+in full, signature and facts modes. Apple Silicon and Linux x64 ran
+natively. Intel macOS ran under Rosetta and Linux ARM64 under QEMU.
+The two native hosts passed the ten interruption checks below with
+application traffic suppressed for 30.002 seconds.
+We repeated the GPT-6.2 Sol protocol on the same Apple Silicon binary.
+The model used low reasoning effort and recorded zero reasoning tokens.
+Each of the 18 fresh sessions ran its observation command exactly once.
+Route
+Correct
+Input
+Cached input
+Output
+Total s
+Median batch s
+USD equivalent
+rg + sed
+90/90
+258,398
+217,128
+1,298
+68.868
+7.567
+0.1172328
+dctx signatures
+90/90
+249,490
+228,904
+1,382
+67.437
+7.459
+0.0778824
+Signatures saved 8,908 input tokens and used 84 more output tokens.
+The provider also counted 11,776 more input tokens as cached. That
+uncontrolled advantage explains most of the 33.6% lower API equivalent.
+At the uncached input rate the saving falls to 3.2% ($0.529776
+versus $0.512800). The 1.431 s gap over nine batches per route gives
+little evidence of a speed advantage for an entire agent session. Keep
+the results separate from the first study. The questions overlap and
+the two runs do not establish an independent quality or savings bound.
+Rehearsal measurements · Reproduction steps
 A 30-second interruption between two machines #
 A macOS ARM64 client and a Linux x64 peer exercised a dedicated test
 connection. A relay suppressed one completed reply and one request for

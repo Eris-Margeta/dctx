@@ -20,7 +20,7 @@
 <meta name="description" content="Grep plus file reads, whole-session accounting, byte stability and secondary historical measurements.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="generator" content="dctx website builder">
-<meta name="dctx-build" content="eafe572dd5d4e79ddd0d11d4499d06ddfaec886f65d70cc08ec7281b8b3c8499">
+<meta name="dctx-build" content="8ee7117483f9014ea3cf1c60485e62873671018f21c3abc3e7dcc82ddacafc28">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#fbfaff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#07060f" media="(prefers-color-scheme: dark)">
@@ -293,6 +293,12 @@
      "name": "partition.json",
      "encodingFormat": "application/json",
      "contentUrl": "https://www.dctx.internet.technology/benchmarks/samples/partition.json"
+    },
+    {
+     "@type": "DataDownload",
+     "name": "rehearsal.json",
+     "encodingFormat": "application/json",
+     "contentUrl": "https://www.dctx.internet.technology/benchmarks/samples/rehearsal.json"
     }
    ],
    "about": {
@@ -662,7 +668,8 @@ The deterministic regression checks confirmed the exact path, item start,
 body start, end offsets and named parameter count without model inference.
 <a href="https://github.com/Eris-Margeta/dctx/blob/main/tools/bench/README.md">Reproduction commands</a></p>
 <h3 id="gpt-62-sol-with-a-live-shell-tool">GPT-6.2 Sol with a live shell tool<a class="hd" href="#gpt-62-sol-with-a-live-shell-tool" aria-label="Link to GPT-6.2 Sol with a live shell tool">#</a></h3>
-<p>The same 30 questions ran in batches of ten on dctx, memchr and serde_json.
+<p>Build <code>2d585c8</code> ran the same 30 questions in batches of ten on dctx,
+memchr and serde_json.
 Each arm used nine fresh Codex CLI sessions, three per project. Every
 session invoked its observation command once and returned ten ordered
 answers. GPT-6.2 Sol ran with low reasoning effort. All 180 answers gave
@@ -714,6 +721,100 @@ difference is too small to establish an end-to-end speed advantage.
 The same tasks were reused and answers share a session. This integration
 check does not qualify a default routing change.
 <a href="/benchmarks/samples/sol.json">Session counters</a> · <a href="https://github.com/Eris-Margeta/dctx/blob/main/tools/bench/sol-plan.md">Protocol and rate source</a></p>
+<h3 id="release-rehearsal-on-macos-and-linux">Release rehearsal on macOS and Linux<a class="hd" href="#release-rehearsal-on-macos-and-linux" aria-label="Link to Release rehearsal on macOS and Linux">#</a></h3>
+<p>The unsigned 1.4.0 rehearsal used source revision <code>7bd318a4</code> with the
+release version applied in an isolated export. The table shows sums of
+per-task median times across the same 40 lookups on one Apple Silicon
+Mac with other tests running. Cold starts a new process and tool state.
+The operating system file cache remained enabled.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Route</th>
+<th class="al-right">Cold ms</th>
+<th class="al-right">Warm ms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rg</code> + sed</td>
+<td class="al-right">453.949</td>
+<td class="al-right">428.232</td>
+</tr>
+<tr>
+<td><code>rg -j1</code> + sed</td>
+<td class="al-right">398.830</td>
+<td class="al-right">350.475</td>
+</tr>
+<tr>
+<td>dctx CLI</td>
+<td class="al-right">337.466</td>
+<td class="al-right">293.356</td>
+</tr>
+<tr>
+<td>dctx resident</td>
+<td class="al-right">330.374</td>
+<td class="al-right">141.395</td>
+</tr>
+</tbody>
+</table></div>
+<p>The resident finder cut total latency by 27.2% cold and 67.0% warm
+against default ripgrep plus sed. It lost four individual cold comparisons
+and zero warm ones. Against single-threaded ripgrep it lost three cold
+and one warm. These are repeat measurements on a familiar corpus.</p>
+<p>The 30 registered cases also returned identical bytes across four binaries
+in full, signature and facts modes. Apple Silicon and Linux x64 ran
+natively. Intel macOS ran under Rosetta and Linux ARM64 under QEMU.
+The two native hosts passed the ten interruption checks below with
+application traffic suppressed for 30.002 seconds.</p>
+<p>We repeated the GPT-6.2 Sol protocol on the same Apple Silicon binary.
+The model used low reasoning effort and recorded zero reasoning tokens.
+Each of the 18 fresh sessions ran its observation command exactly once.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Route</th>
+<th class="al-right">Correct</th>
+<th class="al-right">Input</th>
+<th class="al-right">Cached input</th>
+<th class="al-right">Output</th>
+<th class="al-right">Total s</th>
+<th class="al-right">Median batch s</th>
+<th class="al-right">USD equivalent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rg</code> + sed</td>
+<td class="al-right">90/90</td>
+<td class="al-right">258,398</td>
+<td class="al-right">217,128</td>
+<td class="al-right">1,298</td>
+<td class="al-right">68.868</td>
+<td class="al-right">7.567</td>
+<td class="al-right">0.1172328</td>
+</tr>
+<tr>
+<td>dctx signatures</td>
+<td class="al-right">90/90</td>
+<td class="al-right">249,490</td>
+<td class="al-right">228,904</td>
+<td class="al-right">1,382</td>
+<td class="al-right">67.437</td>
+<td class="al-right">7.459</td>
+<td class="al-right">0.0778824</td>
+</tr>
+</tbody>
+</table></div>
+<p>Signatures saved 8,908 input tokens and used 84 more output tokens.
+The provider also counted 11,776 more input tokens as cached. That
+uncontrolled advantage explains most of the 33.6% lower API equivalent.
+At the uncached input rate the saving falls to 3.2% ($0.529776
+versus $0.512800). The 1.431 s gap over nine batches per route gives
+little evidence of a speed advantage for an entire agent session. Keep
+the results separate from the first study. The questions overlap and
+the two runs do not establish an independent quality or savings bound.</p>
+<p><a href="/benchmarks/samples/rehearsal.json">Rehearsal measurements</a> · <a href="https://github.com/Eris-Margeta/dctx/blob/main/tools/bench/README.md#local-release-rehearsal">Reproduction steps</a></p>
 <h3 id="a-30-second-interruption-between-two-machines">A 30-second interruption between two machines<a class="hd" href="#a-30-second-interruption-between-two-machines" aria-label="Link to A 30-second interruption between two machines">#</a></h3>
 <p>A macOS ARM64 client and a Linux x64 peer exercised a dedicated test
 connection. A relay suppressed one completed reply and one request for
