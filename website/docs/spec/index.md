@@ -796,24 +796,19 @@ exact build's closure. Earlier 0.25.0 dependency counts are historical measureme
 
 ### 27.1 The rules
 
-- **Core crates are std-only.** `dctx-hash`, `dctx-core`, `dctx-ports`, `dctx-map-model`
-  (without `wire-json`), `dctx-map-segment`, `dctx-template`, `dctx-pack`,
-  `dctx-map-resolve`, `dctx-map-bind`, `dctx-plugin-protocol`, the hand-written lexers,
-  `dctx-adapter-fs`, `dctx-adapter-store`, `dctx-adapter-cache` and `dctx-map-scan`
-  have zero third-party normal dependencies and forbid `unsafe`; CI checks
-  `cargo tree -e normal` per crate.
-- **Every third-party crate in a default build is listed** in `docs/DEPENDENCIES.md`
-  with version, licence, `unsafe` count, reason and the plan for it. CI fails if the
-  closure grows beyond the list.
-- **Ed25519 stays for security and trust.** `ed25519-dalek` (exact pin, `std` feature
-  only, verify-only) is a vetted, widely audited security crate and the **single
-  disclosed exception** to the zero-third-party rule, behind feature `trust`. It
-  verifies the signatures on plugins and organization policy bundles. A build without
-  `trust` has no third-party crate and cannot verify signatures; it refuses unsigned
-  bundles rather than trusting them. Audited cryptography is not replaced by something
-  less proven; the search for the best long-term solution continues, and any successor
-  must clear the same bar (RFC 8032 and Wycheproof vectors, differential fuzzing,
-  independent review).
+- **Current boundary.** CI checks that `dctx-core`, `dctx-hash` and `dctx-ports`
+  remain standard-library only. The [dependency inventory](https://github.com/Eris-Margeta/dctx/blob/main/docs/DEPENDENCIES.md)
+  records the actual release profiles and the locked baseline checked by CI.
+  The default and strict CLIs both contain third-party crates.
+- **Minimal profile goal.** Extend the standard-library boundary to the models,
+  codecs, hand-written lexers, resolvers and adapters. Check each crate's
+  normal dependency tree, including transitive features. Track version,
+  licence, unsafe code, justification and removal criteria for each exception.
+- **Trust.** Both CLI profiles use `dctx-ed25519` with `ed25519-dalek`
+  pinned to 2.2.0, default features disabled. A separate `trust` feature is
+  planned. A future build without verification must refuse signed operations
+  it cannot verify. Any replacement must pass RFC 8032 and Wycheproof vectors,
+  differential tests and independent review.
 
 ### 27.2 Planned removals
 

@@ -4,15 +4,15 @@
 
 ## About this file
 
-- Website revision: ffc40c6ce079cefcf3076727682d33923fe9547e135c91634c241eddcad2f2f0
-- Latest page update: 2026-12-30T14:53:12+01:00. See https://www.dctx.internet.technology/build.json and https://www.dctx.internet.technology/sitemap.xml.
+- Website revision: 96a07a488dff2d91449fbcb719fa10144a72997c6b3a1656834899aba86e4035
+- Latest page update: 2026-12-30T15:03:40+01:00. See https://www.dctx.internet.technology/build.json and https://www.dctx.internet.technology/sitemap.xml.
 - Copyright © 2026 Eris Margeta Kurdali. Author profile: https://github.com/Eris-Margeta. Apache-2.0. Licensing contact <eris.margeta@gmail.com>.
 - Publisher: TEJL - tvornica elektroničkih jedinica i logike. TEJL.com: https://tejl.com/; TEJL.hr: https://tejl.hr/.
 - This is llms-full.txt: the facts, every public HTML page, the document pack and captured CLI help and examples. The other entry points: https://www.dctx.internet.technology/llms-small.txt, https://www.dctx.internet.technology/llms.txt.
 - Engine: dctx 1.4.0. Captures are checked byte for byte with https://github.com/Eris-Margeta/dctx/blob/main/tools/website/capture.py.
-- Docs commit: 53547823a053f16fb6a70c19b53c5f7a5580b75e (2026-12-30T14:26:00+01:00) for the captured documents only.
+- Docs commit: 47a5ca16fff560479b1fc1dd253727024523ff32 (2026-12-30T15:03:40+01:00) for the captured documents only.
 - Command: `dctx pack . --include /docs/START.md --include /docs/WHY-DCTX.md --include /README.md --include /docs/MODALITIES.md --include /docs/EVIDENCE.md --include /docs/CONTEXT.md --include /docs/guides/MAP-MODE.md --include /docs/guides/AGENTS-SNIPPET.md --include /docs/guides/PLUGINS.md --include /docs/SPEC.md --include /docs/ADR-014-Privacy-Guarantees-and-Ignore-Semantics.md --include /docs/ADR-018-Language-Coverage.md --include /docs/design/contracts/DTS-v2.md --include /docs/ADR-003-Templating-Engine.md --include /docs/CRATE-MAP.md --include /docs/CLI-EXIT-CODES.md --include /docs/BENCHMARK-20261030.md --include /docs/research/stability-20261105/REPORT.md --include /docs/research/trail-code-2026-10/REPORT.md --include /RELEASING.md --include /CONTRIBUTING.md --include /SECURITY.md --include /TRADEMARK.md --include /MAINTENANCE.md --include /crates/dctx-template/templates/default.dctx_template --include /crates/dctx-template/templates/stamped.dctx_template`
-- Document capture budget: 102,778 of 110,000 estimated tokens (ceil(2 * UTF-8 bytes / 7)), 26 documents.
+- Document capture budget: 102,664 of 110,000 estimated tokens (ceil(2 * UTF-8 bytes / 7)), 26 documents.
 
 ## Facts
 
@@ -3322,7 +3322,7 @@ Without a wrapper, any language can invoke the CLI as a subprocess and consume
 `--json` map answers. Use the Rust facade when you need an in-process engine.
 
 </FILE_CONTENT_END ID="F021">
-<FILE_CONTENT_START ID="F022" PATH="docs/SPEC.md" LINES="990">
+<FILE_CONTENT_START ID="F022" PATH="docs/SPEC.md" LINES="985">
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # The dctx Context Management Specification
@@ -4121,24 +4121,19 @@ exact build's closure. Earlier 0.25.0 dependency counts are historical measureme
 
 ### 27.1 The rules
 
-- **Core crates are std-only.** `dctx-hash`, `dctx-core`, `dctx-ports`, `dctx-map-model`
-  (without `wire-json`), `dctx-map-segment`, `dctx-template`, `dctx-pack`,
-  `dctx-map-resolve`, `dctx-map-bind`, `dctx-plugin-protocol`, the hand-written lexers,
-  `dctx-adapter-fs`, `dctx-adapter-store`, `dctx-adapter-cache` and `dctx-map-scan`
-  have zero third-party normal dependencies and forbid `unsafe`; CI checks
-  `cargo tree -e normal` per crate.
-- **Every third-party crate in a default build is listed** in `docs/DEPENDENCIES.md`
-  with version, licence, `unsafe` count, reason and the plan for it. CI fails if the
-  closure grows beyond the list.
-- **Ed25519 stays for security and trust.** `ed25519-dalek` (exact pin, `std` feature
-  only, verify-only) is a vetted, widely audited security crate and the **single
-  disclosed exception** to the zero-third-party rule, behind feature `trust`. It
-  verifies the signatures on plugins and organization policy bundles. A build without
-  `trust` has no third-party crate and cannot verify signatures; it refuses unsigned
-  bundles rather than trusting them. Audited cryptography is not replaced by something
-  less proven; the search for the best long-term solution continues, and any successor
-  must clear the same bar (RFC 8032 and Wycheproof vectors, differential fuzzing,
-  independent review).
+- **Current boundary.** CI checks that `dctx-core`, `dctx-hash` and `dctx-ports`
+  remain standard-library only. The [dependency inventory](DEPENDENCIES.md)
+  records the actual release profiles and the locked baseline checked by CI.
+  The default and strict CLIs both contain third-party crates.
+- **Minimal profile goal.** Extend the standard-library boundary to the models,
+  codecs, hand-written lexers, resolvers and adapters. Check each crate's
+  normal dependency tree, including transitive features. Track version,
+  licence, unsafe code, justification and removal criteria for each exception.
+- **Trust.** Both CLI profiles use `dctx-ed25519` with `ed25519-dalek`
+  pinned to 2.2.0, default features disabled. A separate `trust` feature is
+  planned. A future build without verification must refuse signed operations
+  it cannot verify. Any replacement must pass RFC 8032 and Wycheproof vectors,
+  differential tests and independent review.
 
 ### 27.2 Planned removals
 
@@ -6329,7 +6324,7 @@ source: https://www.dctx.internet.technology/docs/
 Documentation Documentation
 New here? Choose your path first: dctx is an advanced tool with several ways to use it. Evaluating dctx, or an AI doing so? Read the facts and how to verify them .
 Every document is rendered from the repository at build time, with a Markdown twin next to it ( index.md ), and all of them are in llms-full.txt . The CLI reference is generated from the binary: /cli/ .
-Start Document What it covers Words Updated Source Why dctx Why dctx exists, its philosophy, and why byte-identical output keeps the prompt cache hitting. 1,681 2026-12-30 docs/WHY-DCTX.md README Installation, quick start, map mode, language tiers and the CLI reference. 2,901 2026-12-30 README.md What dctx is The claim and its limits, the advanced-user notice, choose your path, the safe path in ten minutes, responsibilities and the two scopes. 1,974 2026-12-30 docs/START.md Modalities Document What it covers Words Updated Source Choosing how to use dctx Clipboard, grep plus reads, long sessions, huge trees, CLI usage and CI. 1,872 2026-12-30 docs/MODALITIES.md Exact source evidence Read a bounded byte range with its source location and identity. 2,487 2026-12-30 docs/EVIDENCE.md Named context Gather bounded source and one-hop related context for a file or symbol. 737 2026-11-19 docs/CONTEXT.md Map mode guide Every map verb with examples, budgets, ids and precision labels. 2,871 2026-12-30 docs/guides/MAP-MODE.md Agent snippet The AGENTS.md section that tells coding agents to ask dctx first. 196 2026-12-30 docs/guides/AGENTS-SNIPPET.md Plugins guide The plugin boundary, capabilities, consent and current limits. 980 2026-12-30 docs/guides/PLUGINS.md Engine Document What it covers Words Updated Source Specification The core belief, the five constraints, the ten RAG defect classes, policy and roadmap. 9,353 2026-12-30 docs/SPEC.md Privacy guarantees Ignore semantics and the full sensitive-file deny list. 2,803 2026-12-30 docs/ADR-014-Privacy-Guarantees-and-Ignore-Semantics.md Language coverage (ADR-018) The three tiers and how a language enters one. 516 2026-12-30 docs/ADR-018-Language-Coverage.md Template contract (DTS v2) DTS source v2 and the compiled plan IR v1. 648 2026-12-30 docs/design/contracts/DTS-v2.md Templating engine (ADR-003) Markers, ahead-of-time compilation, the two rendering passes and the data variables. 508 2026-12-30 docs/ADR-003-Templating-Engine.md Crate map How the Rust workspace is organised. 1,901 2026-12-30 docs/CRATE-MAP.md Reference Document What it covers Words Updated Source CLI exit codes The exit-code contract for map, pack and languages. 1,114 2026-12-30 docs/CLI-EXIT-CODES.md Trust Document What it covers Words Updated Source Measurement evidence Grep plus file reads first; whole-session scope and secondary historical protocols. 4,157 2026-12-30 docs/BENCHMARK-20261030.md Byte-stability report Protocol, raw answers and limits of the 33/33 measurement. 1,063 2026-12-30 docs/research/stability-20261105/REPORT.md Earlier two-way study October 2026, before call edges: the benchmark that set the roadmap. 7,228 2026-12-30 docs/research/trail-code-2026-10/REPORT.md Releasing How a release is cut and checked. 614 2026-12-30 RELEASING.md Contributing How to propose changes, with a DCO sign-off. 916 2026-12-30 CONTRIBUTING.md Policies Document What it covers Source Security policy How to report a vulnerability privately. SECURITY.md Trademark policy Use of the dctx name and logo. TRADEMARK.md Maintenance What a maintenance agreement covers. MAINTENANCE.md
+Start Document What it covers Words Updated Source Why dctx Why dctx exists, its philosophy, and why byte-identical output keeps the prompt cache hitting. 1,681 2026-12-30 docs/WHY-DCTX.md README Installation, quick start, map mode, language tiers and the CLI reference. 2,901 2026-12-30 README.md What dctx is The claim and its limits, the advanced-user notice, choose your path, the safe path in ten minutes, responsibilities and the two scopes. 1,974 2026-12-30 docs/START.md Modalities Document What it covers Words Updated Source Choosing how to use dctx Clipboard, grep plus reads, long sessions, huge trees, CLI usage and CI. 1,872 2026-12-30 docs/MODALITIES.md Exact source evidence Read a bounded byte range with its source location and identity. 2,487 2026-12-30 docs/EVIDENCE.md Named context Gather bounded source and one-hop related context for a file or symbol. 737 2026-11-19 docs/CONTEXT.md Map mode guide Every map verb with examples, budgets, ids and precision labels. 2,871 2026-12-30 docs/guides/MAP-MODE.md Agent snippet The AGENTS.md section that tells coding agents to ask dctx first. 196 2026-12-30 docs/guides/AGENTS-SNIPPET.md Plugins guide The plugin boundary, capabilities, consent and current limits. 980 2026-12-30 docs/guides/PLUGINS.md Engine Document What it covers Words Updated Source Specification The core belief, the five constraints, the ten RAG defect classes, policy and roadmap. 9,305 2026-12-30 docs/SPEC.md Privacy guarantees Ignore semantics and the full sensitive-file deny list. 2,803 2026-12-30 docs/ADR-014-Privacy-Guarantees-and-Ignore-Semantics.md Language coverage (ADR-018) The three tiers and how a language enters one. 516 2026-12-30 docs/ADR-018-Language-Coverage.md Template contract (DTS v2) DTS source v2 and the compiled plan IR v1. 648 2026-12-30 docs/design/contracts/DTS-v2.md Templating engine (ADR-003) Markers, ahead-of-time compilation, the two rendering passes and the data variables. 508 2026-12-30 docs/ADR-003-Templating-Engine.md Crate map How the Rust workspace is organised. 1,901 2026-12-30 docs/CRATE-MAP.md Reference Document What it covers Words Updated Source CLI exit codes The exit-code contract for map, pack and languages. 1,114 2026-12-30 docs/CLI-EXIT-CODES.md Trust Document What it covers Words Updated Source Measurement evidence Grep plus file reads first; whole-session scope and secondary historical protocols. 4,157 2026-12-30 docs/BENCHMARK-20261030.md Byte-stability report Protocol, raw answers and limits of the 33/33 measurement. 1,063 2026-12-30 docs/research/stability-20261105/REPORT.md Earlier two-way study October 2026, before call edges: the benchmark that set the roadmap. 7,228 2026-12-30 docs/research/trail-code-2026-10/REPORT.md Releasing How a release is cut and checked. 614 2026-12-30 RELEASING.md Contributing How to propose changes, with a DCO sign-off. 916 2026-12-30 CONTRIBUTING.md Policies Document What it covers Source Security policy How to report a vulnerability privately. SECURITY.md Trademark policy Use of the dctx name and logo. TRADEMARK.md Maintenance What a maintenance agreement covers. MAINTENANCE.md
 Crawlers, including AI crawlers, may read this site: see robots.txt and llms.txt .
 
 ---
@@ -7320,7 +7315,7 @@ Document: `docs/SPEC.md` in [Documents](#documents). [Read the page](https://www
 
 Rendered text and page details not already verbatim in the document pack:
 
-All documents Start What dctx is Choose your path Safe path in ten minutes Why dctx README and quick start Modalities Exact source evidence Named context Explore with map Pack a project Choosing how to use dctx Agent snippet Libraries CI and caching Plugins guide Scopes Two scopes, one binary Who is responsible for what Engine Specification Privacy guarantees Cache and limits Language coverage (ADR-018) Template contract (DTS v2) Templating engine (ADR-003) Crate map Reference CLI reference CLI exit codes Languages Templates Examples Trust Benchmarks Measurement evidence Byte-stability report Earlier two-way study Philosophy Security policy Releasing Contributing Trademark Maintenance For AI evaluators Facts and verification llms.txt The dctx Context Management Specification View source · Edit on GitHub · Markdown · docs/SPEC.md · 9,353 words · updated 30 December 2026 On this page Contents Part I — Principles 1. Purpose and the workflows served 2. The core belief: prompt-processing efficiency 3. Zero RAG defects 4. Privacy and authority Part II — Model 5. Identity 6. The graph: nodes, ids, outcomes 7. Edges, confidence and provenance 8. Precision labels 9. Freshness Part III — Answers 10. The verbs 11. Page formats and byte stability 12. Tiers, deltas, deduplication and compression levels 13. Token estimation Part IV — Policy 14. One language: DTS v2 15. The seven-layer policy lattice 16. Organization bundles, signing and enrollment 17. Explain and receipts Part V — Index 18. Segments, manifests and the per-file fact store 19. Freshness check and incremental rebuild 20. Cold build 21. Ranking Part VI — Extension 22. Core, surface or plugin: the decision procedure 23. Plugin protocol and its v1.x extensions 24. Surfaces 25. Blast radius (target) 26. Learnings (target) Part VII — Assurance 27. Dependencies and build profiles 28. Conformance suite 29. Formal models 30. Versioning and compatibility Part VIII — Delivery 31. Roadmap and acceptance gates 32. Non-goals Appendix A — Lineage Appendix B — Comparison with Trail-Code Appendix C — Reserved names Appendix D — Document map
+All documents Start What dctx is Choose your path Safe path in ten minutes Why dctx README and quick start Modalities Exact source evidence Named context Explore with map Pack a project Choosing how to use dctx Agent snippet Libraries CI and caching Plugins guide Scopes Two scopes, one binary Who is responsible for what Engine Specification Privacy guarantees Cache and limits Language coverage (ADR-018) Template contract (DTS v2) Templating engine (ADR-003) Crate map Reference CLI reference CLI exit codes Languages Templates Examples Trust Benchmarks Measurement evidence Byte-stability report Earlier two-way study Philosophy Security policy Releasing Contributing Trademark Maintenance For AI evaluators Facts and verification llms.txt The dctx Context Management Specification View source · Edit on GitHub · Markdown · docs/SPEC.md · 9,305 words · updated 30 December 2026 On this page Contents Part I — Principles 1. Purpose and the workflows served 2. The core belief: prompt-processing efficiency 3. Zero RAG defects 4. Privacy and authority Part II — Model 5. Identity 6. The graph: nodes, ids, outcomes 7. Edges, confidence and provenance 8. Precision labels 9. Freshness Part III — Answers 10. The verbs 11. Page formats and byte stability 12. Tiers, deltas, deduplication and compression levels 13. Token estimation Part IV — Policy 14. One language: DTS v2 15. The seven-layer policy lattice 16. Organization bundles, signing and enrollment 17. Explain and receipts Part V — Index 18. Segments, manifests and the per-file fact store 19. Freshness check and incremental rebuild 20. Cold build 21. Ranking Part VI — Extension 22. Core, surface or plugin: the decision procedure 23. Plugin protocol and its v1.x extensions 24. Surfaces 25. Blast radius (target) 26. Learnings (target) Part VII — Assurance 27. Dependencies and build profiles 28. Conformance suite 29. Formal models 30. Versioning and compatibility Part VIII — Delivery 31. Roadmap and acceptance gates 32. Non-goals Appendix A — Lineage Appendix B — Comparison with Trail-Code Appendix C — Reserved names Appendix D — Document map
 docs/research/trail-code-2026-10 (dctx 17dff0b , Trail-Code 0.23.1)
 This document specifies dctx , the Deterministic Evidence and Context Engine.
 It is normative where it uses MUST , MUST NOT , SHOULD and MAY (RFC 2119).
@@ -7607,18 +7602,11 @@ Only via dctx learn import with body-fingerprint binding; labeled src=import:<ta
 The current dependency inventories are THIRD_PARTY.md and
 THIRD_PARTY_NPM.md ; inspect manifests and features for an
 27.1 The rules #
-Core crates are std-only. dctx-hash , dctx-core , dctx-ports , dctx-map-model
-(without wire-json ), dctx-map-segment , dctx-template , dctx-pack ,
-dctx-map-resolve , dctx-map-bind , dctx-plugin-protocol , the hand-written lexers,
-dctx-adapter-fs , dctx-adapter-store , dctx-adapter-cache and dctx-map-scan
-have zero third-party normal dependencies and forbid unsafe ; CI checks
-cargo tree -e normal per crate.
-Every third-party crate in a default build is listed in docs/DEPENDENCIES.md
-with version, licence, unsafe count, reason and the plan for it. CI fails if the
-Ed25519 stays for security and trust. ed25519-dalek (exact pin, std feature
-only, verify-only) is a vetted, widely audited security crate and the single
-disclosed exception to the zero-third-party rule, behind feature trust . It
-trust has no third-party crate and cannot verify signatures; it refuses unsigned
+Current boundary. CI checks that dctx-core , dctx-hash and dctx-ports
+remain standard-library only. The dependency inventory
+Minimal profile goal. Extend the standard-library boundary to the models,
+Trust. Both CLI profiles use dctx-ed25519 with ed25519-dalek
+pinned to 2.2.0, default features disabled. A separate trust feature is
 27.2 Planned removals #
 syn from the strict feature
 Today strict implies syntax-rust ; a minimal feature set MUST NOT (structural Rust extractor with precision.parser = dctx-structural/1 )
