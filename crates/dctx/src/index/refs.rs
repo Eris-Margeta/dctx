@@ -76,6 +76,13 @@ pub(crate) enum RefForm {
     SwiftDependency,
     PythonAll,
     Parameter,
+    #[cfg_attr(
+        not(feature = "syntax-rust"),
+        allow(
+            dead_code,
+            reason = "The shared linker reads this variant, only the optional Rust syntax extractor constructs it."
+        )
+    )]
     RustModule {
         path: Option<String>,
     },

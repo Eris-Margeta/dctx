@@ -31,6 +31,7 @@ pub(crate) fn language_of(path: &str) -> &'static str {
 pub(super) use language::{EXTENSIONS, INFRA_BASENAMES, RUBY_BASENAMES};
 #[cfg(test)]
 use source::SIGNATURE_CAP;
+#[cfg(feature = "syntax-rust")]
 pub(crate) use source::signature_text;
 use source::{markdown_symbols, rust_symbols};
 

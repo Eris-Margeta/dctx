@@ -1,6 +1,29 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
-# Offline benchmark skeleton
+# Offline benchmarks
+
+## Evidence packets
+
+Run the [evidence benchmark](evidence_performance.py) with the source
+binary. Each temporary corpus is checked against the pinned manifest.
+The runner compares direct reads, fresh CLI calls and a warmed stdio
+process before and after edits. It saves raw timings, exact output checks,
+available counters and the dimensions it could not measure.
+
+```sh
+cargo build --release --locked -p dctx-cli
+python3 tools/bench/evidence_performance.py --binary target/release/dctx-cli --smoke --output target/evidence-smoke.json
+python3 -m unittest discover -s tools/bench/tests -p test_evidence_performance.py
+```
+
+For a larger run, replace `--smoke` with `--scale-files 16 --scale-files 1000
+--scale-files 100000`. This creates 100,000 small files on local disk.
+Use `--blocks 3 --warmups 5 --samples 100` for the sampling counts of
+these arms in the [acceptance plan](../../docs/design/evidence-v1/ACCEPTANCE.md).
+The run covers part of that plan. It cannot establish provider savings,
+cross-platform performance or end-to-end task quality.
+
+## Presentation and cost experiments
 
 Python 3.11+, standard library only. The build/cost commands do not invoke a
 model, subprocess, network, dctx, provider account or API key. No tokenizer

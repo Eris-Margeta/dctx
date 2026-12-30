@@ -45,6 +45,7 @@ jobs:
           bash scripts/holy-trinity.sh --prepare
           cargo test --no-run --locked -p dctx --lib
           cargo test --no-run --locked -p dctx --test bend2_predictions
+          cargo test --no-run --locked -p dctx --test evidence_delivery
           cargo test --no-run --locked -p dctx-cli --test evidence
       - name: Run positive checks, named counterexamples and Rust replay
         run: bash scripts/holy-trinity.sh

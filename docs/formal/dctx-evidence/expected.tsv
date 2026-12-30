@@ -17,6 +17,6 @@ lean/Accounting.lean	-	green	cargo test --locked -p dctx --lib evidence::domain:
 lean/AccountingBroken.lean	-	cex:error
 lean/Delivery.lean	-	green	cargo test --locked -p dctx --lib evidence::domain::delivery::
 lean/DeliveryBroken.lean	-	cex:error
-bend2/Evidence.bend	-	green
+bend2/Evidence.bend	-	green	cargo test --locked -p dctx --test evidence_delivery
 bend2/EvidenceBroken.bend	-	cex:fresh_epoch_loses_acked_bytes
 bend2/EvidenceTable.bend	-	table:bend2/predictions.txt	cargo test --locked -p dctx --test bend2_predictions

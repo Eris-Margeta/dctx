@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# MODELS: crates/dctx/src/evidence/domain/delivery.rs; crates/dctx/src/evidence/domain/accounting.rs at ad19ed81c0e7ea5f205c20f4690c51544c63c7c4
+# MODELS: crates/dctx/src/evidence/domain/delivery.rs; crates/dctx/src/evidence/domain/accounting.rs at 72e478c5f68b0f3a3bf22313f79d3303bbd1e182
 # Negative control: carry delivery into the new epoch.
 import Base
 

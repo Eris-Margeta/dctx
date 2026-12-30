@@ -22,6 +22,7 @@ the repository root with a working Rust dependency cache.
 just trinity-prepare
 cargo test --locked --no-run -p dctx --lib
 cargo test --locked --no-run -p dctx --test bend2_predictions
+cargo test --locked --no-run -p dctx --test evidence_delivery
 cargo test --locked --no-run -p dctx-cli --test evidence
 just trinity
 ```
@@ -31,7 +32,7 @@ TLC jar into `target/`. The [runner](../../../scripts/holy-trinity.sh) exports
 only the pinned sources, disables Bend telemetry and runs Cargo offline.
 The same scripts work without just via `bash scripts/holy-trinity.sh --prepare`
 and `bash scripts/holy-trinity.sh`. A complete run reports **21 as expected,
-0 failed, 0 skipped**, four Rust replays, paired controls and current headers.
+0 failed, 0 skipped**, five Rust replays, paired controls and current headers.
 
 When a counterexample appears, preserve the trace locally and reproduce it
 against the corresponding Rust boundary. Add a regression test, fix the
