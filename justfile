@@ -23,6 +23,14 @@ evidence-check: architecture-check fmt-check
     cargo clippy --locked --offline -p dctx -p dctx-cli --all-targets -- -D warnings
     cargo test --locked --offline -p dctx -p dctx-cli
 
+# Fetch the pinned Holy Trinity Testing CLI, Bend 2 sources and TLC jar into target.
+trinity-prepare:
+    bash scripts/holy-trinity.sh --prepare
+
+# Check protocol schedules, Lean rules and Bend 2 predictions against real Rust.
+trinity:
+    bash scripts/holy-trinity.sh
+
 # Run clippy lints (core + CLI only)
 lint:
     cargo clippy -p dctx-core -p dctx-cli -- -D warnings

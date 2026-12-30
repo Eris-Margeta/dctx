@@ -2,6 +2,18 @@
 <!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
 # Testing
 
+## Holy Trinity Testing
+
+The [formal workflow](../.github/workflows/holy-trinity.yml) runs the pinned
+Holy Trinity Testing CLI on pull requests and pushes to main. Run
+`just trinity-prepare` and `just trinity` with the
+[toolchain and replay prerequisites](formal/dctx-evidence/README.md).
+The gate checks TLA+ schedules, Lean 4 rules, Bend 2 predictions, their
+negative controls and Rust behavior. Preserve ordinary unit, integration
+and end-to-end coverage when adding a model.
+
+## Continuous integration
+
 CI (`.github/workflows/ci.yml`) runs on pushes to `main`, all pull requests
 (including forks), and manual dispatch. It is one fail-fast chain, cheapest stage
 first:

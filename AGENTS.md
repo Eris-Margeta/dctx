@@ -28,8 +28,10 @@ edits limited to the requested scope.
 
 ## Checks
 
-Run `just architecture-check` before editing the evidence engine and again
-afterward. Run `just evidence-check` for facade and CLI changes. Follow
+Run `just architecture-check` before and after editing the evidence engine.
+For changes to delivery or accounting, review the [Holy Trinity Testing
+models](docs/formal/dctx-evidence/README.md) and run `just trinity`.
+Run `just evidence-check` for facade and CLI changes. Follow
 [TESTING.md](docs/TESTING.md) for feature, integration and platform coverage.
 Report the commands run and any gaps in verification. Keep local caches,
 private data and machine-specific paths out of public changes.
