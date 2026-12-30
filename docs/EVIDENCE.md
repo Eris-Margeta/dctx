@@ -156,10 +156,17 @@ each read, bump the source epoch on policy changes, and reject missing
 or uncertain authority. `packet` returns a complete frame. `respond`
 encodes a typed refusal when the claim cannot be satisfied.
 
+See the [v1 schemas and executable fixtures](design/evidence-v1/schema/README.md)
+for the packet and stream formats. Syntax witnesses carry a parser identity
+and `parser_revision` in addition to the engine revision.
+
 The [optional host example](../tools/evidence-host/README.md) shows how
 to bind a sealed input to a consent grant and revalidate it at the sink.
 The host provides the trusted clock, authorization decisions, current
 revision, and durable audit. No host dependency is required to use the CLI.
+An authenticated change journal can supply ordered atomic updates to an
+in-memory sealed manifest with up to 4,096 entries. A missing event or
+conflicting replay requires a fresh pin. Each successor needs exact consent.
 
 For an authenticated receiver, `EvidenceSession::deliver` accepts an
 `allow_refs` request and a trusted `Channel`. The [executable example](../crates/dctx/tests/evidence_delivery.rs)
@@ -216,7 +223,10 @@ facts under the shared quota. It does not retain source bodies, delivery
 receipts or provider state. A fact is eligible for reuse only after a fresh
 authorized read matches its file identity and compatible extraction settings.
 Managed storage problems surface as refusals. Select ephemeral mode explicitly
-when you want an independent read without that cache.
+when you want an independent read without that cache. To preview cleanup
+for one project, run `dctx cache purge --root . --dry-run` from that
+directory with the same cache setting. Confirm the scope before using
+`--yes`. A scoped purge covers both map and evidence for the selected root.
 
 `--explain` is available for one-shot commands and reports source read
 count and bytes, parser extractions, fact hits, and final wire and expanded

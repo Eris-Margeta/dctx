@@ -2,10 +2,13 @@
 <!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
 # What dctx is
 
-dctx turns any folder into the smallest correct context for a task, offline, with byte-stable output that prompt caches can reuse.
+dctx is the Deterministic Evidence and Context Engine. It reads local project
+files and returns material you can check. A [source build](EVIDENCE.md) can
+verify exact byte ranges, Rust declarations and direct containment with
+citations. Use the released pack and map commands for exploration.
 
-“Smallest correct context” describes the goal, not a proof that task selection
-is complete or minimal. The shipped engine selects lexical symbols and document
+The goal is the smallest context that answers a specific question. Ranked
+selection can miss relevant material. The shipped engine selects lexical symbols and document
 sections, verifies source reads and bounds answers. A 200 GB folder needs a
 relevant sub-root and ignore rules; output budgets do not bound scanning.
 Byte stability enables reuse, while provider cache rules determine actual hits.

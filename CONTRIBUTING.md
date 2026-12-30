@@ -80,6 +80,18 @@ cached for the offline command. When changing a feature boundary, also exercise
 the affected nondefault feature configuration with the commands in
 [Testing](docs/TESTING.md).
 
+Run [Holy Trinity Testing](docs/formal/dctx-evidence/README.md) with
+`just trinity` for evidence lifecycle, delivery or accounting changes.
+Keep the passing model, failing control and Rust regression together.
+Track model-to-code revisions in the headers. If a counterexample
+changes, explain which assumption changed and demonstrate the result
+against the public API before updating the expected outcome.
+
+Use `just evidence-host-check` for the optional sealed-input adapter and
+journal. Keep host policy and credentials out of the standalone engine.
+Check both the happy path and a lost event, stale grant, expired lease or
+failed sink. Preserve the underlying uncertainty in the public result.
+
 For documentation changes, install the Python dependencies using
 [the website setup](tools/website/README.md), then run
 `tools/website/.venv/bin/python tools/check-markdown-links.py`. It checks local

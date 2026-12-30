@@ -1,0 +1,196 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:dctx:evidence:v1",
+  "$comment": "SPDX-License-Identifier: Apache-2.0",
+  "title": "DCTX evidence v1 JSON value",
+  "oneOf": [
+    {"$ref": "#/$defs/requestFrame"},
+    {"$ref": "#/$defs/replyFrame"}
+  ],
+  "$defs": {
+    "version": {"type": "integer", "const": 1},
+    "name": {"type": "string", "minLength": 1, "maxLength": 128, "not": {"pattern": "[^A-Za-z0-9._-]"}},
+    "digest": {"type": "string", "minLength": 64, "maxLength": 64, "not": {"pattern": "[^0-9a-f]"}},
+    "offerId": {"type": "string", "minLength": 32, "maxLength": 32, "not": {"pattern": "[^0-9a-f]"}},
+    "path": {
+      "type": "string", "minLength": 1, "maxLength": 4096,
+      "not": {"pattern": "(^/|/$|//|[. ](?:/|$)|[\\\\:\u0000-\u001f\u007f-\u009f])"}
+    },
+    "rustPath": {"$ref": "#/$defs/path", "pattern": "\\.rs$(?![\\s\\S])"},
+    "symbol": {"type": "string", "minLength": 1, "maxLength": 1024, "not": {"pattern": "[\u0000-\u001f\u007f-\u009f]"}},
+    "freshness": {"enum": ["captured", "strict_live", "sealed"]},
+    "bodyOffset": {"type": "integer", "minimum": 0, "maximum": 8388608},
+    "line": {"type": "integer", "minimum": 1, "maximum": 8388609},
+    "frameBytes": {"type": "integer", "minimum": 1, "maximum": 1048576},
+    "counter": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+    "positiveCounter": {"$ref": "#/$defs/counter", "minimum": 1},
+    "evaluationLimit": {"type": "integer", "minimum": 1, "maximum": 65536},
+    "objectId": {"type": "string", "pattern": "^dctx:object:v1:sha256:[0-9a-f]{64}:(?:0|[1-9][0-9]*)(?![\\s\\S])"},
+    "payloadId": {"type": "string", "pattern": "^chunk:v1:sha256:[0-9a-f]{64}:(?:0|[1-9][0-9]*)(?![\\s\\S])"},
+    "oneName": {"type": "array", "minItems": 1, "maxItems": 1, "items": {"$ref": "#/$defs/name"}},
+    "empty": {"type": "array", "maxItems": 0},
+    "requestFrame": {"oneOf": [{"$ref": "#/$defs/packetRequest"}, {"$ref": "#/$defs/controlRequest"}]},
+    "replyFrame": {"oneOf": [
+      {"$ref": "#/$defs/readyPacket"}, {"$ref": "#/$defs/helloReply"},
+      {"$ref": "#/$defs/closeReply"}, {"$ref": "#/$defs/failure"}
+    ]},
+    "controlRequest": {
+      "type": "object", "additionalProperties": false, "required": ["v", "id", "op"],
+      "properties": {"v": {"$ref": "#/$defs/version"}, "id": {"$ref": "#/$defs/name"}, "op": {"enum": ["hello", "close"]}}
+    },
+    "helloReply": {
+      "type": "object", "additionalProperties": false,
+      "required": ["v", "id", "status", "operations", "claims", "delivery", "frame_bytes"],
+      "properties": {
+        "v": {"$ref": "#/$defs/version"}, "id": {"$ref": "#/$defs/name"}, "status": {"const": "ready"},
+        "operations": {"const": ["hello", "packet", "close"]},
+        "claims": {"enum": [["range"], ["range", "declaration", "relation:contains"]]},
+        "delivery": {"const": ["full"]}, "frame_bytes": {"const": 1048576}
+      }
+    },
+    "closeReply": {
+      "type": "object", "additionalProperties": false, "required": ["v", "id", "status"],
+      "properties": {"v": {"$ref": "#/$defs/version"}, "id": {"$ref": "#/$defs/name"}, "status": {"const": "closed"}}
+    },
+    "packetRequest": {
+      "type": "object", "additionalProperties": false,
+      "required": ["v", "id", "op", "source", "claims", "limits", "delivery"],
+      "properties": {
+        "v": {"$ref": "#/$defs/version"}, "id": {"$ref": "#/$defs/name"}, "op": {"const": "packet"},
+        "source": {"$ref": "#/$defs/source"}, "limits": {"$ref": "#/$defs/limits"},
+        "claims": {"type": "array", "minItems": 1, "maxItems": 64, "uniqueItems": true, "items": {"$ref": "#/$defs/claim"}},
+        "delivery": {"enum": ["full", "allow_refs"]}, "receiver": {}, "epoch": {}
+      },
+      "if": {"properties": {"delivery": {"const": "allow_refs"}}},
+      "then": {"required": ["receiver", "epoch"], "properties": {"receiver": {"$ref": "#/$defs/name"}, "epoch": {"$ref": "#/$defs/counter"}}},
+      "else": {"properties": {"receiver": {"type": "null"}, "epoch": {"type": "null"}}}
+    },
+    "source": {
+      "type": "object", "additionalProperties": false, "required": ["mode"],
+      "properties": {"mode": {"$ref": "#/$defs/freshness"}, "pin": {"anyOf": [{"$ref": "#/$defs/name"}, {"type": "null"}]}}
+    },
+    "limits": {
+      "type": "object", "additionalProperties": false, "required": ["wire_bytes", "expanded_bytes"],
+      "properties": {
+        "wire_bytes": {"$ref": "#/$defs/frameBytes"}, "expanded_bytes": {"$ref": "#/$defs/frameBytes"},
+        "estimated_tokens": {"$ref": "#/$defs/optionalPositive"}, "exact_tokens": {"$ref": "#/$defs/optionalPositive"},
+        "deadline_ms": {"$ref": "#/$defs/optionalPositive"}, "work_units": {"$ref": "#/$defs/optionalPositive"},
+        "evaluations": {"anyOf": [{"$ref": "#/$defs/evaluationLimit"}, {"type": "null"}]}
+      }
+    },
+    "optionalPositive": {"anyOf": [{"$ref": "#/$defs/positiveCounter"}, {"type": "null"}]},
+    "claim": {"oneOf": [{"$ref": "#/$defs/range"}, {"$ref": "#/$defs/declaration"}, {"$ref": "#/$defs/relation"}]},
+    "range": {
+      "type": "object", "additionalProperties": false, "required": ["id", "kind", "path", "start", "end"],
+      "properties": {
+        "id": {"$ref": "#/$defs/name"}, "kind": {"const": "range"}, "path": {"$ref": "#/$defs/path"},
+        "start": {"$ref": "#/$defs/bodyOffset"}, "end": {"$ref": "#/$defs/bodyOffset"}
+      }
+    },
+    "declaration": {
+      "type": "object", "additionalProperties": false, "required": ["id", "kind", "path", "symbol"],
+      "properties": {
+        "id": {"$ref": "#/$defs/name"}, "kind": {"const": "declaration"}, "path": {"$ref": "#/$defs/rustPath"}, "symbol": {"$ref": "#/$defs/symbol"}
+      }
+    },
+    "relation": {
+      "type": "object", "additionalProperties": false, "required": ["id", "kind", "path", "from", "to", "edge"],
+      "properties": {
+        "id": {"$ref": "#/$defs/name"}, "kind": {"const": "relation"}, "path": {"$ref": "#/$defs/rustPath"},
+        "from": {"$ref": "#/$defs/symbol"}, "to": {"$ref": "#/$defs/symbol"}, "edge": {"const": "contains"}
+      }
+    },
+    "failure": {
+      "type": "object", "additionalProperties": false, "required": ["v", "id", "status", "reason"],
+      "properties": {
+        "v": {"$ref": "#/$defs/version"}, "id": {"anyOf": [{"$ref": "#/$defs/name"}, {"type": "null"}]},
+        "status": {"enum": ["blocked", "error"]}, "reason": {"type": "string"}
+      },
+      "if": {"properties": {"status": {"const": "blocked"}}},
+      "then": {"properties": {"reason": {"enum": ["unknown", "unavailable", "ambiguous", "incomplete"]}}},
+      "else": {"properties": {"reason": {"enum": ["invalid", "unsupported", "stale", "budget", "reset_required", "busy", "limit", "search_limit", "cancelled", "corrupt", "io"]}}}
+    },
+    "readyPacket": {
+      "type": "object", "additionalProperties": false,
+      "required": ["v", "id", "status", "pin", "guarantee", "projection", "coverage", "claims", "witnesses", "fragments", "omissions", "objective", "optimality", "evaluations"],
+      "properties": {
+        "v": {"$ref": "#/$defs/version"}, "id": {"$ref": "#/$defs/name"}, "status": {"const": "ready"},
+        "pin": {"$ref": "#/$defs/digest"}, "guarantee": {"$ref": "#/$defs/freshness"}, "projection": {"$ref": "#/$defs/digest"},
+        "coverage": {"const": "complete"}, "omissions": {"$ref": "#/$defs/empty"}, "objective": {"const": "wire"},
+        "optimality": {"const": "optimal"}, "evaluations": {"const": 1},
+        "claims": {"type": "array", "minItems": 1, "maxItems": 64, "uniqueItems": true, "items": {"$ref": "#/$defs/verifiedClaim"}},
+        "witnesses": {"type": "array", "minItems": 1, "maxItems": 64, "uniqueItems": true, "items": {"$ref": "#/$defs/witness"}},
+        "fragments": {"type": "array", "minItems": 1, "maxItems": 64, "uniqueItems": true, "items": {"$ref": "#/$defs/fragment"}},
+        "offer": {"$ref": "#/$defs/offerId"}, "receiver_epoch": {"$ref": "#/$defs/counter"}
+      },
+      "dependentRequired": {"offer": ["receiver_epoch"]},
+      "allOf": [
+        {"if": {"required": ["offer"]}, "then": {"properties": {"fragments": {"contains": {"$ref": "#/$defs/fullMode"}}}}},
+        {"if": {"not": {"required": ["receiver_epoch"]}}, "then": {"properties": {"fragments": {"items": {"$ref": "#/$defs/fullMode"}}}}},
+        {"if": {"required": ["receiver_epoch"], "not": {"required": ["offer"]}}, "then": {"properties": {"fragments": {"items": {"properties": {"mode": {"const": "ref"}}}}}}}
+      ]
+    },
+    "verifiedClaim": {
+      "type": "object", "additionalProperties": false, "required": ["id", "state", "witness_ids", "fragment_ids"],
+      "properties": {"id": {"$ref": "#/$defs/name"}, "state": {"const": "satisfied"}, "witness_ids": {"$ref": "#/$defs/oneName"}, "fragment_ids": {"$ref": "#/$defs/oneName"}}
+    },
+    "witness": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "method", "producer", "revision", "environment", "inputs", "issuer", "coverage", "occurrences", "sites", "edges", "domain_proof"],
+      "properties": {
+        "id": {"$ref": "#/$defs/name"}, "method": {"enum": ["read", "syntax"]}, "producer": {"type": "string", "minLength": 1, "maxLength": 128},
+        "revision": {"$ref": "#/$defs/name"}, "environment": {}, "parser_revision": {"type": "integer", "minimum": 1, "maximum": 4294967295},
+        "inputs": {"type": "array", "minItems": 1, "maxItems": 1, "items": {"$ref": "#/$defs/objectId"}},
+        "issuer": {"const": "local"}, "coverage": {"const": "complete"}, "domain_proof": {"type": "null"},
+        "occurrences": {"type": "array", "minItems": 1, "maxItems": 2, "uniqueItems": true, "items": {"$ref": "#/$defs/occurrence"}},
+        "sites": {"type": "array", "maxItems": 1, "items": {"$ref": "#/$defs/site"}},
+        "edges": {"type": "array", "maxItems": 1, "items": {"$ref": "#/$defs/edge"}}
+      },
+      "if": {"properties": {"method": {"const": "read"}}},
+      "then": {
+        "not": {"required": ["parser_revision"]},
+        "properties": {"producer": {"const": "dctx"}, "environment": {"type": "null"}, "occurrences": {"maxItems": 1}, "sites": {"maxItems": 0}, "edges": {"maxItems": 0}}
+      },
+      "else": {
+        "required": ["parser_revision"], "properties": {"environment": {"const": "file-local-unexpanded"}},
+        "oneOf": [
+          {"properties": {"occurrences": {"maxItems": 1}, "sites": {"maxItems": 0}, "edges": {"maxItems": 0}}},
+          {"properties": {"occurrences": {"minItems": 2}, "sites": {"minItems": 1}, "edges": {"minItems": 1}}}
+        ]
+      }
+    },
+    "occurrence": {
+      "type": "object", "additionalProperties": false, "required": ["id", "target", "path", "object", "start", "end"],
+      "properties": {
+        "id": {"$ref": "#/$defs/name"}, "target": {"type": "string", "minLength": 3, "maxLength": 5123, "pattern": "^[ms]:"},
+        "path": {"$ref": "#/$defs/path"}, "object": {"$ref": "#/$defs/objectId"},
+        "start": {"$ref": "#/$defs/bodyOffset"}, "end": {"$ref": "#/$defs/bodyOffset"}
+      }
+    },
+    "site": {
+      "type": "object", "additionalProperties": false, "required": ["id", "start", "end"],
+      "properties": {"id": {"$ref": "#/$defs/name"}, "start": {"$ref": "#/$defs/bodyOffset"}, "end": {"$ref": "#/$defs/bodyOffset"}}
+    },
+    "edge": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "from", "to", "site", "confidence"],
+      "properties": {"kind": {"const": "contains"}, "from": {"$ref": "#/$defs/name"}, "to": {"$ref": "#/$defs/name"}, "site": {"$ref": "#/$defs/name"}, "confidence": {"const": "exact"}}
+    },
+    "citation": {
+      "type": "object", "additionalProperties": false, "required": ["occurrence", "lines", "start", "end"],
+      "properties": {
+        "occurrence": {"$ref": "#/$defs/name"}, "lines": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"$ref": "#/$defs/line"}},
+        "start": {"$ref": "#/$defs/bodyOffset"}, "end": {"$ref": "#/$defs/bodyOffset"}
+      }
+    },
+    "fullMode": {"properties": {"mode": {"const": "full"}}, "required": ["mode"]},
+    "fragment": {
+      "type": "object", "additionalProperties": false, "required": ["id", "role", "payload_id", "citations", "requires", "mode"],
+      "properties": {
+        "id": {"$ref": "#/$defs/name"}, "role": {"const": "source"}, "payload_id": {"$ref": "#/$defs/payloadId"},
+        "citations": {"type": "array", "minItems": 1, "maxItems": 64, "uniqueItems": true, "items": {"$ref": "#/$defs/citation"}},
+        "requires": {"$ref": "#/$defs/empty"}, "mode": {"enum": ["full", "ref"]}, "content": {"type": "string", "minLength": 1}
+      },
+      "if": {"$ref": "#/$defs/fullMode"}, "then": {"required": ["content"]}, "else": {"not": {"required": ["content"]}}
+    }
+  }
+}

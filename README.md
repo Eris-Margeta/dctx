@@ -76,6 +76,7 @@ Every workflow below runs on every push to `main` and on every pull request, so 
 | Workflow | Status on `main` |
 | --- | --- |
 | CI (format, lint, docs, release gates; Linux, macOS and Windows tests) | [![CI (format, lint, docs, release gates; Linux, macOS and Windows tests)](https://github.com/Eris-Margeta/dctx/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Eris-Margeta/dctx/actions/workflows/ci.yml?query=branch%3Amain) |
+| Holy Trinity Testing (TLA+, Lean 4 and Bend 2) | [![Holy Trinity Testing](https://github.com/Eris-Margeta/dctx/actions/workflows/holy-trinity.yml/badge.svg?branch=main)](https://github.com/Eris-Margeta/dctx/actions/workflows/holy-trinity.yml?query=branch%3Amain) |
 | Go package | [![Go package](https://github.com/Eris-Margeta/dctx/actions/workflows/go.yml/badge.svg?branch=main)](https://github.com/Eris-Margeta/dctx/actions/workflows/go.yml?query=branch%3Amain) |
 | npm transport | [![npm transport](https://github.com/Eris-Margeta/dctx/actions/workflows/npm.yml/badge.svg?branch=main)](https://github.com/Eris-Margeta/dctx/actions/workflows/npm.yml?query=branch%3Amain) |
 | Python packages | [![Python packages](https://github.com/Eris-Margeta/dctx/actions/workflows/python-packages.yml/badge.svg?branch=main)](https://github.com/Eris-Margeta/dctx/actions/workflows/python-packages.yml?query=branch%3Amain) |
