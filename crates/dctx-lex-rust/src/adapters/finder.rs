@@ -3,8 +3,10 @@
 //! for the selected item. Discovery must never imply complete module coverage.
 use super::{WORKER_STACK_BYTES, blank_preamble, nesting};
 use crate::{Limits, Refusal};
-use proc_macro2::{Delimiter, TokenStream, TokenTree};
+use proc_macro2::{Delimiter, TokenStream, TokenTree, token_stream::IntoIter};
 use std::ops::Range;
+
+const MAX_CANDIDATE_BRACES: usize = 8;
 
 /// Byte offsets and syntactic counts for a single parsed public function.
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -83,25 +85,7 @@ fn locate(text: &str, name: &str, limits: Limits) -> Result<Vec<PlainFunction>, 
         {
             continue;
         }
-        let mut item = TokenStream::from(head);
-        let mut end = None;
-        for token in tokens.by_ref() {
-            if let TokenTree::Group(g) = &token
-                && g.delimiter() == Delimiter::Brace
-            {
-                end = Some((
-                    g.span_close().byte_range().end,
-                    g.span_open().byte_range().start,
-                ));
-            }
-            item.extend([token]);
-            if end.is_some() {
-                break;
-            }
-        }
-        let (end, open) = end.ok_or(Refusal::Syntax { line: 0 })?;
-        nesting::check(&item, limits.max_nesting())?;
-        let function: syn::ItemFn = syn::parse2(item).map_err(|_| Refusal::Syntax { line: 0 })?;
+        let (function, end, open) = parse_candidate(&mut tokens, head, limits)?;
         if function.sig.ident != name || spans.len() >= limits.max_records() {
             return Err(Refusal::Syntax { line: 0 });
         }
@@ -116,4 +100,102 @@ fn locate(text: &str, name: &str, limits: Limits) -> Result<Vec<PlainFunction>, 
         }
     }
     Ok(spans)
+}
+
+fn parse_candidate(
+    tokens: &mut IntoIter,
+    head: TokenTree,
+    limits: Limits,
+) -> Result<(syn::ItemFn, usize, usize), Refusal> {
+    let mut item = TokenStream::from(head);
+    let mut remaining_braces = MAX_CANDIDATE_BRACES;
+    let mut could_start_header_group = false;
+    for token in tokens {
+        if let TokenTree::Group(group) = &token
+            && group.delimiter() == Delimiter::Brace
+        {
+            let end = group.span_close().byte_range().end;
+            let open = group.span_open().byte_range().start;
+            item.extend([token]);
+            nesting::check(&item, limits.max_nesting())?;
+
+            remaining_braces -= 1;
+            let retry = (could_start_header_group && remaining_braces > 0).then(|| item.clone());
+            if let Ok(function) = syn::parse2(item) {
+                return Ok((function, end, open));
+            }
+            item = retry.ok_or(Refusal::Syntax { line: 0 })?;
+            could_start_header_group = false;
+            continue;
+        }
+
+        // A semicolon outside a group cannot occur in a function signature.
+        // Stop before crossing into a following item after a missing body.
+        if matches!(&token, TokenTree::Punct(p) if p.as_char() == ';') {
+            return Err(Refusal::Syntax { line: 0 });
+        }
+        // These can introduce const arguments or defaults and type macros.
+        // Keep a retry prefix only when the brace could be part of the header.
+        could_start_header_group =
+            matches!(&token, TokenTree::Punct(p) if matches!(p.as_char(), '<' | ',' | '=' | '!'));
+        item.extend([token]);
+    }
+    Err(Refusal::Syntax { line: 0 })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn locates_body_after_const_argument_and_type_macro() {
+        for header in [
+            "pub fn f()",
+            "pub fn f() -> Wrapper<{ 3 }>",
+            "pub fn f<T>(value: T) -> Wrapper<ty! { T }, { 3 }> where T: Copy,",
+            "pub fn f() -> ty! { u8 }",
+        ] {
+            let body = "{ loop {} }";
+            let source = format!("// café\n{header} {body}\npub fn unrelated() {{}}\n");
+            let hits = plain_function_details(&source, "f", Limits::default()).unwrap();
+            let [hit] = hits.as_slice() else {
+                panic!("expected one function, got {hits:?}");
+            };
+            assert_eq!(&source[hit.range.clone()], format!("{header} {body}"));
+            assert_eq!(&source[hit.body_start..hit.range.end], body);
+        }
+    }
+
+    #[test]
+    fn refuses_incomplete_and_excessively_many_candidate_braces() {
+        let limits = Limits::default();
+        for incomplete in [
+            "pub fn f() -> Wrapper<{ 3 }>",
+            "pub fn f() -> Wrapper<{ 3 }>;\npub fn unrelated() {}",
+            "pub fn f() -> Wrapper<{ 3 }> { let }\npub fn unrelated() {}",
+        ] {
+            assert_eq!(
+                plain_function_details(incomplete, "f", limits),
+                Err(Refusal::Syntax { line: 0 })
+            );
+        }
+
+        let arguments = "{ 3 }, ".repeat(MAX_CANDIDATE_BRACES);
+        let over_limit = format!("pub fn f() -> Wrapper<{arguments}> {{ loop {{}} }}");
+        assert_eq!(
+            plain_function_details(&over_limit, "f", limits),
+            Err(Refusal::Syntax { line: 0 })
+        );
+    }
+
+    #[test]
+    fn checks_nesting_after_retrying_a_header_group() {
+        let nested = format!("{}3{}", "(".repeat(40), ")".repeat(40));
+        let source = format!("pub fn f() -> Wrapper<{{ 3 }}> {{ {nested} }}");
+        let limits = Limits::narrowed(source.len(), 32, 2);
+        assert_eq!(
+            plain_function_details(&source, "f", limits),
+            Err(Refusal::TooDeep { line: 1, limit: 32 })
+        );
+    }
 }

@@ -607,6 +607,33 @@ fn an_open_session_never_reads_from_a_replacement_root() {
 }
 
 #[test]
+fn omitted_ancestor_blocks_discovery_before_any_ambiguity_is_observable() {
+    let f = Fixture::new();
+    f.write("src/private/deeper/one.rs", RANGE_SOURCE);
+    f.write("src/private/deeper/two.rs", RANGE_SOURCE);
+    let run = || {
+        f.command()
+            .args(["--find-fn", "src/private/deeper", "a", "--facts"])
+            .output()
+            .unwrap()
+    };
+    assert!(String::from_utf8_lossy(&run().stderr).contains("Ambiguous"));
+    let config = f.temp.path().join("config/dctx");
+    fs::create_dir_all(&config).unwrap();
+    fs::write(config.join("omitcontent"), "/src/private/\n").unwrap();
+    let denied = run();
+    check_exit(&denied, 1);
+    assert!(denied.stdout.is_empty());
+    assert!(String::from_utf8_lossy(&denied.stderr).contains("Unavailable"));
+    assert_refusal(
+        &f.range("src/private/deeper/one.rs", "0", "4"),
+        1,
+        "blocked",
+        "unavailable",
+    );
+}
+
+#[test]
 fn function_search_has_a_narrow_typed_scope_and_no_partial_answers() {
     let f = Fixture::new();
     f.write("README.md", "# a");
