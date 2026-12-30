@@ -7,7 +7,7 @@ use proc_macro2::{Delimiter, TokenStream, TokenTree};
 use std::ops::Range;
 
 /// Locate at most two plain public functions with a column-zero `pub fn NAME`
-/// header. Two results suffice to report ambiguity. The whole file must lex
+/// header. Return the item byte range and absolute body-opening offset. Two results suffice to report ambiguity. The whole file must lex
 /// and each selected function must parse. Other items may be syntactically invalid.
 /// No claim is made about module reachability, cfg, generated items or bindings.
 /// # Errors
@@ -16,7 +16,7 @@ pub fn plain_functions(
     text: &str,
     name: &str,
     limits: Limits,
-) -> Result<Vec<Range<usize>>, Refusal> {
+) -> Result<Vec<(Range<usize>, usize)>, Refusal> {
     if text.len() > limits.max_bytes() {
         return Err(Refusal::TooLarge {
             bytes: text.len(),
@@ -34,7 +34,7 @@ pub fn plain_functions(
     })
 }
 
-fn locate(text: &str, name: &str, limits: Limits) -> Result<Vec<Range<usize>>, Refusal> {
+fn locate(text: &str, name: &str, limits: Limits) -> Result<Vec<(Range<usize>, usize)>, Refusal> {
     let stream = text
         .parse::<TokenStream>()
         .map_err(|_| Refusal::Lex { line: 0 })?;
@@ -62,20 +62,23 @@ fn locate(text: &str, name: &str, limits: Limits) -> Result<Vec<Range<usize>>, R
             if let TokenTree::Group(g) = &token
                 && g.delimiter() == Delimiter::Brace
             {
-                end = Some(g.span_close().byte_range().end);
+                end = Some((
+                    g.span_close().byte_range().end,
+                    g.span_open().byte_range().start,
+                ));
             }
             item.extend([token]);
             if end.is_some() {
                 break;
             }
         }
-        let end = end.ok_or(Refusal::Syntax { line: 0 })?;
+        let (end, open) = end.ok_or(Refusal::Syntax { line: 0 })?;
         nesting::check(&item, limits.max_nesting())?;
         let function: syn::ItemFn = syn::parse2(item).map_err(|_| Refusal::Syntax { line: 0 })?;
         if function.sig.ident != name || spans.len() >= limits.max_records() {
             return Err(Refusal::Syntax { line: 0 });
         }
-        spans.push(start..end);
+        spans.push((start..end, open));
         if spans.len() == 2 {
             break;
         }

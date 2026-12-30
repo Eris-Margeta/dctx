@@ -11,8 +11,8 @@ const HELP: &str =
        dctx evidence [--place PATH] --declaration FILE QUALIFIED_NAME [--max-bytes N] [--excerpt]
        dctx evidence [--place PATH] --request -
        dctx evidence [--place PATH] --stdio
-       dctx evidence [--place PATH] --find-fn DIR NAME [--max-bytes N]
-       dctx evidence [--place PATH] --find-stdio DIR [--max-bytes N]
+       dctx evidence [--place PATH] --find-fn DIR NAME [--max-bytes N] [--signature]
+       dctx evidence [--place PATH] --find-stdio DIR [--max-bytes N] [--signature]
 
 Return a verified JSON packet. Ranges are half-open UTF-8 byte offsets.
 Use relative file paths inside the project. Rust declarations use qualified names.
@@ -23,6 +23,7 @@ Use relative file paths inside the project. Rust declarations use qualified name
   --cache-max-bytes N lowers the disk admission ceiling for managed storage.
   --find-fn searches included Rust files for one top-level plain public function.
   It prints the relative file and body. Use --declaration for a full proof.
+  --signature returns only the location and declaration header for either finder.
   --find-stdio reads one name per line and returns JSON lines. :reset forgets cached spans.
 ";
 
@@ -48,6 +49,7 @@ struct Options {
     cap: Option<u64>,
     explain: bool,
     excerpt: bool,
+    signature: bool,
     managed: bool,
     cache_cap: Option<u64>,
 }
@@ -59,6 +61,7 @@ fn parse(args: &[String]) -> Result<Options, Failure> {
     let mut cap = None;
     let mut explain = false;
     let mut excerpt = false;
+    let mut signature = false;
     let mut managed = None;
     let mut cache_cap = None;
     while let Some(flag) = args.next() {
@@ -77,6 +80,7 @@ fn parse(args: &[String]) -> Result<Options, Failure> {
             "--place" if place.is_none() => place = Some(take()?.into()),
             "--max-bytes" if cap.is_none() => cap = Some(take()?.parse().map_err(|_| usage())?),
             "--explain" if !explain => explain = true,
+            "--signature" if !signature => signature = true,
             "--excerpt" if !excerpt => excerpt = true,
             "--request" if input.is_none() && take()? == "-" => input = Some(Input::Request),
             "--stdio" if input.is_none() => input = Some(Input::Stream),
@@ -101,7 +105,8 @@ fn parse(args: &[String]) -> Result<Options, Failure> {
         }
     }
     let input = input.ok_or_else(usage)?;
-    if (excerpt && !matches!(input, Input::Target(_)))
+    if (signature && !matches!(input, Input::Find(..) | Input::Finder(_)))
+        || (excerpt && !matches!(input, Input::Target(_)))
         || (cap.is_some()
             && !matches!(input, Input::Target(_) | Input::Find(..) | Input::Finder(_)))
         || (matches!(input, Input::Find(..) | Input::Finder(_)) && (explain || managed.is_some()))
@@ -119,6 +124,7 @@ fn parse(args: &[String]) -> Result<Options, Failure> {
         cap,
         explain,
         excerpt,
+        signature,
         managed,
         cache_cap,
     })
@@ -187,6 +193,7 @@ fn stream(
 fn find_stream(
     source: host::EvidenceDirectory,
     root: String,
+    signature: bool,
     cap: u64,
     mut out: impl Write,
 ) -> Result<(), Failure> {
@@ -211,6 +218,7 @@ fn find_stream(
                 finder.reset();
                 Ok(b"{\"status\":\"reset\"}\n".to_vec())
             }
+            Ok(name) if signature => finder.signature_line(name, cap),
             Ok(name) => finder.line(name, cap),
             Err(_) => Err(Reason::Invalid),
         };
@@ -235,13 +243,14 @@ pub(crate) fn run(args: &[String]) -> Result<(), Failure> {
         cap,
         explain,
         excerpt,
+        signature,
         managed,
         cache_cap,
     } = parse(args)?;
     let mut out = io::stdout().lock();
     let mut directory = host::EvidenceDirectory::open(&source);
     if let Input::Finder(root) = input {
-        return find_stream(directory, root, cap.unwrap_or(8192), out);
+        return find_stream(directory, root, signature, cap.unwrap_or(8192), out);
     }
     if let Input::Find(dir, name) = input {
         let found = dctx::evidence::find_function(&mut directory, &dir, &name, cap.unwrap_or(8192))
@@ -252,7 +261,17 @@ pub(crate) fn run(args: &[String]) -> Result<(), Failure> {
                     "narrow the source directory or use --declaration",
                 )
             })?;
-        return writeln!(out, "{}\n{}", found.path, found.body).map_err(io_failure);
+        return writeln!(
+            out,
+            "{}\n{}",
+            found.path,
+            if signature {
+                found.signature()
+            } else {
+                &found.body
+            }
+        )
+        .map_err(io_failure);
     }
     let mut engine = if managed {
         let store = host::evidence_store(&source, cache_cap).map_err(|reason| {

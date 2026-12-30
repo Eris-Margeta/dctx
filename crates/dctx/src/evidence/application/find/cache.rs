@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 //! Bounded two-queue admission for immutable file-local syntax only.
+use super::Span;
 use super::{Reason, locate};
 use std::collections::VecDeque;
-use std::ops::Range;
 
-type Entry = (String, String, Option<Range<usize>>);
+type Entry = (String, String, Option<Span>);
 
 #[derive(Default)]
 pub(super) struct Cache {
@@ -24,7 +24,7 @@ impl Cache {
         }
     }
 
-    pub fn resolve(&mut self, text: &str, name: &str) -> Result<Option<Range<usize>>, Reason> {
+    pub fn resolve(&mut self, text: &str, name: &str) -> Result<Option<Span>, Reason> {
         let key = crate::object_key(text.as_bytes()).map_err(|_| Reason::Limit)?;
         let take = |queue: &mut VecDeque<Entry>| {
             let index = queue
@@ -59,7 +59,10 @@ mod tests {
         cache.bind(1);
         let source = "pub fn a() {}";
         for _ in 0..2 {
-            assert_eq!(cache.resolve(source, "a").unwrap(), Some(0..source.len()));
+            assert_eq!(
+                cache.resolve(source, "a").unwrap(),
+                Some((0..source.len(), 11))
+            );
         }
         for i in 0..40 {
             cache
@@ -67,7 +70,10 @@ mod tests {
                 .unwrap();
         }
         assert_eq!((cache.frequent.len(), cache.recent.len()), (1, 32));
-        assert_eq!(cache.resolve(source, "a").unwrap(), Some(0..source.len()));
+        assert_eq!(
+            cache.resolve(source, "a").unwrap(),
+            Some((0..source.len(), 11))
+        );
         assert_eq!(cache.hits, 2);
         assert!(cache.resolve(source, "b").unwrap().is_none());
         cache.bind(2);

@@ -704,3 +704,42 @@ fn finder_rechecks_mutations_ambiguity_and_exclusions_in_one_process() {
     drop(stdin);
     assert!(child.wait().unwrap().success());
 }
+
+#[test]
+fn signature_projection_uses_the_parsed_boundary_and_honors_full_limits() {
+    let f = Fixture::new();
+    let prefix = "pub fn a(x: &str /* { */) -> usize";
+    f.write(
+        "src/lib.rs",
+        &format!("{prefix} {{ /* private_body */ x.len() }}"),
+    );
+    let cmd = || {
+        let mut c = f.command();
+        c.args(["--find-fn", "src", "a", "--signature"]);
+        c
+    };
+    let plain = cmd().output().unwrap();
+    check_exit(&plain, 0);
+    assert_eq!(plain.stdout, format!("src/lib.rs\n{prefix}\n").as_bytes());
+    let refused = cmd().args(["--max-bytes", "50"]).output().unwrap();
+    check_exit(&refused, 2);
+    assert!(refused.stdout.is_empty());
+    let mut child = f
+        .command()
+        .args(["--find-stdio", "src", "--signature"])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child.stdin.take().unwrap().write_all(b"a\na\n").unwrap();
+    let out = child.wait_with_output().unwrap();
+    check_exit(&out, 0);
+    let response = String::from_utf8(out.stdout).unwrap();
+    assert_eq!(response.lines().count(), 2);
+    for line in response.lines() {
+        assert_eq!(
+            serde_json::from_str::<Value>(line).unwrap(),
+            json!({"path":"src/lib.rs","signature":prefix,"start":0})
+        );
+    }
+}

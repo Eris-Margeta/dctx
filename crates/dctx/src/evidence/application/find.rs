@@ -4,6 +4,7 @@ use super::super::{EvidenceSource, FILE_LIMIT, FRAME_LIMIT, Reason, domain::READ
 use dctx_core::{budget::estimate_tokens, filter, ids::RelativePath};
 use std::time::Instant;
 mod cache;
+type Span = (std::ops::Range<usize>, usize);
 
 /// A host may opt into subtree search. Every visited file must be authorized before reading.
 pub trait FunctionSource: EvidenceSource {
@@ -23,6 +24,17 @@ pub struct FunctionMatch {
     pub start: usize,
     /// Exact declaration including its closing brace.
     pub body: String,
+    #[serde(skip)]
+    head: usize,
+}
+
+impl FunctionMatch {
+    /// Source before the opening brace, with trailing whitespace removed.
+    /// The parser supplies the boundary even when strings or comments include braces.
+    #[must_use]
+    pub fn signature(&self) -> &str {
+        self.body.get(..self.head).unwrap_or_default().trim_end()
+    }
 }
 
 /// Single-use accumulator. The sole retained candidate is reauthorized at release.
@@ -35,7 +47,7 @@ pub struct FunctionScan<'a> {
     depth: u32,
     start: Instant,
     deadline: u64,
-    candidate: Option<(String, Vec<u8>, std::ops::Range<usize>)>,
+    candidate: Option<(String, Vec<u8>, Span)>,
 }
 
 impl FunctionScan<'_> {
@@ -100,7 +112,7 @@ fn plain(text: &str, name: &str) -> bool {
 }
 
 #[cfg(feature = "syntax-rust")]
-fn locate(text: &str, name: &str) -> Result<Option<std::ops::Range<usize>>, Reason> {
+fn locate(text: &str, name: &str) -> Result<Option<Span>, Reason> {
     use dctx_lex_rust::{Limits, plain_functions};
     let mut matches = plain_functions(text, name, Limits::narrowed(text.len(), 256, 2))
         .map_err(|_| Reason::Incomplete)?;
@@ -111,7 +123,7 @@ fn locate(text: &str, name: &str) -> Result<Option<std::ops::Range<usize>>, Reas
 }
 
 #[cfg(not(feature = "syntax-rust"))]
-fn locate(_: &str, _: &str) -> Result<Option<std::ops::Range<usize>>, Reason> {
+fn locate(_: &str, _: &str) -> Result<Option<Span>, Reason> {
     Err(Reason::Unsupported)
 }
 
@@ -162,6 +174,17 @@ impl<S: FunctionSource> FunctionFinder<S> {
     /// # Errors
     /// No source is emitted on failure, even when a cached span exists.
     pub fn line(&mut self, name: &str, cap: u64) -> Result<Vec<u8>, Reason> {
+        self.render(name, cap, false)
+    }
+
+    /// Return path, byte offset and signature with no function body.
+    /// # Errors
+    /// Like a full line, requires the complete authorized item to fit first.
+    pub fn signature_line(&mut self, name: &str, cap: u64) -> Result<Vec<u8>, Reason> {
+        self.render(name, cap, true)
+    }
+
+    fn render(&mut self, name: &str, cap: u64, signature: bool) -> Result<Vec<u8>, Reason> {
         let epoch = self.source.epoch()?;
         let hit = search(
             &mut self.source,
@@ -170,7 +193,14 @@ impl<S: FunctionSource> FunctionFinder<S> {
             cap,
             Some(&mut self.cache),
         )?;
-        let mut line = serde_json::to_vec(&hit).map_err(|_| Reason::Corrupt)?;
+        let mut line = if signature {
+            serde_json::to_vec(
+                &serde_json::json!({"path":hit.path,"start":hit.start,"signature":hit.signature()}),
+            )
+        } else {
+            serde_json::to_vec(&hit)
+        }
+        .map_err(|_| Reason::Corrupt)?;
         line.push(b'\n');
         let limits = self.source.limits()?;
         let bytes = line.len() as u64;
@@ -236,7 +266,7 @@ fn search(
     };
     source.walk_rust(root, &mut scan)?;
     scan.visit(0)?;
-    let (path, bytes, span) = scan.candidate.take().ok_or(Reason::Unknown)?;
+    let (path, bytes, (span, open)) = scan.candidate.take().ok_or(Reason::Unknown)?;
     if !path.strip_prefix(root).is_some_and(|p| p.starts_with('/')) {
         return Err(Reason::Unavailable);
     }
@@ -264,6 +294,10 @@ fn search(
     Ok(FunctionMatch {
         path,
         start: span.start,
+        head: open
+            .checked_sub(span.start)
+            .filter(|n| *n < span.len())
+            .ok_or(Reason::Incomplete)?,
         body: std::str::from_utf8(&bytes[span])
             .map_err(|_| Reason::Incomplete)?
             .to_owned(),

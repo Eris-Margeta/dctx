@@ -72,14 +72,16 @@ def measure(arm, root, name, gold, tools, warm):
                     got = subprocess.check_output(command, cwd=root, env=env, timeout=10)
                 else:
                     if not i:
-                        proc = subprocess.Popen([binary, "evidence", "--find-stdio", "src"], cwd=root,
+                        flags = ["--signature"] if arm == "signature" else []
+                        proc = subprocess.Popen([binary, "evidence", "--find-stdio", "src", *flags], cwd=root,
                                                 env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
                     proc.stdin.write(name.encode() + b"\n")
                     proc.stdin.flush()
                     if not select.select([proc.stdout], [], [], 10)[0]:
                         raise TimeoutError(arm)
                     record = json.loads(proc.stdout.readline(2 << 20))
-                    got = (record["path"] + "\n" + record["body"] + "\n").encode()
+                    field = "signature" if arm == "signature" else "body"
+                    got = (record["path"] + "\n" + record[field] + "\n").encode()
                 elapsed = time.perf_counter_ns() - started
                 if got != gold:
                     raise ValueError(f"{arm} returned a wrong answer for {name}")
@@ -119,6 +121,7 @@ def main():
     for key in ("dctx", "rg", "cases", "manifest", "output"):
         parser.add_argument("--"+key, required=True, type=Path)
     parser.add_argument("--stream", action="store_true")
+    parser.add_argument("--signature", action="store_true")
     parser.add_argument("--blocks", type=int, default=5, choices=range(1, 21))
     parser.add_argument("--warm", type=int, default=5, choices=range(1, 11))
     args = parser.parse_args()
@@ -144,9 +147,13 @@ def main():
             root = (args.cases / project).resolve()
             gold = answer(root, path, name)
             arms = ["rg", "cli"] + (["stream"] if args.stream else [])
+            if args.signature:
+                arms.append("signature")
             rng.shuffle(arms)
             for arm in arms:
-                times = measure(arm, root, name, gold, tools, args.warm)
+                # Only for the frozen fixtures. Their signatures contain no brace.
+                target = gold.partition(b"{")[0].rstrip() + b"\n" if arm == "signature" else gold
+                times = measure(arm, root, name, target, tools, args.warm)
                 rows.append(dict(task=task, block=block, arm=arm, ns=times))
     after = conditions()
     if metadata != provenance():
