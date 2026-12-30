@@ -1047,7 +1047,15 @@ def check_site(site: Path, errors: list[str], report: dict) -> None:
     report["twins"] = len(twins)
     indexable = {ORIGIN + r.path for r in routes if r.indexable}
     try:
-        locs = [e.text or "" for e in ET.parse(site / "sitemap.xml").getroot().iter("{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
+        from page_dates import lastmod
+        expected = {ORIGIN + r.path: lastmod(r) for r in routes if r.indexable}
+        ns = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+        locs = []
+        for entry in ET.parse(site / "sitemap.xml").getroot().findall(ns + "url"):
+            loc = entry.findtext(ns + "loc") or ""
+            locs.append(loc)
+            if [e.text for e in entry.findall(ns + "lastmod")] != [expected.get(loc)]:
+                errors.append(f"sitemap.xml: {loc} needs exactly one lastmod matching its content date")
         if len(locs) != len(set(locs)):
             errors.append("sitemap.xml has duplicate URLs")
         if set(locs) != indexable:
@@ -1115,8 +1123,11 @@ def dates_fresh(errors: list[str], warnings: list[str]) -> None:
     if shallow:
         warnings.append("dates.json not checked: shallow clone")
         return
-    for rel, iso in json.loads((HERE / "data/dates.json").read_text()).items():
-        real = git("log", "-1", "--format=%cI", "--", rel).decode().strip()
+    from page_dates import source_dates
+    saved = json.loads((HERE / "data/dates.json").read_text())
+    current = source_dates(ROOT)
+    for rel in sorted(saved.keys() | current.keys()):
+        iso, real = saved.get(rel), current.get(rel)
         if real != iso:
             errors.append(f"dates.json: {rel} is {iso}, git says {real}; run build.py --refresh-dates")
 

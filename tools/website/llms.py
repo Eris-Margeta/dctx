@@ -13,8 +13,8 @@ import sys
 
 import md
 from common import (
-    AUTHOR_PROFILE, BENCHMARK_INPUTS, BLOB, CONTACT, COPYRIGHT_HOLDER, LICENSING_CONTACT, ORIGIN,
-    PRODUCT_NAME, PUBLISHER, ROOT, TREE, VERSION, date_of, demo, e, read, rec,
+    AUTHOR_PROFILE, BLOB, CONTACT, COPYRIGHT_HOLDER, LICENSING_CONTACT, ORIGIN,
+    PRODUCT_NAME, PUBLISHER, ROOT, TREE, VERSION, demo, e, read, rec,
 )
 from components import command
 from pages.news_content import NEWS
@@ -267,15 +267,12 @@ def changelog_feed(releases: list[dict]) -> str:
 
 
 def sitemap(routes) -> str:
+    from page_dates import lastmod
     rows = []
     for r in routes:
         if not r.indexable:
             continue
-        lastmod = date_of(r.source) if r.source else (r.extra["post"]["date"] if r.kind == "post" else None)
-        if r.path == "/benchmarks/":
-            # The measurements are maintained separately from this composite page.
-            lastmod = max(filter(None, (date_of(p) for p in BENCHMARK_INPUTS)), default=None)
-        rows.append(f"<url><loc>{ORIGIN}{r.path}</loc>" + (f"<lastmod>{lastmod}</lastmod>" if lastmod else "") + "</url>\n")
+        rows.append(f"<url><loc>{ORIGIN}{r.path}</loc><lastmod>{lastmod(r)}</lastmod></url>\n")
     return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(rows) + "</urlset>\n"
 
 

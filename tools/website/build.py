@@ -17,7 +17,6 @@ import hashlib
 import json
 import os
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -31,15 +30,8 @@ STATIC = {".gitignore", "assets/tejl-logo-off-black.svg"}  # committed inputs in
 
 
 def refresh_dates(root: Path) -> int:
-    from common import BENCHMARK_INPUTS
-    from routes import DOCS, POLICIES
-    files = sorted({f for _, f, *_ in DOCS} | {f for _, f, *_ in POLICIES} | {"CHANGELOG.md", "README.md", *BENCHMARK_INPUTS})
-    out = {}
-    for f in files:
-        iso = subprocess.run(["git", "-C", str(root), "log", "-1", "--format=%cI", "--", f], check=True,
-                             capture_output=True, text=True).stdout.strip()
-        if iso:
-            out[f] = iso
+    from page_dates import source_dates
+    out = source_dates(root)
     (HERE / "data" / "dates.json").write_text(json.dumps(out, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     print(f"dates.json: {len(out)} files")
     return 0

@@ -84,18 +84,53 @@ class PublisherCredit(unittest.TestCase):
                 self.assertIn("eris.margeta@gmail.com", text)
 
     def test_atom_and_composite_page_metadata(self):
-        from common import AUTHOR_PROFILE, BENCHMARK_INPUTS, ORIGIN, date_of
+        import datetime as dt
+        from common import AUTHOR_PROFILE, ORIGIN, iso_of
+        from page_dates import inputs
         from xml.etree import ElementTree as ET
         for channel in ("news", "changelog"):
             feed = ET.parse(ROOT / "website" / channel / "feed.xml")
             self.assertEqual(feed.findtext("{*}author/{*}uri"), AUTHOR_PROFILE)
             self.assertEqual(feed.findtext("{*}author/{*}name"), self.HOLDER)
         sitemap = ET.parse(ROOT / "website/sitemap.xml")
-        entries = [u for u in sitemap.findall("{*}url")
-                   if u.findtext("{*}loc") == ORIGIN + "/benchmarks/"]
-        self.assertEqual(len(entries), 1)
-        self.assertEqual(entries[0].findtext("{*}lastmod"),
-                         max(date_of(p) for p in BENCHMARK_INPUTS))
+        routes = {ORIGIN + r.path: r for r in build_routes(NEWS) if r.indexable}
+        entries = sitemap.findall("{*}url")
+        self.assertCountEqual([u.findtext("{*}loc") for u in entries], list(routes))
+        for entry in entries:
+            route = routes[entry.findtext("{*}loc")]
+            with self.subTest(page=route.path):
+                dates = entry.findall("{*}lastmod")
+                self.assertEqual(len(dates), 1)
+                stamp = dt.datetime.fromisoformat(dates[0].text)
+                self.assertIsNotNone(stamp.tzinfo)
+                self.assertEqual(stamp, max(dt.datetime.fromisoformat(iso_of(p).replace("Z", "+00:00"))
+                                            for p in inputs(route)))
+
+    def test_sitemap_tracks_only_relevant_inputs_and_requires_dates(self):
+        from page_dates import lastmod
+        routes = {r.path: r for r in build_routes(NEWS)}
+        earlier = "2026-11-06T11:00:00+02:00"
+        later = "2026-11-06T10:00:00+00:00"
+        def dated(key):
+            return later if key == "docs/REAL-PROJECTS.md" else earlier
+        with patch("page_dates.iso_of", side_effect=dated):
+            self.assertEqual(lastmod(routes["/benchmarks/"]), later)
+            self.assertEqual(lastmod(routes["/"]), earlier)
+        with patch("page_dates.iso_of", side_effect=lambda key: later if key.endswith("#benchmarks") else earlier):
+            self.assertEqual(lastmod(routes["/for-ai-evaluators/"]), later)
+            self.assertEqual(lastmod(routes["/start/library/"]), earlier)
+        with patch("page_dates.iso_of", side_effect=lambda key: later if key == data.STAB else earlier):
+            self.assertEqual(lastmod(routes["/"]), later)
+            self.assertEqual(lastmod(routes["/for-ai-evaluators/"]), later)
+        with patch("page_dates.iso_of", return_value=None):
+            with self.assertRaisesRegex(ValueError, "refresh-dates"):
+                lastmod(routes["/"])
+
+    def test_news_dates_are_independent_of_other_posts(self):
+        from page_dates import inputs
+        posts = [r for r in build_routes(NEWS) if r.kind == "post"]
+        keys = [inputs(r) for r in posts]
+        self.assertEqual(len(set(keys)), len(NEWS))
 
     def test_final_footer_requires_exact_copyright_and_links(self):
         self.assertEqual(self.errors(self.FOOTER), [])

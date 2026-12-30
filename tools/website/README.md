@@ -155,8 +155,11 @@ blocks in the light theme, no text under 14 px, tables zebra-striped at a 3 % ti
 
 ## Inputs that are not rebuilt
 
-- `data/dates.json`: last commit date of each rendered document. Refresh with `build.py --refresh-dates` after
-  committing a document change; `check.py` compares it with git (skipped in a shallow clone).
+- `data/dates.json` stores the Git commit timestamps used for sitemap `<lastmod>`.
+  Run `build.py --refresh-dates` in a full checkout after committing content changes, then rebuild.
+  `page_dates.py` maps each composite page to its content inputs. Keep those inputs current when adding
+  features. Each news post follows its own lines in the archive and keeps its original publication date.
+  `check.py` checks every sitemap entry and compares the stored dates with Git when history is available.
 - `data/removed-paths.json`: hashed names of files the public repository does not contain, so links to them
   become plain text. Rewrite with `build.py --removed-from <list>`.
 - `website/assets/tejl-logo-off-black.svg` and `website/.gitignore`.
