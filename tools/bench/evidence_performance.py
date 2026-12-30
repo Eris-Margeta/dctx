@@ -349,6 +349,16 @@ def bounded(value: str, lo: int, hi: int) -> int:
     return number
 
 
+def check_revision(version: str, expected: str | None) -> None:
+    """Reject stale builds before creating corpora. The CLI embeds a short commit."""
+    if expected is None:
+        return
+    revision = re.search(r" \(([a-fA-F0-9]{7,64})\)$", version)
+    if (not re.fullmatch(r"[a-fA-F0-9]{7,64}", expected)
+            or revision is None or not expected.lower().startswith(revision[1].lower())):
+        raise ValueError("binary commit does not match --source-revision")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--binary", type=Path, default=ROOT / "target/debug/dctx-cli")
@@ -401,6 +411,10 @@ def main() -> int:
         result = subprocess.run([str(binary), "--version"], cwd=root, env=environment(root / "version"),
                                 capture_output=True, check=True, timeout=TIMEOUT)
         report["binary"]["version"] = result.stdout.decode("utf-8").strip()
+        try:
+            check_revision(report["binary"]["version"], args.source_revision)
+        except ValueError as exc:
+            parser.error(str(exc))
         for scale in scales:
             for index in range(args.blocks):
                 with tempfile.TemporaryDirectory(prefix=f"block-{index}-", dir=root) as scratch:
@@ -413,6 +427,8 @@ def main() -> int:
                     break
             if failed:
                 break
+    if digest(binary) != report["binary"]["sha256"]:
+        parser.error("binary changed during measurement")
     text = json.dumps(report, indent=2, sort_keys=True) + "\n"
     if args.output:
         args.output.write_text(text, encoding="utf-8")

@@ -12,9 +12,13 @@ available counters and the dimensions it could not measure.
 
 ```sh
 cargo build --release --locked -p dctx-cli
-python3 tools/bench/evidence_performance.py --binary target/release/dctx-cli --smoke --output target/evidence-smoke.json
+python3 tools/bench/evidence_performance.py --binary target/release/dctx-cli --source-revision "$(git rev-parse HEAD)" --smoke --output target/evidence-smoke.json
 python3 -m unittest discover -s tools/bench/tests -p test_evidence_performance.py
 ```
+
+The revision check compares the embedded short commit against the supplied
+revision. It cannot detect uncommitted changes. The report records the full
+binary digest and rejects a different digest at the end of the run.
 
 For a larger run, replace `--smoke` with `--scale-files 16 --scale-files 1000
 --scale-files 100000`. This creates 100,000 small files on local disk.

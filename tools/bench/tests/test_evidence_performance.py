@@ -53,6 +53,14 @@ class Fixtures(unittest.TestCase):
 
 
 class Verification(unittest.TestCase):
+    def test_revision_requires_a_matching_executable_when_specified(self):
+        bench.check_revision("dctx 1.3.2 (unknown)", None)
+        expected = "0123abc" + "0" * 33
+        bench.check_revision("dctx 1.3.2 (0123abc)", expected)
+        for version in ("dctx 1.3.2 (unknown)", "dctx 1.3.2 (0123abd)", "dctx 1.3.2"):
+            with self.subTest(version=version), self.assertRaisesRegex(ValueError, "binary commit"):
+                bench.check_revision(version, expected)
+
     def test_fixture_response_rejects_wrong_ranges_after_ready(self):
         raw = (bench.DESIGN / "range-ready.json").read_bytes()
         path = "src/lib.rs"
