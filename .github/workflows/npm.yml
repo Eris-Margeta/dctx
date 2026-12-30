@@ -18,7 +18,7 @@ permissions:
 jobs:
   npm:
     name: RPC parity and pack (${{ matrix.os }}, Node ${{ matrix.node }})
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ (matrix.os == 'ubuntu-24.04' && github.repository == 'Eris-Margeta/dctx' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')) && fromJSON('["self-hosted","Linux","X64","dctx","dctx-fast"]') || matrix.os }}
     timeout-minutes: 45
     strategy:
       fail-fast: true
@@ -37,14 +37,19 @@ jobs:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
           persist-credentials: false
+      - name: Prepare self-hosted Linux
+        if: runner.environment == 'self-hosted'
+        run: bash tools/ci/runner-env.sh
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: ${{ matrix.node }}
       - name: Install Rust
+        if: runner.environment == 'github-hosted'
         run: |
           source tools/release/toolchain.env
-          rustup toolchain install "$DCTX_CI_RUST" --profile minimal
+          rustup toolchain install "$DCTX_CI_RUST" --profile minimal --no-self-update
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        if: runner.environment == 'github-hosted'
         with:
           key: npm-${{ matrix.os }}
           save-if: ${{ github.ref == 'refs/heads/main' }}

@@ -18,7 +18,7 @@ permissions:
 jobs:
   synthetic:
     name: Synthetic CLI and catalog benchmarks
-    runs-on: ubuntu-24.04
+    runs-on: ${{ (github.repository == 'Eris-Margeta/dctx' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')) && fromJSON('["self-hosted","Linux","X64","dctx","dctx-fast"]') || 'ubuntu-24.04' }}
     timeout-minutes: 30
     env:
       CARGO_TERM_COLOR: always
@@ -29,13 +29,18 @@ jobs:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
           persist-credentials: false
+      - name: Prepare self-hosted Linux
+        if: runner.environment == 'self-hosted'
+        run: bash tools/ci/runner-env.sh
 
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        if: runner.environment == 'github-hosted'
         with:
           python-version: '3.12'
 
       # Compiler/codegen changes require an intentional baseline refresh.
       - name: Install benchmark toolchain and instruction counter
+        if: runner.environment == 'github-hosted'
         run: |
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
           # hosted-runner apt mirror (azure.archive.ubuntu.com) has DNS outages: add a fallback mirror, then retry
@@ -47,6 +52,7 @@ jobs:
           done
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        if: runner.environment == 'github-hosted'
         with:
           key: performance-ubuntu-24.04-${{ env.RUSTUP_TOOLCHAIN }}
           workspaces: |

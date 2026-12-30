@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Guard the hosted website workflow and CI test wiring."""
+"""Guard the website workflow and CI test wiring."""
 
 from pathlib import Path
 import re
@@ -29,12 +29,15 @@ APPROVED_WORKFLOW = dedent("""\
         permissions:
           contents: read
           actions: read
-        runs-on: ubuntu-24.04
+        runs-on: ${{ (github.repository == 'Eris-Margeta/dctx' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')) && fromJSON('["self-hosted","Linux","X64","dctx","dctx-fast"]') || 'ubuntu-24.04' }}
         steps:
           - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
             with:
               fetch-depth: 0
               persist-credentials: false
+          - name: Prepare self-hosted Linux
+            if: runner.environment == 'self-hosted'
+            run: bash tools/ci/runner-env.sh 3.13
           - name: Has the website changed since the last successful run?
             id: changed
             env:
@@ -42,7 +45,7 @@ APPROVED_WORKFLOW = dedent("""\
             run: |
               python3 tools/ci/deploy_changed.py >> "$GITHUB_OUTPUT"
           - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
-            if: steps.changed.outputs.changed == 'true'
+            if: steps.changed.outputs.changed == 'true' && runner.environment == 'github-hosted'
             with:
               python-version: '3.13'
           - name: Install pinned website dependencies in a venv

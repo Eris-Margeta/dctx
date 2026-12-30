@@ -23,8 +23,18 @@ NATIVE_RELEASES = {
 ENGINE = "target/debug/dctx-cli"
 SOURCE_RUST = "source tools/release/toolchain.env"
 BUILD = f'{SOURCE_RUST}\ncargo +"$DCTX_CI_RUST" build --locked -p dctx-cli'
-INSTALL = f'{SOURCE_RUST}\nrustup toolchain install "$DCTX_CI_RUST" --profile minimal'
+INSTALL = f'{SOURCE_RUST}\nrustup toolchain install "$DCTX_CI_RUST" --profile minimal --no-self-update'
 PYTHON_FLOOR = "matrix.python == '3.13'"
+HOSTED = "runner.environment == 'github-hosted'"
+SELF_HOSTED = "runner.environment == 'self-hosted'"
+TRUSTED_MAIN = ("github.repository == 'Eris-Margeta/dctx' && github.ref == 'refs/heads/main' && "
+                "(github.event_name == 'push' || github.event_name == 'workflow_dispatch')")
+POOL = "fromJSON('[\"self-hosted\",\"Linux\",\"X64\",\"dctx\",\"dctx-fast\"]')"
+MATRIX_ROUTE = f"${{{{ (matrix.os == 'ubuntu-24.04' && {TRUSTED_MAIN}) && {POOL} || matrix.os }}}}"
+WRAPPER_ROUTE = f"${{{{ ({TRUSTED_MAIN}) && {POOL} || 'ubuntu-24.04' }}}}"
+CHECKOUT = "actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1"
+RUST_CACHE = "Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3"
+SETUP_PYTHON = "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0"
 GUARD = dedent(r"""
     if [[ ! -f "$DCTX_TEST_BIN" || ! -x "$DCTX_TEST_BIN" ]]; then
       printf 'Expected an executable engine at %q\n' "$DCTX_TEST_BIN" >&2
@@ -129,13 +139,22 @@ class WrapperParityMatrix(unittest.TestCase):
     def ordered(self, *indices):
         self.same(list(indices), sorted(set(indices)))
 
+    def self_hosted_setup(self, steps, python_arg=""):
+        checkout, checkout_step = self.step(steps, CHECKOUT, key="uses")
+        self.same(fields(block(checkout_step, 8, "with"), 10).get("persist-credentials"), "false")
+        prepare, prepare_step = self.step(steps, "Prepare self-hosted Linux", condition=SELF_HOSTED)
+        self.same(prepare, checkout + 1)
+        self.same(script(prepare_step), f"bash tools/ci/runner-env.sh{python_arg}")
+        return prepare
+
     def test_go_matrix_builds_and_runs_required_parity(self):
         job, steps = self.job("go.yml", "transport")
         rows = matrix_rows(job)
         self.same(sorted((row.get("os", ""), row.get("go", "")) for row in rows), sorted([
             (runner, "stable") for runner in (*ORIGINAL_RUNNERS, *NATIVE_RUNNERS)
         ] + [("ubuntu-24.04", "1.26.10"), ("ubuntu-24.04", "1.23.12")]))
-        self.same(fields(job, 4).get("runs-on"), "${{ matrix.os }}")
+        self.same(fields(job, 4).get("runs-on"), MATRIX_ROUTE)
+        prepare = self.self_hosted_setup(steps)
         env = fields(block(job, 4, "env"), 6)
         self.same(env.get("DCTX_TEST_BIN"), f"${{{{ github.workspace }}}}/{ENGINE}")
         self.same(env.get("DCTX_REQUIRE_ENGINE_TESTS"), "'1'")
@@ -146,21 +165,22 @@ class WrapperParityMatrix(unittest.TestCase):
         setup, setup_step = self.step(
             steps, "actions/setup-go@4dc6199c7b1a012772edbd06daecab0f50c9053c # v6.1.0", key="uses",
         )
-        self.same(fields(block(setup_step, 8, "with"), 10).get("go-version"), "${{ matrix.go }}")
+        self.same(fields(block(setup_step, 8, "with"), 10), {"go-version": "${{ matrix.go }}", "cache": "false"})
         verify, verify_step = self.step(
             steps, "Verify effective Go floor", condition="matrix.toolchain == 'local'",
             cwd="packages/go", env={"EXPECTED_GO_VERSION": "${{ matrix.go }}"},
         )
         self.same(script(verify_step), GO_VERSION_CHECK)
-        install, install_step = self.step(steps, "Install Rust toolchain")
-        self.same(script(install_step), INSTALL + " --no-self-update")
+        install, install_step = self.step(steps, "Install Rust toolchain", condition=HOSTED)
+        self.same(script(install_step), INSTALL)
+        cache, _ = self.step(steps, RUST_CACHE, key="uses", condition=HOSTED)
         build, build_step = self.step(steps, "Build matching engine")
         self.same(script(build_step), BUILD)
         parity, parity_step = self.step(
             steps, "Transport, race and every-verb CLI parity tests (no skips)", cwd="packages/go",
         )
         self.same(script(parity_step), GUARD + "\ngo test -race -count=1 -timeout 3m -v ./...")
-        self.ordered(setup, verify, install, build, parity)
+        self.ordered(prepare, setup, verify, install, cache, build, parity)
 
     def test_node_matrix_builds_and_runs_required_parity(self):
         job, steps = self.job("npm.yml", "npm")
@@ -168,13 +188,15 @@ class WrapperParityMatrix(unittest.TestCase):
         self.same(sorted((row.get("os", ""), row.get("node", "")) for row in rows), sorted(
             list(product(ORIGINAL_RUNNERS, ("18", "24"))) + [(runner, "24") for runner in NATIVE_RUNNERS]
         ))
-        self.same(fields(job, 4).get("runs-on"), "${{ matrix.os }}")
+        self.same(fields(job, 4).get("runs-on"), MATRIX_ROUTE)
+        prepare = self.self_hosted_setup(steps)
         setup, setup_step = self.step(
             steps, "actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0", key="uses",
         )
         self.same(fields(block(setup_step, 8, "with"), 10).get("node-version"), "${{ matrix.node }}")
-        install, install_step = self.step(steps, "Install Rust")
+        install, install_step = self.step(steps, "Install Rust", condition=HOSTED)
         self.same(script(install_step), INSTALL)
+        cache, _ = self.step(steps, RUST_CACHE, key="uses", condition=HOSTED)
         build, build_step = self.step(steps, "Build engine")
         self.same(script(build_step), BUILD)
         parity, parity_step = self.step(steps, "Schema, transport, CLI parity and tarball contents")
@@ -185,28 +207,29 @@ class WrapperParityMatrix(unittest.TestCase):
             GUARD,
             f"npm exec -- node --test {tests}",
         ]))
-        self.ordered(setup, install, build, parity)
+        self.ordered(prepare, setup, install, cache, build, parity)
 
     def test_python_313_builds_and_requires_the_engine(self):
         job, steps = self.job("python-packages.yml", "wrapper")
         rows = matrix_rows(job)
         self.same(sorted(row.get("python", "") for row in rows), ["3.11", "3.13"])
-        self.same(fields(job, 4).get("runs-on"), "ubuntu-24.04")
+        self.same(fields(job, 4).get("runs-on"), WRAPPER_ROUTE)
+        prepare = self.self_hosted_setup(steps, " '${{ matrix.python }}'")
         env = fields(block(job, 4, "env"), 6)
         self.same(env.get("DCTX_REQUIRE_ENGINE_TESTS"), f"${{{{ {PYTHON_FLOOR} && '1' || '' }}}}")
         self.same(env.get("DCTX_TEST_BIN"),
                   f"${{{{ {PYTHON_FLOOR} && format('{{0}}/{ENGINE}', github.workspace) || '' }}}}")
-        setup, setup_step = self.step(
-            steps, "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0", key="uses",
-        )
+        setup, setup_step = self.step(steps, SETUP_PYTHON, key="uses", condition=HOSTED)
         self.same(fields(block(setup_step, 8, "with"), 10).get("python-version"), "${{ matrix.python }}")
-        install, install_step = self.step(steps, "Install Rust toolchain", condition=PYTHON_FLOOR)
-        self.same(script(install_step), INSTALL + " --no-self-update")
+        hosted_engine = f"{HOSTED} && {PYTHON_FLOOR}"
+        install, install_step = self.step(steps, "Install Rust toolchain", condition=hosted_engine)
+        self.same(script(install_step), INSTALL)
+        cache, _ = self.step(steps, RUST_CACHE, key="uses", condition=hosted_engine)
         build, build_step = self.step(steps, "Build matching engine", condition=PYTHON_FLOOR)
         self.same(script(build_step), BUILD + "\n" + GUARD)
         parity, parity_step = self.step(steps, "Schema and transport checks")
         self.same(script(parity_step), "python -W error::ResourceWarning -m unittest discover -s packages/python/tests -v")
-        self.ordered(setup, install, build, parity)
+        self.ordered(prepare, setup, install, cache, build, parity)
 
     def test_native_wheels_use_release_targets_and_verify_offline_install(self):
         job, steps = self.job("python-packages.yml", "wheels")
@@ -214,7 +237,18 @@ class WrapperParityMatrix(unittest.TestCase):
             sorted((row["target"], row["os"]) for row in matrix_rows(job)),
             sorted(NATIVE_RELEASES.items()),
         )
-        self.same(fields(job, 4).get("runs-on"), "${{ matrix.os }}")
+        self.same(fields(job, 4).get("runs-on"), MATRIX_ROUTE)
+        prepare = self.self_hosted_setup(steps, " 3.11")
+        setup, setup_step = self.step(steps, SETUP_PYTHON, key="uses", condition=HOSTED)
+        self.same(fields(block(setup_step, 8, "with"), 10).get("python-version"), "'3.11'")
+        install, install_step = self.step(steps, "Install pinned release Rust", condition=HOSTED)
+        self.same(script(install_step), SOURCE_RUST + "\n" +
+                  'rustup toolchain install "$DCTX_RELEASE_RUST" --profile minimal --no-self-update '
+                  "--target '${{ matrix.target }}'")
+        musl, musl_step = self.step(steps, "Install native musl compiler",
+                                   condition=f"{HOSTED} && runner.os == 'Linux'")
+        self.assertIn("sudo apt-get install --yes --no-install-recommends musl-tools", script(musl_step))
+        cache, _ = self.step(steps, RUST_CACHE, key="uses", condition=HOSTED)
         env = fields(block(job, 4, "env"), 6)
         self.same(env.get("DCTX_REQUIRE_ENGINE_TESTS"), "'1'")
         self.same(env.get("DCTX_WHEEL_TARGET"), "${{ matrix.target }}")
@@ -240,7 +274,7 @@ class WrapperParityMatrix(unittest.TestCase):
             steps, "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2", key="uses",
         )
         self.same(fields(block(upload_step, 8, "with"), 10).get("if-no-files-found"), "error")
-        self.ordered(build, test, verify, upload)
+        self.ordered(prepare, setup, install, musl, cache, build, test, verify, upload)
 
     def test_release_archive_matrix_matches_native_build_runners(self):
         workflow = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")

@@ -1,0 +1,46 @@
+{
+ "files": {
+  "apple-touch-icon.png": {
+   "bytes": 5784,
+   "file": "apple-touch-icon.png",
+   "sha256": "987d6156f68a392d6237856914f03eab870e15456ea7734c3189d63afd4f09c0"
+  },
+  "assets/icon-192.png": {
+   "bytes": 5984,
+   "file": "assets/icon-192.png",
+   "sha256": "c92899904808605113256acc013bfa2df6256baba289330e1ce7aad83bae9e3f"
+  },
+  "assets/icon-512.png": {
+   "bytes": 16026,
+   "file": "assets/icon-512.png",
+   "sha256": "2924c06e0864001b12e8d08850179484c8a2b81cceb6123296a5f1b6f828f2fd"
+  },
+  "assets/og/scene.dark.png": {
+   "bytes": 35762,
+   "file": "assets/og/scene.dark.png",
+   "sha256": "20337dc197eb0818aeb5b288444b49f162481c76577248db454da8a5d3fb6790"
+  },
+  "assets/og/scene.light.png": {
+   "bytes": 30947,
+   "file": "assets/og/scene.light.png",
+   "sha256": "767fccbf06ae2705de10b124f40327157b28e347c8ef80398d38193dca80362d"
+  },
+  "favicon-32.png": {
+   "bytes": 1275,
+   "file": "favicon-32.png",
+   "sha256": "7579a9da16fa66af6f49b128e8f88a2046e968cb1a99117868dfc3f7d9f27ab1"
+  },
+  "favicon.ico": {
+   "bytes": 1934,
+   "file": "favicon.ico",
+   "sha256": "9ac0d872566e00343724f0e859cb24d3c68db130f9161f3ce7bd9801e631612c"
+  }
+ },
+ "inputs": {
+  "scene_geometry": "0c92eb04977c6c03e9fdfba1de2292f71836d81436d8e2078f1700b4b0af9c51",
+  "tools/website/assets.py": "feb0842e6a261cccc4df2cd06be7f4a61e7fe6a9b5c7bcf412cce08fa9e928c4",
+  "tools/website/fonts/jetbrains-mono-400.woff2": "00dcab1618b645e83494570be59a63583c63c2f096921ac58dcd240979c32705",
+  "tools/website/fonts/jetbrains-mono-500.woff2": "1cf4f3d286d70240153df35285364fa826586209be644ee9174d942159f159f7",
+  "tools/website/og.py": "7f84a12f6940c05695df7854f8c889dc158aadbfe42ab346ebe54e015656fb0a"
+ }
+}

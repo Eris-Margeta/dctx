@@ -90,6 +90,7 @@
     "glibc",
     "2.41"
   ],
+  "measurement_runner_sha256": "77e859f26f51d663a5ad571c0adacace63e4dcca9fb52a2d0bcaac99dc344894",
   "platform": "Linux-x86_64",
   "policy": {
     "instructions_ratio": 1.25,
@@ -97,7 +98,7 @@
     "wall_slack_seconds": 0.15
   },
   "revision": "bb923103f85e7a3d9ac97db696fe23182b78f55c",
-  "runner_sha256": "77e859f26f51d663a5ad571c0adacace63e4dcca9fb52a2d0bcaac99dc344894",
+  "runner_sha256": "beb33401002661f34e0aa74e346bd9636f74ed06c16991d2ba634c29cdef7a50",
   "rustc": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
   "rustflags": "-C target-cpu=x86-64",
   "schema_version": 1,

@@ -19,7 +19,7 @@ permissions:
 jobs:
   wrapper:
     name: Transport (Python ${{ matrix.python }})
-    runs-on: ubuntu-24.04
+    runs-on: ${{ (github.repository == 'Eris-Margeta/dctx' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')) && fromJSON('["self-hosted","Linux","X64","dctx","dctx-fast"]') || 'ubuntu-24.04' }}
     strategy:
       matrix:
         python: ['3.11', '3.13']
@@ -33,16 +33,20 @@ jobs:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
           persist-credentials: false
+      - name: Prepare self-hosted Linux
+        if: runner.environment == 'self-hosted'
+        run: bash tools/ci/runner-env.sh '${{ matrix.python }}'
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        if: runner.environment == 'github-hosted'
         with:
           python-version: ${{ matrix.python }}
       - name: Install Rust toolchain
-        if: matrix.python == '3.13'
+        if: runner.environment == 'github-hosted' && matrix.python == '3.13'
         run: |
           source tools/release/toolchain.env
           rustup toolchain install "$DCTX_CI_RUST" --profile minimal --no-self-update
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        if: matrix.python == '3.13'
+        if: runner.environment == 'github-hosted' && matrix.python == '3.13'
         with:
           key: python-wrapper
           save-if: ${{ github.ref == 'refs/heads/main' }}
@@ -60,7 +64,7 @@ jobs:
 
   wheels:
     name: Wheel (${{ matrix.target }})
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ (matrix.os == 'ubuntu-24.04' && github.repository == 'Eris-Margeta/dctx' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')) && fromJSON('["self-hosted","Linux","X64","dctx","dctx-fast"]') || matrix.os }}
     timeout-minutes: 90
     strategy:
       fail-fast: true
@@ -86,16 +90,20 @@ jobs:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
           persist-credentials: false
+      - name: Prepare self-hosted Linux
+        if: runner.environment == 'self-hosted'
+        run: bash tools/ci/runner-env.sh 3.11
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        if: runner.environment == 'github-hosted'
         with:
           python-version: '3.11'
       - name: Install pinned release Rust
+        if: runner.environment == 'github-hosted'
         run: |
           source tools/release/toolchain.env
-          rustup toolchain install "$DCTX_RELEASE_RUST" --profile minimal --target '${{ matrix.target }}'
-          rustup override set "$DCTX_RELEASE_RUST"
+          rustup toolchain install "$DCTX_RELEASE_RUST" --profile minimal --no-self-update --target '${{ matrix.target }}'
       - name: Install native musl compiler
-        if: runner.os == 'Linux'
+        if: runner.environment == 'github-hosted' && runner.os == 'Linux'
         run: |
           # hosted-runner apt mirror (azure.archive.ubuntu.com) has DNS outages: add a fallback mirror, then retry
           if [ -f /etc/apt/apt-mirrors.txt ]; then echo 'http://archive.ubuntu.com/ubuntu/' | sudo tee -a /etc/apt/apt-mirrors.txt >/dev/null; fi
@@ -105,6 +113,7 @@ jobs:
             sleep 30
           done
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        if: runner.environment == 'github-hosted'
         with:
           key: python-${{ matrix.target }}
           save-if: ${{ github.ref == 'refs/heads/main' }}

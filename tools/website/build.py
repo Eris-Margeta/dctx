@@ -63,20 +63,22 @@ def build(out: Path) -> int:
     import md
     import og
     import shell
-    from assets import Assets, favicon_ico
+    from assets import Assets
     from common import ICON, READS, ROOT, VERSION, read_bytes
     from page_dates import latest_update
     from pages import animations, benchmarks, docs, examples, home, misc, paths, playground, reference
     from pages.news_content import NEWS
     from routes import DOCS, POLICIES, build_routes, doc_path
+    from site_artwork import ArtworkStale, load_artwork
     from social_manifest import SocialStale, load_cards
 
     routes = build_routes(NEWS)
     scene = og.scene_geometry()
-    # Preflight all committed triplets before rendering pages or touching the output.
+    # Preflight the committed images before rendering pages or touching the output.
     try:
         manifest, social = load_cards(routes, scene)
-    except SocialStale as error:
+        site_images = load_artwork(scene)
+    except (ArtworkStale, SocialStale) as error:
         print(f"build: {error}", file=sys.stderr)
         return 1
     assets = Assets()
@@ -87,7 +89,6 @@ def build(out: Path) -> int:
             record = entry[kind]
             url = "/assets/og/" + record["file"]
             assets.urls[url] = url + "?v=" + record["sha256"][:12]
-    site_images = og.site_images(scene)
     for url, content in site_images.items():
         assets.urls[url] = url + "?v=" + hashlib.sha256(content).hexdigest()[:12]
     social.update(site_images)
@@ -175,7 +176,6 @@ def build(out: Path) -> int:
     for url, data in assets.files.items():
         files[url.lstrip("/")] = data
     files.update({url.lstrip("/"): content for url, content in social.items()})
-    files["favicon.ico"] = favicon_ico(site_images["/favicon-32.png"])
     files["favicon.svg"] = (ICON.replace(' aria-hidden="true" focusable="false"', ' xmlns="http://www.w3.org/2000/svg"') + "\n").encode()
     files["llms.txt"] = llms.llms_txt(pages, routes).encode()
     files["llms-small.txt"] = llms.llms_small(pages, routes).encode()

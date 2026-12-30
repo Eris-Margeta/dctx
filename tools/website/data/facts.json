@@ -137,7 +137,7 @@
   },
   {
    "what": "CI",
-   "text": "CI runs on pushes to main, pull requests and manual dispatch (optional stage range and test filter). The full test matrix pairs each OS label (`ubuntu-24.04`, `macos-15`, `macos-15-intel`) with stable Rust and MSRV 1.91 for six jobs. Linux test jobs use self-hosted dctx-fast runners for upstream pushes and GitHub-hosted runners for pull requests, fork runs and manual dispatch. The Linux quality job uses GitHub-hosted ubuntu-24.04. A separate Holy Trinity Testing workflow runs TLA+, Lean 4 and Bend 2 checks.",
+   "text": "CI runs on pushes to main, pull requests and manual dispatch (optional stage range and test filter). The full test matrix pairs each OS label (`ubuntu-24.04`, `macos-15`, `macos-15-intel`) with stable Rust and MSRV 1.91 for six jobs. Linux x64 CI uses self-hosted dctx-fast runners for upstream main pushes and manual runs of that revision. GitHub hosts pull requests, forks, macOS, ARM64 and signed release jobs. A separate Holy Trinity Testing workflow runs TLA+, Lean 4 and Bend 2 checks.",
    "link": "https://github.com/Eris-Margeta/dctx/actions"
   },
   {

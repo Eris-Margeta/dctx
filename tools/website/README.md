@@ -60,7 +60,7 @@ examples is handwritten. The Rust snippet comes from the workspace doctest in
 | the home notice and path selector, `/start/` and its four persona pages, `/for-ai-evaluators/` | `data/facts.json` through `facts.py` (see below); persona runs are records from `data/demo.json` |
 | the home showcase (four ways to use dctx: chat, task, agent, library) | `pages/tour.py`: a plain-language step beside the real captured run of each (`data/demo.json`, long output cut with an exact `… N lines` marker); `src/hero.js` turns it into tabs that advance with motion on |
 | Social images | committed `website/assets/og/` triplets and `social-manifest.json`, rendered locally by `social.py` using `og.py` artwork, Chromium/CDP, FFmpeg and gifsicle |
-| Scene posters, icons | `og.py` (Pillow), from the same captured scene geometry |
+| Scene posters, icons | committed `tools/website/static/` images and manifest, rendered by `site_artwork.py` using `og.py` and the captured scene geometry |
 | `llms-small.txt`, `llms.txt`, `llms-full.txt` | `llms.py`: facts from `data/facts.json`, every route with its HTML meta description, the shared search/page text extraction, and document captures from `data/llms.json` (see below) |
 | sitemap, feeds, robots, `security.txt`, `humans.txt`, manifest, OpenSearch, search index, `build.json` | `llms.py`, from the route table in `routes.py` |
 | syntax colours in every code block, terminal transcript, help text and template | `highlight.py`, an in-house highlighter run at build time (no library, no runtime script); `.t-*` classes coloured by the `--hl-*` tokens in `src/site.css` |
@@ -170,6 +170,12 @@ blocks in the light theme, no text under 14 px, tables zebra-striped at a 3 % ti
 - `website/assets/tejl-logo-off-black.svg` and `website/.gitignore`.
 - Social triplets in `website/assets/og/` and `tools/website/social-manifest.json`: generated locally
   by `social.py`, then copied and validated by builds and checks.
+- Scene posters and raster icons in `tools/website/static/`: copied byte for byte with their
+  original public URLs on every build. The manifest pins the scene geometry, renderer sources,
+  fonts and image bytes. The build rejects stale or invalid artwork before writing output.
+  When changing these images or their inputs, run
+  `tools/website/.venv/bin/python tools/website/site_artwork.py`, review the images, and commit
+  them with `tools/website/static/artwork.json`. This command writes only the source artwork.
 
 ## Loading
 

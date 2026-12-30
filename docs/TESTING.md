@@ -18,14 +18,14 @@ CI (`.github/workflows/ci.yml`) runs on pushes to `main`, all pull requests
 (including forks), and manual dispatch. It is one fail-fast chain, cheapest stage
 first:
 
-1. **quality**: one Ubuntu/stable job with the format, lint, docs and release gates
+1. **quality**: one Linux/stable job with the format, lint, docs and release gates
    described below.
 2. **linux**, then **macos**: each calls the reusable
    [`tests.yml`](../.github/workflows/tests.yml) workflow for that stage's runners.
 3. **packages**: separate workflows that run on every push to `main` and every pull
    request, in parallel with CI, so each has its own badge and commit check:
    [`npm.yml`](../.github/workflows/npm.yml) (Node transport, CLI parity and tarball
-   contents on Ubuntu and macOS with Node 18 and 24; packs the client
+   contents on Linux and macOS with Node 18 and 24; packs the client
    without publishing), [`go.yml`](../.github/workflows/go.yml) (generated API,
    race and every-verb CLI parity tests; Go 1.23 and stable on Linux, stable on
    macOS), [`python-packages.yml`](../.github/workflows/python-packages.yml)
@@ -49,18 +49,36 @@ platform failure without rerunning the whole chain. The package workflows can al
 own. A release is refused unless every workflow, check-run and commit status on the commit is green
 (`tools/release/require-green-ci.sh`). The release workflows
 (`release.yml` on `v*` tags, which also calls `reproducible.yml`, and
-`release-desktop.yml` on `desktop-v*` tags) are separate from this chain.
+the disabled desktop preview workflow `release-desktop.yml`) are separate from this chain.
 
 Each test-stage combination below runs `cargo test --workspace --locked --exclude
 dctx-desktop --exclude dctx-desktop-api`, including doctests. Logs show the
 resolved compiler version and native host architecture. Test jobs allow 90
-minutes; the Ubuntu quality job allows 60 minutes.
+minutes; the Linux quality job allows 60 minutes.
 
-| GitHub-hosted runner | Requested architecture | Toolchains |
+| Matrix label | Requested architecture | Toolchains |
 | --- | --- | --- |
 | `ubuntu-24.04` | x64 | stable, MSRV |
 | `macos-15` | ARM64 | stable, MSRV |
 | `macos-15-intel` | x64 | stable, MSRV |
+
+The Linux x64 label selects the self-hosted `dctx-fast` pool for pushes and
+manual runs on the upstream `main` branch. This applies to quality, tests,
+Holy Trinity Testing, benchmarks, reproducibility checks, website builds
+and package jobs. A manual rebuild of a different revision stays on GitHub.
+GitHub also hosts pull requests, forks, native macOS and Linux ARM64 jobs
+and signed release workflows, including provenance and release rebuilds.
+
+The pool needs a dedicated unprivileged Debian x64 build account, Python 3.13
+with venv, Git, a C/C++ toolchain, musl-tools, pkg-config, libssl-dev, curl,
+unzip, zstd, OpenSSL, strace and Valgrind. Provision Rustup with the
+[CI and release pins](../tools/release/toolchain.env), rustfmt and Clippy on
+the CI toolchain, the x86_64 Linux musl target on the release toolchain,
+the workspace MSRV and the [benchmark compiler](../.github/workflows/performance.yml).
+[Job setup](../tools/ci/runner-env.sh) bounds parallelism and prepares a fresh
+Python environment per job. Use a private, non-group-writable workspace and
+keep the pool isolated from deployment credentials. Run
+`python3 -B -m unittest tools.ci.test_runner_routing` after workflow changes.
 
 The workflow reads `workspace.package.rust-version` (or root `package.rust-version`)
 from `Cargo.toml`. The workspace declares MSRV **1.91**.
@@ -79,20 +97,18 @@ provides `Config`, `Session`, `ping` and `alpha_body` in `src/lib.rs`, another
 `Config` in `packages/service-a/src/lib.rs`, and the Go lexer fixture used in
 the modalities guide.
 
-One additional Ubuntu/stable job checks formatting, Clippy with `-D warnings`,
+The Linux quality job checks formatting, Clippy with `-D warnings`,
 Rust documentation with `-D warnings`, licence manifests and `THIRD_PARTY.md`, the
 existing `deny.toml` licence policy, the website (including release-binary capture
-drift), playground tests, and the release gates with `strace`. These checks require
-no exclusive self-hosted facility, so they replace the former self-hosted job.
+drift), playground tests, and the release gates with `strace`.
 The quality job also runs cargo-audit, the release supply-chain script tests,
 workflow validation and CLI/RPC golden byte parity. Its steps run in order and
 the first failing step stops the job and the chain.
-All actions use full commit SHAs; caches are separated by OS/toolchain/job and
-saved only on `main`. Workflow permissions are `contents: read`; newer PR runs
+Actions use full commit SHAs. Hosted Rust build caches are separated by OS, toolchain and job. Workflow permissions are `contents: read`; newer PR runs
 cancel older runs for the same PR.
 
 Run the same tests locally from the repository root with Rustup and Python 3.11+
-(CI uses Python 3.12).
+(CI tests Python 3.11 through 3.13).
 
 ```sh
 export PATH="$HOME/.cargo/bin:$PATH"

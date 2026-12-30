@@ -71,8 +71,8 @@ class EvaluatorClaims(unittest.TestCase):
     def ci_claim(self, entry):
         self.has(r"pushes to main, pull requests and manual dispatch.*stage range and test filter", entry)
         self.has(r"each OS label .*ubuntu-24\.04.*macos-15\b.*macos-15-intel.*with stable Rust and MSRV 1\.91 for six jobs", entry)
-        self.has(r"Linux test jobs use self-hosted dctx-fast runners for upstream pushes and GitHub-hosted runners for pull requests, fork runs and manual dispatch", entry)
-        self.has(r"Linux quality job uses GitHub-hosted ubuntu-24\.04", entry)
+        self.has(r"Linux x64 CI uses self-hosted dctx-fast runners for upstream main pushes and manual runs of that revision", entry)
+        self.has(r"GitHub hosts pull requests, forks, macOS, ARM64 and signed release jobs", entry)
         self.lacks(r"every push|windows-2022", entry)
 
     def benchmark_claims(self, entries):

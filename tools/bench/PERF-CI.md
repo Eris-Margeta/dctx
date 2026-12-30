@@ -89,3 +89,21 @@ reports live under `target/perfci/` inside the worktree and trees are removed ev
 on ordinary failures. `--baseline`, `--report`, `--scratch`, `--dctx` and `--catalog`
 support explicitly selected local paths; writable paths must remain in this tree.
 An old report is removed before measurement so a failure cannot upload stale data.
+
+## v1.4.0 runner compatibility refresh
+
+The runner change between `ddb18fe5` and `7f08c534` only updates the copyright
+comment. The parsed Python program is identical. The raw report from
+[GitHub Actions run 52761483293](https://github.com/Eris-Margeta/dctx/actions/runs/52761483293)
+matches the corpus, platform, Rust compiler, flags, Valgrind and comparison
+policy. Its `report.json` SHA-256 is
+`5caab3ca3bbb6db0f749925b4157a9d927d9502879d9ccad9c8c0b1c08df2502`.
+
+All five wall medians and five instruction medians pass the original limits.
+Relative to the original instruction medians, cold build is up 13.66%, catalog
+build 3.05%, and warm read 0.63%. Pack is down 47.62% and warm find 51.03%.
+The hosted run used glibc 2.39 and the original capture used glibc 2.41, so
+the comparison does not isolate cause or establish a wall-time speedup. The
+baseline preserves the original measurements and absolute limits. Its
+`measurement_runner_sha256` records the original capture runner, while
+`runner_sha256` names the compatible runner accepted by the comparator.

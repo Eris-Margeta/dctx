@@ -1020,6 +1020,65 @@ class SocialManifest(unittest.TestCase):
             self.assertEqual(sentinel.read_bytes(), b"unchanged")
 
 
+class SiteArtwork(unittest.TestCase):
+    def test_build_inputs_use_the_shipped_artwork_without_rendering(self):
+        import og
+        from site_artwork import load_artwork, SIZES
+
+        with patch.object(og, "site_images", side_effect=AssertionError("ordinary builds must reuse site artwork")):
+            images = load_artwork(og.scene_geometry())
+        self.assertEqual(set(images), {"/" + name for name in SIZES})
+        for path, data in images.items():
+            with self.subTest(path=path):
+                self.assertEqual(data, (ROOT / "website" / path.lstrip("/")).read_bytes())
+
+    def test_site_artwork_refuses_input_drift_and_missing_or_altered_bytes(self):
+        import og
+        from site_artwork import ARTWORK_DIR, ArtworkStale, load_artwork
+
+        scene = og.scene_geometry()
+        def read(rel):
+            return (ROOT / rel).read_bytes()
+
+        photo = ARTWORK_DIR + "/apple-touch-icon.png"
+        font = "tools/website/fonts/jetbrains-mono-400.woff2"
+        for inputs, changed, value, message in (
+            ({**scene, "changed": True}, None, None, "input digest differs"),
+            (scene, font, read(font) + b"\0", "input digest differs"),
+            (scene, photo, FileNotFoundError(photo), "cannot read or decode"),
+            (scene, photo, b"\0" + read(photo)[1:], "file sha256 or byte size differs"),
+        ):
+            with self.subTest(changed=changed, message=message):
+                def tampered(rel):
+                    if rel != changed:
+                        return read(rel)
+                    if isinstance(value, OSError):
+                        raise value
+                    return value
+
+                with patch("site_artwork.read_bytes", side_effect=tampered):
+                    with self.assertRaisesRegex(ArtworkStale, message):
+                        load_artwork(inputs)
+
+    def test_site_artwork_validates_dimensions_even_with_a_matching_digest(self):
+        import json
+        import og
+        from site_artwork import ARTWORK_DIR, ArtworkStale, MANIFEST, file_record, load_artwork
+
+        name = "apple-touch-icon.png"
+        data = (ROOT / ARTWORK_DIR / "favicon-32.png").read_bytes()
+        manifest = json.loads((ROOT / MANIFEST).read_bytes())
+        manifest["files"][name] = file_record(name, data)
+        overrides = {MANIFEST: json.dumps(manifest).encode("utf-8"), f"{ARTWORK_DIR}/{name}": data}
+
+        def rehashed(rel):
+            return overrides[rel] if rel in overrides else (ROOT / rel).read_bytes()
+
+        with patch("site_artwork.read_bytes", side_effect=rehashed):
+            with self.assertRaisesRegex(ArtworkStale, "expected PNG dimensions"):
+                load_artwork(og.scene_geometry())
+
+
 class FullCheck(unittest.TestCase):
     def test_generated_website(self):
         binary = Path(os.environ.get("DCTX_BIN") or ROOT / "target/release/dctx-cli")

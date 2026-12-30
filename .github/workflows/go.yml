@@ -19,7 +19,7 @@ permissions:
 jobs:
   transport:
     name: Go transport (${{ matrix.os }}, ${{ matrix.go }})
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ (matrix.os == 'ubuntu-24.04' && github.repository == 'Eris-Margeta/dctx' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')) && fromJSON('["self-hosted","Linux","X64","dctx","dctx-fast"]') || matrix.os }}
     timeout-minutes: 30
     strategy:
       fail-fast: true
@@ -50,6 +50,9 @@ jobs:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
           persist-credentials: false
+      - name: Prepare self-hosted Linux
+        if: runner.environment == 'self-hosted'
+        run: bash tools/ci/runner-env.sh
       - uses: actions/setup-go@4dc6199c7b1a012772edbd06daecab0f50c9053c # v6.1.0
         with:
           go-version: ${{ matrix.go }}
@@ -65,10 +68,12 @@ jobs:
             exit 1
           fi
       - name: Install Rust toolchain
+        if: runner.environment == 'github-hosted'
         run: |
           source tools/release/toolchain.env
           rustup toolchain install "$DCTX_CI_RUST" --profile minimal --no-self-update
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        if: runner.environment == 'github-hosted'
         with:
           key: go-${{ matrix.os }}
           save-if: ${{ github.ref == 'refs/heads/main' }}
