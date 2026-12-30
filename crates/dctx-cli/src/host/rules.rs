@@ -182,7 +182,7 @@ fn index_ignored() -> bool {
     std::env::var("DCTX_INDEX_IGNORED").ok().as_deref() == Some("1")
 }
 
-fn canonical_config_dir() -> Result<Option<PathBuf>, String> {
+pub(super) fn canonical_config_dir() -> Result<Option<PathBuf>, String> {
     let Some(dir) = config_dir_from_env(cfg!(windows), |key| std::env::var_os(key))? else {
         return Ok(None);
     };
@@ -212,7 +212,7 @@ fn config_dir_from_env(
     Ok(base.map(|path| path.join(APP_NAME)))
 }
 
-fn required_ignore(path: Option<PathBuf>) -> Result<Option<String>, String> {
+pub(super) fn required_ignore(path: Option<PathBuf>) -> Result<Option<String>, String> {
     match path {
         Some(path) => read_rule_file(&path),
         None => Ok(None),
@@ -336,7 +336,7 @@ fn collect_nested(
     Ok(())
 }
 
-fn directory_excluded(
+pub(super) fn directory_excluded(
     global_ignore: Option<&str>,
     local_so_far: &str,
     relative: &str,

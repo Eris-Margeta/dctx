@@ -2,10 +2,7 @@
 //! Bounded stdin and stdout transport. The facade owns evidence decisions and encoding.
 
 use crate::{exit::Failure, host};
-use dctx::evidence::{
-    Claim, EvidenceSession, EvidenceSource, Limits, PacketRequest, Reason, Reply, Stream,
-    FRAME_LIMIT,
-};
+use dctx::evidence::{Claim, EvidenceSession, Limits, PacketRequest, Reply, Stream, FRAME_LIMIT};
 use std::io::{self, BufRead, Read, Write};
 use std::path::PathBuf;
 
@@ -22,24 +19,6 @@ Use relative file paths inside the project. Rust declarations use qualified name
 --cache-max-bytes N lowers the disk admission ceiling for managed storage.
 ";
 
-struct Local(PathBuf);
-
-impl EvidenceSource for Local {
-    fn read(&mut self, path: &str, max_bytes: u64) -> Result<Vec<u8>, Reason> {
-        host::read_included_file_bounded(&self.0, path, max_bytes)
-            .map_err(|_| Reason::Unavailable)?
-            .ok_or(Reason::Unavailable)
-    }
-
-    fn epoch(&self) -> Result<u64, Reason> {
-        // Rule files are reloaded on each file read. Evidence never opts into ignoring exclusions.
-        if std::env::var_os("DCTX_INDEX_IGNORED").is_some_and(|s| s == "1") {
-            return Err(Reason::Unavailable);
-        }
-        Ok(0)
-    }
-}
-
 enum Input {
     Target(Claim),
     Request,
@@ -55,7 +34,7 @@ fn io_failure(_: io::Error) -> Failure {
 }
 
 struct Options {
-    source: Local,
+    source: PathBuf,
     input: Input,
     cap: Option<u64>,
     explain: bool,
@@ -118,7 +97,7 @@ fn parse(args: &[String]) -> Result<Options, Failure> {
         return Err(usage());
     }
     Ok(Options {
-        source: Local(place.unwrap_or_else(|| PathBuf::from("."))),
+        source: place.unwrap_or_else(|| PathBuf::from(".")),
         input,
         cap,
         explain,
@@ -134,7 +113,7 @@ fn emit(out: &mut impl Write, reply: &Reply) -> Result<(), Failure> {
 }
 
 fn stream(
-    session: EvidenceSession<Local>,
+    session: EvidenceSession<host::EvidenceDirectory>,
     mut input: impl BufRead,
     mut out: impl Write,
 ) -> Result<(), Failure> {
@@ -180,17 +159,18 @@ pub(crate) fn run(args: &[String]) -> Result<(), Failure> {
         cache_cap,
     } = parse(args)?;
     let mut out = io::stdout().lock();
+    let directory = host::EvidenceDirectory::open(&source);
     let mut engine = if managed {
-        let store = host::evidence_store(&source.0, cache_cap).map_err(|reason| {
+        let store = host::evidence_store(&source, cache_cap).map_err(|reason| {
             Failure::new(
                 reason.exit_code(),
                 format!("evidence storage: {reason:?}"),
                 "choose a private cache outside the project",
             )
         })?;
-        EvidenceSession::new(source).with_managed_facts(store)
+        EvidenceSession::new(directory).with_managed_facts(store)
     } else {
-        EvidenceSession::new(source)
+        EvidenceSession::new(directory)
     };
     if matches!(input, Input::Stream) {
         return stream(engine, io::stdin().lock(), out);

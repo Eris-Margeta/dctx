@@ -535,3 +535,42 @@ fn managed_storage_checks_quota_paths_and_ledger_integrity() {
     assert_refusal(&corrupt, 3, "error", "corrupt");
     response(&fixture.range("src/lib.rs", "0", "4"), 0, "ready");
 }
+
+#[test]
+fn broken_exclusion_files_refuse_evidence_even_after_a_successful_read() {
+    let fixture = Fixture::new();
+    response(&fixture.range("src/lib.rs", "0", "4"), 0, "ready");
+    let config = fixture.temp.path().join("config/dctx");
+    fs::create_dir_all(&config).unwrap();
+    fs::write(config.join("omitcontent"), [255]).unwrap();
+    assert_refusal(
+        &fixture.range("src/lib.rs", "0", "4"),
+        1,
+        "blocked",
+        "unavailable",
+    );
+    fs::write(config.join("omitcontent"), "").unwrap();
+    fs::create_dir(fixture.temp.path().join("project/src/.gitignore")).unwrap();
+    assert_refusal(
+        &fixture.range("src/lib.rs", "0", "4"),
+        1,
+        "blocked",
+        "unavailable",
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn an_open_session_never_reads_from_a_replacement_root() {
+    use dctx::evidence::{EvidenceSource, Reason};
+    let fixture = Fixture::new();
+    let root = fixture.temp.path().join("project");
+    let mut opened = dctx_cli::host::EvidenceDirectory::open(&root);
+    assert_eq!(
+        opened.read("src/lib.rs", 512).unwrap(),
+        RANGE_SOURCE.as_bytes()
+    );
+    fs::rename(&root, fixture.temp.path().join("original")).unwrap();
+    fixture.write("src/lib.rs", PRIVATE);
+    assert_eq!(opened.read("src/lib.rs", 512), Err(Reason::Unavailable));
+}

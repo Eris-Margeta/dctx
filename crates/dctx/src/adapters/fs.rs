@@ -84,6 +84,28 @@ impl FsSource {
         Ok(Self { root })
     }
 
+    /// Check that the selected root still names this opened directory.
+    /// Unix compares the live directory descriptor with the named object.
+    /// Windows retains the directory guards installed at open time.
+    #[must_use]
+    pub fn matches_root(&self, path: &Path) -> bool {
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::MetadataExt;
+            match (self.directory.metadata(), std::fs::metadata(path)) {
+                (Ok(opened), Ok(current)) => {
+                    opened.dev() == current.dev() && opened.ino() == current.ino()
+                }
+                _ => false,
+            }
+        }
+        #[cfg(not(unix))]
+        {
+            path.canonicalize()
+                .is_ok_and(|current| current == self.root)
+        }
+    }
+
     #[cfg(not(unix))]
     fn confined(&self, path: &RelativePath) -> Result<PathBuf, CoreError> {
         let mut full = self.root.clone();

@@ -26,6 +26,8 @@ use dctx_core::settings::APP_NAME;
 use dctx_core::ItemContext;
 
 mod cache;
+mod evidence_source;
+pub use evidence_source::EvidenceDirectory;
 mod inventory;
 mod outside;
 mod policy;
@@ -156,12 +158,11 @@ pub fn read_included_file(place: &Path, relative: &str) -> Result<Option<Vec<u8>
 /// Read a selected file within the caller's remaining source budget.
 /// # Errors
 /// Refuses invalid paths, broken policy inputs and reads over the ceiling.
-pub fn read_included_file_bounded(
+fn read_included_file_bounded(
     place: &Path,
     relative: &str,
     cap: u64,
 ) -> Result<Option<Vec<u8>>, String> {
-    use dctx_core::facts::ReadGrant;
     use dctx_core::ids::RelativePath;
     let path = RelativePath::parse(relative).map_err(|error| error.to_string())?;
     if dctx_core::filter::has_git_segment(relative)
@@ -173,13 +174,23 @@ pub fn read_included_file_bounded(
     // Only rule files that can affect this path: its ancestors' and its own. Loading the whole
     // project's nested rules here walked every directory on each targeted read.
     let policy = rules::project_rules_scoped(place, Some(path.as_str()))?.policy();
+    read_selected(&source, &path, &policy, cap)
+}
+
+fn read_selected(
+    source: &FsSource,
+    path: &dctx_core::ids::RelativePath,
+    policy: &SelectionPolicy,
+    cap: u64,
+) -> Result<Option<Vec<u8>>, String> {
+    use dctx_core::{facts::ReadGrant, ids::RelativePath};
     let mut cursor = RelativePath::root();
     for name in path.as_str().split('/') {
         let child = cursor.child(name).map_err(|error| error.to_string())?;
         let decision = policy.decide(&ItemContext {
             relative_path: child.as_str(),
             name,
-            is_directory: child != path,
+            is_directory: child != *path,
             debug_mode: false,
         });
         if decision != FileHandlingDecision::Include {
@@ -187,7 +198,7 @@ pub fn read_included_file_bounded(
         }
         cursor = child;
     }
-    let Some(grant) = ReadGrant::authorize(&path, FileHandlingDecision::Include, true) else {
+    let Some(grant) = ReadGrant::authorize(path, FileHandlingDecision::Include, true) else {
         return Ok(None);
     };
     source
