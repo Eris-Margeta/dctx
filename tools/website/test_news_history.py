@@ -26,13 +26,14 @@ class NewsHistory(unittest.TestCase):
         self.assertTrue(snippet in output, f"Missing rendered text {json.dumps(snippet)}")
 
     def test_release_post_under_two_site_versions(self):
-        assets = Mock(theme_inline="", url=lambda name: f"/assets/{name}")
+        assets = Mock(theme_inline="", url=lambda name: name)
         for version in ("1.3.2", "9.8.7"):
             with self.subTest(version=json.dumps(version)):
                 # Execute the content module afresh so import-time version interpolation is tested.
                 with patch.object(common, "VERSION", version):
                     news = runpy.run_path(news_content.__file__)["NEWS"]
                 route = next(route for route in build_routes(news) if route.path == POST_PATH)
+                assets.social = {route.slug: {"png": {"file": "historical-post.png"}}}
                 post = route.extra["post"]
                 body, graph = misc.news_post(post)
                 self.assert_contains(body, "<code>v1.1.0-rc1</code>) came out on 4 November 2026")
@@ -50,6 +51,7 @@ class NewsHistory(unittest.TestCase):
                 self.assert_contains(page, f'<span class="ver">{version}</span>')
                 self.assert_contains(page, f'<meta property="article:published_time" content="{RELEASE_DATE}">')
                 self.assert_contains(page, f'<meta name="description" content="{SUMMARY}">')
+                self.assert_contains(page, common.ORIGIN + "/assets/og/historical-post.png")
                 article = next(node for node in graph if node["@type"] == "BlogPosting")
                 self.assertEqual(json.dumps(article["datePublished"]), json.dumps(RELEASE_DATE))
                 self.assertEqual(json.dumps(article["description"]), json.dumps(SUMMARY))

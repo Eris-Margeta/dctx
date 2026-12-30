@@ -79,12 +79,15 @@ class EvaluatorClaims(unittest.TestCase):
         self.has(r"measured.*whole.session.*claude-sonnet-5-5.*20 questions.*three repeats.*300 graded answers.*five arms", november)
         self.has(r"pack \(P\).*70\.91% median strict citation recall.*19\.34%.*grep plus file reads \(A\)", november)
         self.has(r"median list-price cost per question.*\$0\.195418 for P.*\$0\.179670 for A.*\+8\.8% for P", november)
-        self.has(r"pricing uncached input, cache creation, cache reads and output separately", november)
+        self.has(r"billing uncached input, cache creation, cache reads and output at their separate rates", november)
         self.has(r"P met the recall requirement and missed the prespecified 15% cost reduction", november)
         self.has(r"measured.*Byte stability.*Linux only.*33 text answers.*33 JSON answers.*byte-identical", stability)
+        rust = self.one(r"^([^\n]*Rust lookup tests[^\n]*)$", "\n".join(entries))
+        self.has(r"measured.*cold and warm tools.*GPT-6\.2 Sol and local inference", rust)
+        self.has(r"source build can answer structural questions without a model", rust)
         model_free = r"without (?:an? )?(?:agent )?model|\bno (?:agent )?model\b|model[- ]free"
         for entry in entries:
-            if entry != october:
+            if entry not in (october, rust):
                 self.lacks(model_free, entry)
 
     def responsibility_claims(self, body):
