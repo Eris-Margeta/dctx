@@ -30,7 +30,7 @@ link, its sidebar entry and its llms entries appear on the next build: run the t
 ```sh
 tools/playground/build-dist.sh        # static musl dctx + dctx-play, samples, openapi.json, Dockerfile
 (cd tools/playground && cargo test --locked)
-cat tools/playground/dist/VERSION     # dctx 1.1.0 (<sha>)
+cat tools/playground/dist/VERSION     # match root VERSION and the selected commit
 ```
 
 Needs the `x86_64-unknown-linux-musl` Rust target and a musl C compiler for sqlite (`musl-gcc`, or `zig`
@@ -70,11 +70,11 @@ not needed: nginx reads the files on every request. After changing `default.conf
 ```sh
 curl -sI https://www.dctx.internet.technology/ | head -3              # 301 to https://www.dctx.internet.technology/
 curl -sI https://www.dctx.internet.technology/ | grep -iE '^(HTTP|content-security-policy|strict-transport|cache-control)'
-curl -s https://www.dctx.internet.technology/build.json            # version 1.1.0, source_sha256
+curl -s https://www.dctx.internet.technology/build.json            # check version and source_sha256
 tools/website/.venv/bin/python -c 'import json;print(json.load(open("website/build.json"))["source_sha256"])'   # the same digest
 curl -sI https://www.dctx.internet.technology/assets/$(ls website/assets | grep '^site\.' ) | grep -i cache-control   # immutable
 curl -sI https://www.dctx.internet.technology/llms.txt | grep -i content-type   # text/plain; charset=utf-8
-curl -s https://www.dctx.internet.technology/api/v1/health         # {"ok":true,"dctx":"1.1.0",...}
+curl -s https://www.dctx.internet.technology/api/v1/health         # dctx must match root VERSION
 tools/playground/smoke.sh https://www.dctx.internet.technology     # 15 checks: recorded bytes, files, form, 400/413/429 (SMOKE_ALL=1 replays all 20 examples; local only)
 ssh "$DEPLOY" "docker stats --no-stream | grep dctx-play; docker image ls | grep dctx-play"   # memory under 192 MiB; image size
 ```

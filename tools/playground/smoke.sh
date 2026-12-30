@@ -2,7 +2,7 @@
 # End-to-end smoke test of a running playground (local binary or container) with the real dctx.
 #   tools/playground/smoke.sh http://127.0.0.1:8080
 # Needs curl and python3. Checks: health, samples, the recorded `map find greet` bytes, pasted
-# files, the no-JS form, 24 refusals (400), oversize (413), the rate
+# files, the no-JS form, 25 refusals (400), oversize (413), the rate
 # limit (429), and that `.env` never reaches an answer.
 set -eu
 base=${1:-http://127.0.0.1:8080}
@@ -15,7 +15,12 @@ bad() { fail=$((fail + 1)); echo "FAIL $*"; }
 post() { curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' --data-binary "$2" "$base$1"; }
 
 health=$(curl -sf "$base/api/v1/health") && ok "health: $health" || bad "health"
-case "$health" in *'"ok":true,"dctx":"1.1.0"'*) ok "health reports dctx 1.1.0" ;; *) bad "health version" ;; esac
+expected=$(cat "$here/../../VERSION")
+printf '%s' "$health" | python3 -c '
+import json, sys
+report = json.load(sys.stdin)
+sys.exit(0 if report.get("ok") is True and report.get("dctx") == sys.argv[1] else 1)
+' "$expected" && ok "health reports dctx $expected" || bad "expected dctx $expected"
 samples=$(curl -sf "$base/api/v1/samples") && ok "samples: $samples" || bad "samples"
 
 # The recorded example and the live run must be the same bytes.
@@ -76,7 +81,7 @@ for cmd in '["cache","status"]' '["cache","purge","--all","--yes"]' '["template"
   '["map","find","greet","--place","/"]' '["map","read","/etc/passwd"]' '["map","read","m:../x"]' '["map","read","s:../../x"]' \
   '["map","neighbors","s:a","--depth","9"]' '["map","map","a","--depth","4"]' '["map","find","x","--limit","41"]' \
   '["map","export","--output","g.mmd"]' '["map","read","s:a","--rev","HEAD"]' '["map","skeleton","a.rs","--profile"]' \
-  '["map","hubs","--limit","61"]' '["languages","--yaml"]' '["sh","-c","id"]' '[]'; do
+  '["map","hubs","--limit","61"]' '["evidence","--find-stdio","src"]' '["languages","--yaml"]' '["sh","-c","id"]' '[]'; do
   code=$(post /api/v1/run "{\"cmd\":$cmd}")
   if [ "$code" = 400 ]; then refused=$((refused + 1)); else bad "refusal $cmd gave $code"; fi
 done
