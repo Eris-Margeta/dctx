@@ -2,6 +2,9 @@
 #   python3 -m venv tools/website/.venv && tools/website/.venv/bin/pip install -r tools/website/requirements.txt
 # build.py and check.py use the interpreter that runs them; CI never installs packages on its own.
 Markdown==3.8.1
-pillow==13.0.0
+# Upstream #10641 fixes GHSA-rr9w-vmjp-9cg9. Require both the fixed source
+# archive and the version it declares until a patched stable wheel ships.
+Pillow @ https://github.com/python-pillow/Pillow/archive/f1d7ae17507a9131ee5f7599dd045a6ef4d40e08.tar.gz#sha256=df52016021bf423b62e56a09d5feb303d3ff429c320df4b2dbe7dff6bff25e05
+Pillow==13.1.0.dev0
 fonttools==4.68.0
 brotli==1.2.1

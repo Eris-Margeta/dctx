@@ -70,7 +70,8 @@ GitHub also hosts pull requests, forks, native macOS and Linux ARM64 jobs
 and signed release workflows, including provenance and release rebuilds.
 
 The pool needs a dedicated unprivileged Debian x64 build account, Python 3.13
-with venv, Git, a C/C++ toolchain, musl-tools, pkg-config, libssl-dev, curl,
+with venv and development headers, Git, a C/C++ toolchain, musl-tools, pkg-config,
+libssl-dev, libjpeg-dev, libfreetype-dev, zlib1g-dev, curl,
 unzip, zstd, OpenSSL, strace and Valgrind. Provision Rustup with the
 [CI and release pins](../tools/release/toolchain.env), rustfmt and Clippy on
 the CI toolchain, the x86_64 Linux musl target on the release toolchain,

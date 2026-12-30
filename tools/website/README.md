@@ -6,6 +6,15 @@
 difference or broken rule. No framework, no Node build, no network during generation, no clock.
 Builds and checks copy committed social cards and need no browser or media encoders.
 
+The website uses the [upstream Pillow fix](https://github.com/python-pillow/Pillow/pull/10641)
+for [GHSA-rr9w-vmjp-9cg9](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9).
+The requirements pin the source archive, SHA-256 and development version together.
+Use a C/C++ compiler and Python, JPEG, FreeType and zlib development headers.
+On Debian these are `build-essential python3-dev libjpeg-dev libfreetype-dev zlib1g-dev`.
+On macOS use Command Line Tools, a Python with headers, libjpeg and FreeType.
+Return to a stable wheel after verifying the fix and checking the rendered files.
+The installed DCTX binary and the static site have no Python requirement.
+
 ```sh
 python3 -m venv tools/website/.venv
 tools/website/.venv/bin/pip install -r tools/website/requirements.txt

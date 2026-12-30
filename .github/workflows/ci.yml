@@ -63,6 +63,7 @@ jobs:
         uses: actions/setup-go@4dc6199c7b1a012772edbd06daecab0f50c9053c # v6.1.0
         with:
           go-version: stable
+          cache: false
 
       - name: Evidence architecture boundaries
         run: |
@@ -119,6 +120,15 @@ jobs:
 
       - name: Licence headers and manifests
         run: bash scripts/spdx_check.sh
+
+      - name: Check external dependency inventory and the standard-library core
+        run: |
+          python3 -B scripts/check_zero_dep.py
+          python3 -B -m unittest scripts.test_zero_dep
+          for crate in dctx-core dctx-hash dctx-ports; do
+            cargo tree --locked --color never -p "$crate" --edges normal --prefix none |
+              awk -v local_path="($PWD/crates/" '!index($0, local_path) { print "External dependency:", $0; bad=1 } END { exit bad || !NR }'
+          done
 
       - name: Third-party licences
         run: |
@@ -187,6 +197,8 @@ jobs:
       - name: Workflow validation
         run: |
           python3 ci/deploy-baseline-test.py
+          # Go downloads modules read-only. Let the next job clean this checkout.
+          trap 'if [[ -d target/actionlint/mod ]]; then chmod -R u+w target/actionlint/mod; fi' EXIT
           bash tools/release/lint-workflows.sh
 
       - name: Release build

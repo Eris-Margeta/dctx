@@ -63,7 +63,7 @@ and from the legacy archive (`docs/LEGACY/`) read:
 This section describes the technical architecture and the core principles behind it.
 
 #### **Design Philosophy: The "Enterprise Grade" Standard**
-1.  **Zero Dependencies:** We minimize external crates. We do **not** use `tokio`, `serde`, or regex engines unless absolutely unavoidable. We want `dctx-core` to compile on embedded devices, WASM, and obscure architectures. We write our own parsers.
+1.  **Dependency policy.** Keep `dctx-core` on the Rust standard library. The facade and CLI use third-party crates for tasks including Rust parsing, JSON, storage and signature verification. See the [dependency inventory](../DEPENDENCIES.md) before adding a crate.
 2.  **Performance First:** The tool must feel instant. We use `std::thread` for parallel file reading (Map-Reduce pattern) and `BufWriter` for all file I/O.
 3.  **Extensibility via Templates:** The API logic is fixed, but the Output format is fluid. We use an **Ahead-of-Time (AOT) Compiled Template System**. The core "injects data" into pre-validated templates rather than printing hardcoded strings.
 
