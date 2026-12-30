@@ -1,0 +1,72 @@
+{
+  "file": "pub fn a() {}\n",
+  "object_sha256": "6bb4ec83453bc2ef6ea55fd5a116ff0286cc5694dde3e4d0d33f375ef3ab4875",
+  "request": {"v":1,"id":"q1","op":"packet","source":{"mode":"captured"},"claims":[{"id":"a","kind":"range","path":"src/lib.rs","start":0,"end":14}],"limits":{"wire_bytes":8192,"expanded_bytes":8192},"delivery":"full"},
+  "scale_v1": {
+    "16": "fd55b4884c13d65b7888a8fcf2cda21224ea60befd0cba4806e6b390109700d5",
+    "1000": "06cfcd496b0a6dff286d2399bda6af5b4b3bf030e6a9bb4c039f34337a67273f",
+    "100000": "6ef83a9daef229066ddb1ff06288365376eca6861693354af4d1eca33bf3100f"
+  },
+  "planning": [
+    {
+      "base": 20,
+      "demand": {"entry":1,"binding":1,"test":1},
+      "rows": {
+        "A": {"full":52,"ref":9,"group":"lib","covers":["entry"]},
+        "B": {"full":44,"ref":9,"group":"lib","covers":["binding"]},
+        "C": {"full":81,"ref":9,"group":"lib","covers":["entry","binding"],"requires":["D"]},
+        "D": {"full":25,"ref":9,"group":"config","covers":[]},
+        "E": {"full":39,"ref":9,"group":"tests","covers":["test"]}
+      },
+      "cases": [
+        {"id":"cold-fit","wire":155,"expanded":155,"expect":["optimal",155,155,["A/full","B/full","E/full"]]},
+        {"id":"one-short","wire":154,"expanded":500,"expect":["budget"]},
+        {"id":"cold-small","wire":105,"expanded":500,"expect":["budget"]},
+        {"id":"warm","wire":105,"expanded":155,"verified_refs":["A","B"],"expect":["optimal",77,155,["A/ref","B/ref","E/full"]]},
+        {"id":"expanded-small","wire":105,"expanded":150,"verified_refs":["A","B"],"expect":["budget"]},
+        {"id":"missing-test","wire":500,"expanded":500,"invalid":["E"],"expect":["unknown"]},
+        {"id":"alternative","wire":500,"expanded":500,"invalid":["B"],"expect":["optimal",165,165,["C/full","D/full","E/full"]]},
+        {"id":"dependency-denied","wire":500,"expanded":500,"invalid":["B","D"],"expect":["unknown"]},
+        {"id":"search-cut","wire":500,"expanded":500,"evaluations":4,"expect":["search_limit"]},
+        {"id":"incumbent","wire":500,"expanded":500,"evaluations":8,"expect":["feasible",165,165,["C/full","D/full","E/full"]]}
+      ]
+    },
+    {
+      "base": 5,
+      "demand": {"result":2},
+      "rows": {
+        "A": {"full":4,"ref":9,"group":"first","covers":["result"]},
+        "B": {"full":4,"ref":9,"group":"first","covers":["result"]},
+        "C": {"full":23,"ref":9,"group":"second","covers":["result"]}
+      },
+      "cases": [
+        {"id":"tie-and-long-reference","wire":40,"expanded":40,"verified_refs":["A","B","C"],"expect":["optimal",18,32,["A/full","C/ref"]]},
+        {"id":"duplicate-issuer","wire":99,"expanded":99,"invalid":["C"],"expect":["unknown"]}
+      ]
+    }
+  ],
+  "delivery": [
+    {"id":"send-only","events":["offer","loss","discount","use"],"expect":["full"]},
+    {"id":"ack-only","events":["offer","ack","use","ack","proof","use"],"expect":["full","ref"]},
+    {"id":"expired","events":["offer","ack","proof","use","expire","use"],"expect":["ref","full"]},
+    {"id":"foreign","events":["offer","foreign_ack","proof","use"],"expect":["full"]},
+    {"id":"late","events":["offer","reset","offer","late_ack","proof","use"],"expect":["full"]},
+    {"id":"revoke","events":["offer","ack","proof","revoke","use"],"expect":["blocked"]},
+    {"id":"restart","events":["offer","ack","proof","restart","use"],"expect":["full"]},
+    {"id":"fork","events":["offer","ack","proof","fork","use"],"expect":["full"]},
+    {"id":"compact","events":["offer","ack","proof","compact","use"],"expect":["full"]},
+    {"id":"switch","events":["offer","ack","proof","change_model","use"],"expect":["full"]},
+    {"id":"offline","events":["offer","ack","proof","disconnect","use"],"expect":["full"]},
+    {"id":"resume","events":["offer","ack","proof","reset","offer","ack","proof","use"],"expect":["ref"]}
+  ],
+  "binding": [
+    {"id":"shadow-and-remove","order":["near","far"],"edits":[["far",["one"]],["near",["two"]],["near",["two","three"]],["far",["new"]],["near",[]],["far",[]]],"expect":["one","two","ambiguous","ambiguous","new","missing"]},
+    {"id":"absent-to-conflict","order":["local","import"],"edits":[["local",[]],["import",["impl"]],["import",["impl","other"]],["local",["local_impl"]]],"expect":["missing","impl","ambiguous","local_impl"]}
+  ],
+  "accounting": [
+    {"id":"missing","rates":[10,2,15,20],"receipts":[],"expect":null},
+    {"id":"inclusive","rates":[10,2,15,20],"receipts":[["r1","inclusive",100,70,10,5]],"expect":590},
+    {"id":"disjoint-replay","rates":[10,2,15,20],"receipts":[["r1","disjoint",20,70,10,5],["r1","disjoint",20,70,10,5]],"expect":590},
+    {"id":"two-attempts","rates":[10,2,15,20],"receipts":[["r1","inclusive",100,70,10,5],["r2","inclusive",100,70,10,5]],"expect":1180}
+  ]
+}

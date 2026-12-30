@@ -48,6 +48,10 @@ Each boundary has its own version. Sketch signatures and proposed C ABI or
 binding formats are design references, not promises of a stable released ABI.
 Migrations retain explicit compatibility fixtures and reject unsupported formats.
 
+The [evidence packet proposal](evidence-v1/README.md) describes an optional
+extension for pinned questions, incremental validation and receiver-aware
+delivery. It includes a staged acceptance plan and does not change shipped APIs.
+
 ## Licensing and desktop direction
 
 All first-party dctx code and documentation are Apache-2.0, copyright Eris Margeta.
