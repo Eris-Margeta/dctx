@@ -1,5 +1,6 @@
 /* TEAM */
 Founder: Eris Margeta Kurdali
+Profile: https://github.com/Eris-Margeta
 Organisation: TEJL - tvornica elektroničkih jedinica i logike
 Site: https://tejl.com/ and https://tejl.hr/
 

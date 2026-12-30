@@ -20,7 +20,7 @@
 <meta name="description" content="What the dctx name and logo may be used for, and what forks may call themselves.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="generator" content="dctx website builder">
-<meta name="dctx-build" content="a1b44cffa8dd970722e650e65e8407caf9195c88ab31f35c3ce52d7a39301d7b">
+<meta name="dctx-build" content="eafe572dd5d4e79ddd0d11d4499d06ddfaec886f65d70cc08ec7281b8b3c8499">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#fbfaff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#07060f" media="(prefers-color-scheme: dark)">
@@ -52,7 +52,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="license" href="https://www.apache.org/licenses/LICENSE-2.0">
-<link rel="author" href="https://tejl.com/">
+<link rel="author" href="https://github.com/Eris-Margeta">
 <link rel="help" href="/docs/">
 <link rel="search" type="application/opensearchdescription+xml" title="dctx" href="/opensearch.xml">
 <link rel="alternate" type="application/atom+xml" title="dctx news" href="/news/feed.xml">
@@ -67,6 +67,7 @@
    "@type": "Organization",
    "@id": "https://www.dctx.internet.technology/#organization",
    "name": "TEJL",
+   "alternateName": "TEJL - tvornica elektroničkih jedinica i logike",
    "url": "https://tejl.com/",
    "logo": "https://www.dctx.internet.technology/assets/tejl-logo-off-black.svg",
    "email": "info@tejl.com",
@@ -81,7 +82,7 @@
    "@type": "Person",
    "@id": "https://www.dctx.internet.technology/#author",
    "name": "Eris Margeta Kurdali",
-   "url": "https://tejl.com/",
+   "url": "https://github.com/Eris-Margeta",
    "sameAs": [
     "https://github.com/Eris-Margeta"
    ],
@@ -96,8 +97,14 @@
    "url": "https://www.dctx.internet.technology/",
    "name": "dctx",
    "inLanguage": "en",
+   "about": {
+    "@id": "https://www.dctx.internet.technology/#software"
+   },
    "publisher": {
     "@id": "https://www.dctx.internet.technology/#organization"
+   },
+   "copyrightHolder": {
+    "@id": "https://www.dctx.internet.technology/#author"
    },
    "potentialAction": {
     "@type": "SearchAction",
@@ -117,14 +124,15 @@
    "url": "https://www.dctx.internet.technology/",
    "license": "https://www.apache.org/licenses/LICENSE-2.0",
    "isAccessibleForFree": true,
-   "codeRepository": "https://github.com/Eris-Margeta/dctx",
-   "programmingLanguage": "Rust",
    "releaseNotes": "https://www.dctx.internet.technology/changelog/#v1-3-2",
    "softwareHelp": {
-    "@type": "CreativeWork",
+    "@type": "WebPage",
     "url": "https://www.dctx.internet.technology/docs/"
    },
    "author": {
+    "@id": "https://www.dctx.internet.technology/#author"
+   },
+   "creator": {
     "@id": "https://www.dctx.internet.technology/#author"
    },
    "copyrightHolder": {
@@ -132,6 +140,27 @@
    },
    "publisher": {
     "@id": "https://www.dctx.internet.technology/#organization"
+   },
+   "hasPart": {
+    "@id": "https://www.dctx.internet.technology/#source-code"
+   }
+  },
+  {
+   "@type": "SoftwareSourceCode",
+   "@id": "https://www.dctx.internet.technology/#source-code",
+   "name": "dctx source code",
+   "url": "https://github.com/Eris-Margeta/dctx",
+   "codeRepository": "https://github.com/Eris-Margeta/dctx",
+   "programmingLanguage": "Rust",
+   "license": "https://www.apache.org/licenses/LICENSE-2.0",
+   "creator": {
+    "@id": "https://www.dctx.internet.technology/#author"
+   },
+   "copyrightHolder": {
+    "@id": "https://www.dctx.internet.technology/#author"
+   },
+   "targetProduct": {
+    "@id": "https://www.dctx.internet.technology/#software"
    }
   },
   {
@@ -162,8 +191,20 @@
    "isPartOf": {
     "@id": "https://www.dctx.internet.technology/#website"
    },
+   "publisher": {
+    "@id": "https://www.dctx.internet.technology/#organization"
+   },
+   "copyrightHolder": {
+    "@id": "https://www.dctx.internet.technology/#author"
+   },
+   "about": {
+    "@id": "https://www.dctx.internet.technology/#software"
+   },
    "breadcrumb": {
     "@id": "https://www.dctx.internet.technology/trademark/#breadcrumb"
+   },
+   "mainEntity": {
+    "@id": "https://www.dctx.internet.technology/trademark/#article"
    }
   },
   {
@@ -194,7 +235,8 @@
     "contentUrl": "https://www.dctx.internet.technology/trademark/index.md",
     "encodingFormat": "text/markdown"
    },
-   "dateModified": "2026-12-30T11:54:22+01:00"
+   "dateModified": "2026-12-30T11:54:22+01:00",
+   "image": "https://www.dctx.internet.technology/assets/og/trademark.png?v=f82da1734b44"
   }
  ]
 }

@@ -20,7 +20,7 @@
 <meta name="description" content="Grep plus file reads, whole-session accounting, byte stability and secondary historical measurements.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="generator" content="dctx website builder">
-<meta name="dctx-build" content="a1b44cffa8dd970722e650e65e8407caf9195c88ab31f35c3ce52d7a39301d7b">
+<meta name="dctx-build" content="eafe572dd5d4e79ddd0d11d4499d06ddfaec886f65d70cc08ec7281b8b3c8499">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#fbfaff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#07060f" media="(prefers-color-scheme: dark)">
@@ -51,7 +51,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="license" href="https://www.apache.org/licenses/LICENSE-2.0">
-<link rel="author" href="https://tejl.com/">
+<link rel="author" href="https://github.com/Eris-Margeta">
 <link rel="help" href="/docs/">
 <link rel="search" type="application/opensearchdescription+xml" title="dctx" href="/opensearch.xml">
 <link rel="alternate" type="application/atom+xml" title="dctx news" href="/news/feed.xml">
@@ -65,6 +65,7 @@
    "@type": "Organization",
    "@id": "https://www.dctx.internet.technology/#organization",
    "name": "TEJL",
+   "alternateName": "TEJL - tvornica elektroničkih jedinica i logike",
    "url": "https://tejl.com/",
    "logo": "https://www.dctx.internet.technology/assets/tejl-logo-off-black.svg",
    "email": "info@tejl.com",
@@ -79,7 +80,7 @@
    "@type": "Person",
    "@id": "https://www.dctx.internet.technology/#author",
    "name": "Eris Margeta Kurdali",
-   "url": "https://tejl.com/",
+   "url": "https://github.com/Eris-Margeta",
    "sameAs": [
     "https://github.com/Eris-Margeta"
    ],
@@ -94,8 +95,14 @@
    "url": "https://www.dctx.internet.technology/",
    "name": "dctx",
    "inLanguage": "en",
+   "about": {
+    "@id": "https://www.dctx.internet.technology/#software"
+   },
    "publisher": {
     "@id": "https://www.dctx.internet.technology/#organization"
+   },
+   "copyrightHolder": {
+    "@id": "https://www.dctx.internet.technology/#author"
    },
    "potentialAction": {
     "@type": "SearchAction",
@@ -115,14 +122,15 @@
    "url": "https://www.dctx.internet.technology/",
    "license": "https://www.apache.org/licenses/LICENSE-2.0",
    "isAccessibleForFree": true,
-   "codeRepository": "https://github.com/Eris-Margeta/dctx",
-   "programmingLanguage": "Rust",
    "releaseNotes": "https://www.dctx.internet.technology/changelog/#v1-3-2",
    "softwareHelp": {
-    "@type": "CreativeWork",
+    "@type": "WebPage",
     "url": "https://www.dctx.internet.technology/docs/"
    },
    "author": {
+    "@id": "https://www.dctx.internet.technology/#author"
+   },
+   "creator": {
     "@id": "https://www.dctx.internet.technology/#author"
    },
    "copyrightHolder": {
@@ -130,6 +138,27 @@
    },
    "publisher": {
     "@id": "https://www.dctx.internet.technology/#organization"
+   },
+   "hasPart": {
+    "@id": "https://www.dctx.internet.technology/#source-code"
+   }
+  },
+  {
+   "@type": "SoftwareSourceCode",
+   "@id": "https://www.dctx.internet.technology/#source-code",
+   "name": "dctx source code",
+   "url": "https://github.com/Eris-Margeta/dctx",
+   "codeRepository": "https://github.com/Eris-Margeta/dctx",
+   "programmingLanguage": "Rust",
+   "license": "https://www.apache.org/licenses/LICENSE-2.0",
+   "creator": {
+    "@id": "https://www.dctx.internet.technology/#author"
+   },
+   "copyrightHolder": {
+    "@id": "https://www.dctx.internet.technology/#author"
+   },
+   "targetProduct": {
+    "@id": "https://www.dctx.internet.technology/#software"
    }
   },
   {
@@ -160,9 +189,26 @@
    "isPartOf": {
     "@id": "https://www.dctx.internet.technology/#website"
    },
+   "publisher": {
+    "@id": "https://www.dctx.internet.technology/#organization"
+   },
+   "copyrightHolder": {
+    "@id": "https://www.dctx.internet.technology/#author"
+   },
+   "about": {
+    "@id": "https://www.dctx.internet.technology/#software"
+   },
    "breadcrumb": {
     "@id": "https://www.dctx.internet.technology/benchmarks/#breadcrumb"
-   }
+   },
+   "mentions": [
+    {
+     "@id": "https://www.dctx.internet.technology/benchmarks/#dataset"
+    },
+    {
+     "@id": "https://www.dctx.internet.technology/benchmarks/#finder-data"
+    }
+   ]
   },
   {
    "@type": "Dataset",
@@ -181,6 +227,76 @@
     "@type": "DataDownload",
     "encodingFormat": "application/json",
     "contentUrl": "https://github.com/Eris-Margeta/dctx/blob/main/docs/research/bench-3way-20261030/results/run7-53f8b6b/aggregate.json"
+   },
+   "about": {
+    "@id": "https://www.dctx.internet.technology/#software"
+   }
+  },
+  {
+   "@type": "Dataset",
+   "@id": "https://www.dctx.internet.technology/benchmarks/#finder-data",
+   "name": "Rust function discovery, agent observations and recovery",
+   "description": "Paired lookups on public Rust projects, local and hosted model observations, and a two-host interruption.",
+   "measurementTechnique": "Pinned source fixtures, repeated name lookups, exact answer checks and per-session token counters",
+   "temporalCoverage": "2026-12-30",
+   "creator": {
+    "@id": "https://www.dctx.internet.technology/#organization"
+   },
+   "url": "https://www.dctx.internet.technology/benchmarks/#real-projects",
+   "isAccessibleForFree": true,
+   "license": "https://www.apache.org/licenses/LICENSE-2.0",
+   "distribution": [
+    {
+     "@type": "DataDownload",
+     "name": "fleet.json",
+     "encodingFormat": "application/json",
+     "contentUrl": "https://www.dctx.internet.technology/benchmarks/samples/fleet.json"
+    },
+    {
+     "@type": "DataDownload",
+     "name": "stages.json",
+     "encodingFormat": "application/json",
+     "contentUrl": "https://www.dctx.internet.technology/benchmarks/samples/stages.json"
+    },
+    {
+     "@type": "DataDownload",
+     "name": "agent.json",
+     "encodingFormat": "application/json",
+     "contentUrl": "https://www.dctx.internet.technology/benchmarks/samples/agent.json"
+    },
+    {
+     "@type": "DataDownload",
+     "name": "validation.json",
+     "encodingFormat": "application/json",
+     "contentUrl": "https://www.dctx.internet.technology/benchmarks/samples/validation.json"
+    },
+    {
+     "@type": "DataDownload",
+     "name": "policy.json",
+     "encodingFormat": "application/json",
+     "contentUrl": "https://www.dctx.internet.technology/benchmarks/samples/policy.json"
+    },
+    {
+     "@type": "DataDownload",
+     "name": "rules.json",
+     "encodingFormat": "application/json",
+     "contentUrl": "https://www.dctx.internet.technology/benchmarks/samples/rules.json"
+    },
+    {
+     "@type": "DataDownload",
+     "name": "sol.json",
+     "encodingFormat": "application/json",
+     "contentUrl": "https://www.dctx.internet.technology/benchmarks/samples/sol.json"
+    },
+    {
+     "@type": "DataDownload",
+     "name": "partition.json",
+     "encodingFormat": "application/json",
+     "contentUrl": "https://www.dctx.internet.technology/benchmarks/samples/partition.json"
+    }
+   ],
+   "about": {
+    "@id": "https://www.dctx.internet.technology/#software"
    }
   }
  ]
@@ -545,6 +661,70 @@ those structural questions on each of the eight environments with <code>--facts<
 The deterministic regression checks confirmed the exact path, item start,
 body start, end offsets and named parameter count without model inference.
 <a href="https://github.com/Eris-Margeta/dctx/blob/main/tools/bench/README.md">Reproduction commands</a></p>
+<h3 id="gpt-62-sol-with-a-live-shell-tool">GPT-6.2 Sol with a live shell tool<a class="hd" href="#gpt-62-sol-with-a-live-shell-tool" aria-label="Link to GPT-6.2 Sol with a live shell tool">#</a></h3>
+<p>The same 30 questions ran in batches of ten on dctx, memchr and serde_json.
+Each arm used nine fresh Codex CLI sessions, three per project. Every
+session invoked its observation command once and returned ten ordered
+answers. GPT-6.2 Sol ran with low reasoning effort. All 180 answers gave
+the exact path and argument count. Both routes recorded zero reasoning
+tokens. The local facts check solved all 30 without a model call.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Route</th>
+<th class="al-right">Correct</th>
+<th class="al-right">Input</th>
+<th class="al-right">Cached input</th>
+<th class="al-right">Output</th>
+<th class="al-right">Total s</th>
+<th class="al-right">Median batch s</th>
+<th class="al-right">USD equivalent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rg</code> + sed</td>
+<td class="al-right">90/90</td>
+<td class="al-right">258,437</td>
+<td class="al-right">213,562</td>
+<td class="al-right">1,369</td>
+<td class="al-right">70.418</td>
+<td class="al-right">7.728</td>
+<td class="al-right">0.1247962</td>
+</tr>
+<tr>
+<td>dctx signatures</td>
+<td class="al-right">90/90</td>
+<td class="al-right">249,488</td>
+<td class="al-right">213,562</td>
+<td class="al-right">1,361</td>
+<td class="al-right">70.023</td>
+<td class="al-right">7.369</td>
+<td class="al-right">0.1068182</td>
+</tr>
+</tbody>
+</table></div>
+<p>Input includes cached tokens and the agent's instructions. At $2 per
+million uncached input tokens, $0.10 cached and $10 output, signatures
+saved 14.4% per correct answer. Treating every input token as uncached
+would yield $0.530564 versus $0.512586, a 3.4% saving. That calculation
+models a different rate mix. Provider cache state was uncontrolled.
+These are API equivalents for included access. The 0.395 s total
+difference is too small to establish an end-to-end speed advantage.
+The same tasks were reused and answers share a session. This integration
+check does not qualify a default routing change.
+<a href="/benchmarks/samples/sol.json">Session counters</a> · <a href="https://github.com/Eris-Margeta/dctx/blob/main/tools/bench/sol-plan.md">Protocol and rate source</a></p>
+<h3 id="a-30-second-interruption-between-two-machines">A 30-second interruption between two machines<a class="hd" href="#a-30-second-interruption-between-two-machines" aria-label="Link to A 30-second interruption between two machines">#</a></h3>
+<p>A macOS ARM64 client and a Linux x64 peer exercised a dedicated test
+connection. A relay suppressed one completed reply and one request for
+30.010 seconds while the underlying SSH session stayed connected. Local
+reads and edits continued. An exact-pin retry succeeded, the stale peer
+refused a divergent pin without exposing content, and explicit catch-up
+restored agreement. An ignore rule still blocked the peer after restart.
+All ten checks passed. This exercises the application's response to
+missing messages. It leaves network infrastructure, external storage and
+production grant services outside the test.
+<a href="/benchmarks/samples/partition.json">Two-host replay</a></p>
 <h2 id="historical-experiments">Historical experiments<a class="hd" href="#historical-experiments" aria-label="Link to Historical experiments">#</a></h2>
 <p><strong>When the file and Rust function are known, keep one evidence process open
 and forward just the cited text.</strong> Across ten lookups the text used 843 tokens.

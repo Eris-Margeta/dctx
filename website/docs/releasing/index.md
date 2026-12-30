@@ -2,8 +2,8 @@
 <!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # Releasing dctx
 
-The current CLI packaging, registry publication, website deployment, secret setup
-and rollback runbook is [docs/RELEASING.md](https://github.com/Eris-Margeta/dctx/blob/main/docs/RELEASING.md).
+The current CLI packaging, registry publication, website build and rollback
+runbook is [docs/RELEASING.md](https://github.com/Eris-Margeta/dctx/blob/main/docs/RELEASING.md).
 
 Current releases target Linux and macOS. Historical releases retain their original assets.
 
@@ -15,6 +15,8 @@ Run `scripts/release-check.sh --preflight-only` with Python 3.11 or newer.
 Full and quick release checks also run this preflight before building or using
 the CLI binary. It checks the Cargo, npm and Python release versions against
 `VERSION` and requires a matching release heading in `CHANGELOG.md`.
+Run the quick release check on Linux with `strace` and `timeout` to verify its
+network policy. The macOS run reports the network check as skipped.
 
 Set `rust-toolchain.toml`'s channel to the default CI toolchain. The preflight
 reads `DCTX_CI_RUST` from `tools/release/toolchain.env` when referenced by a

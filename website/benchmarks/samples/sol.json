@@ -1,0 +1,1086 @@
+{
+ "plan": "ebd22e6047f1e12826d1ed8b3016bef69bb21b3ded36f2179509d3f3fe608f1a",
+ "cases": "d65893137a2cce6f6bc00125ab27d055285cf06d33334bb0ef251e28e88883d3",
+ "harness": "b1d6412a34b99f251325982e21e01c7ebe85f472ed87cb81cbc278fbee98dffa",
+ "model": "gpt-6.2-sol",
+ "effort": "low",
+ "trees": {
+  "dctx": {
+   "files": 328,
+   "sha256": "8ddc0ada41c2a8cded15e7ce93ab391d7eb5b8de3395084cacad6e8bb044af3b"
+  },
+  "memchr-2.8.3": {
+   "files": 59,
+   "sha256": "fdfd0fe09f15903b90c8bd268e1de3b81de9090bcd95528ed1f3c163df528fc7"
+  },
+  "regex-1.13.1": {
+   "files": 55,
+   "sha256": "310f8f8f2b7eef50eae49314f63ca201ef7cc3ef8c25aabd858e7716c893cf54"
+  },
+  "serde_json-1.0.149": {
+   "files": 88,
+   "sha256": "61f4d740a8268fc4189657a726e1aadf093306c8909e206de4b406ca48600d75"
+  }
+ },
+ "rows": [
+  {
+   "tool_ok": true,
+   "grades": [
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ]
+   ],
+   "usage": {
+    "input_tokens": 29404,
+    "cached_input_tokens": 22838,
+    "output_tokens": 163,
+    "reasoning_output_tokens": 0
+   },
+   "arm": "rg",
+   "round": 0,
+   "project": "dctx",
+   "ms": 7728,
+   "bytes": 6824
+  },
+  {
+   "tool_ok": true,
+   "grades": [
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ]
+   ],
+   "usage": {
+    "input_tokens": 27636,
+    "cached_input_tokens": 26678,
+    "output_tokens": 169,
+    "reasoning_output_tokens": 0
+   },
+   "arm": "signature",
+   "round": 0,
+   "project": "dctx",
+   "ms": 8676,
+   "bytes": 926
+  },
+  {
+   "tool_ok": true,
+   "grades": [
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ]
+   ],
+   "usage": {
+    "input_tokens": 27759,
+    "cached_input_tokens": 22852,
+    "output_tokens": 170,
+    "reasoning_output_tokens": 0
+   },
+   "arm": "signature",
+   "round": 0,
+   "project": "memchr-2.8.3",
+   "ms": 8609,
+   "bytes": 893
+  },
+  {
+   "tool_ok": true,
+   "grades": [
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ]
+   ],
+   "usage": {
+    "input_tokens": 28266,
+    "cached_input_tokens": 22852,
+    "output_tokens": 164,
+    "reasoning_output_tokens": 0
+   },
+   "arm": "rg",
+   "round": 0,
+   "project": "memchr-2.8.3",
+   "ms": 8327,
+   "bytes": 2598
+  },
+  {
+   "tool_ok": true,
+   "grades": [
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ]
+   ],
+   "usage": {
+    "input_tokens": 28473,
+    "cached_input_tokens": 22852,
+    "output_tokens": 141,
+    "reasoning_output_tokens": 0
+   },
+   "arm": "rg",
+   "round": 0,
+   "project": "serde_json-1.0.149",
+   "ms": 7228,
+   "bytes": 3308
+  },
+  {
+   "tool_ok": true,
+   "grades": [
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ]
+   ],
+   "usage": {
+    "input_tokens": 27784,
+    "cached_input_tokens": 22852,
+    "output_tokens": 135,
+    "reasoning_output_tokens": 0
+   },
+   "arm": "signature",
+   "round": 0,
+   "project": "serde_json-1.0.149",
+   "ms": 6659,
+   "bytes": 1092
+  },
+  {
+   "tool_ok": true,
+   "grades": [
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ]
+   ],
+   "usage": {
+    "input_tokens": 27629,
+    "cached_input_tokens": 22838,
+    "output_tokens": 142,
+    "reasoning_output_tokens": 0
+   },
+   "arm": "signature",
+   "round": 1,
+   "project": "dctx",
+   "ms": 7369,
+   "bytes": 926
+  },
+  {
+   "tool_ok": true,
+   "grades": [
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ]
+   ],
+   "usage": {
+    "input_tokens": 29402,
+    "cached_input_tokens": 22838,
+    "output_tokens": 142,
+    "reasoning_output_tokens": 0
+   },
+   "arm": "rg",
+   "round": 1,
+   "project": "dctx",
+   "ms": 7160,
+   "bytes": 6824
+  },
+  {
+   "tool_ok": true,
+   "grades": [
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ]
+   ],
+   "usage": {
+    "input_tokens": 28274,
+    "cached_input_tokens": 22852,
+    "output_tokens": 149,
+    "reasoning_output_tokens": 0
+   },
+   "arm": "rg",
+   "round": 1,
+   "project": "memchr-2.8.3",
+   "ms": 9211,
+   "bytes": 2598
+  },
+  {
+   "tool_ok": true,
+   "grades": [
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ]
+   ],
+   "usage": {
+    "input_tokens": 27763,
+    "cached_input_tokens": 26948,
+    "output_tokens": 151,
+    "reasoning_output_tokens": 0
+   },
+   "arm": "signature",
+   "round": 1,
+   "project": "memchr-2.8.3",
+   "ms": 7216,
+   "bytes": 893
+  },
+  {
+   "tool_ok": true,
+   "grades": [
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ]
+   ],
+   "usage": {
+    "input_tokens": 27791,
+    "cached_input_tokens": 22852,
+    "output_tokens": 142,
+    "reasoning_output_tokens": 0
+   },
+   "arm": "signature",
+   "round": 1,
+   "project": "serde_json-1.0.149",
+   "ms": 6907,
+   "bytes": 1092
+  },
+  {
+   "tool_ok": true,
+   "grades": [
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ]
+   ],
+   "usage": {
+    "input_tokens": 28466,
+    "cached_input_tokens": 26948,
+    "output_tokens": 135,
+    "reasoning_output_tokens": 0
+   },
+   "arm": "rg",
+   "round": 1,
+   "project": "serde_json-1.0.149",
+   "ms": 6857,
+   "bytes": 3308
+  },
+  {
+   "tool_ok": true,
+   "grades": [
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ]
+   ],
+   "usage": {
+    "input_tokens": 29409,
+    "cached_input_tokens": 22838,
+    "output_tokens": 169,
+    "reasoning_output_tokens": 0
+   },
+   "arm": "rg",
+   "round": 2,
+   "project": "dctx",
+   "ms": 7829,
+   "bytes": 6824
+  },
+  {
+   "tool_ok": true,
+   "grades": [
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ]
+   ],
+   "usage": {
+    "input_tokens": 27630,
+    "cached_input_tokens": 22838,
+    "output_tokens": 163,
+    "reasoning_output_tokens": 0
+   },
+   "arm": "signature",
+   "round": 2,
+   "project": "dctx",
+   "ms": 9360,
+   "bytes": 926
+  },
+  {
+   "tool_ok": true,
+   "grades": [
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ]
+   ],
+   "usage": {
+    "input_tokens": 27713,
+    "cached_input_tokens": 22852,
+    "output_tokens": 154,
+    "reasoning_output_tokens": 0
+   },
+   "arm": "signature",
+   "round": 2,
+   "project": "memchr-2.8.3",
+   "ms": 7310,
+   "bytes": 893
+  },
+  {
+   "tool_ok": true,
+   "grades": [
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ]
+   ],
+   "usage": {
+    "input_tokens": 28269,
+    "cached_input_tokens": 26692,
+    "output_tokens": 143,
+    "reasoning_output_tokens": 0
+   },
+   "arm": "rg",
+   "round": 2,
+   "project": "memchr-2.8.3",
+   "ms": 7603,
+   "bytes": 2598
+  },
+  {
+   "tool_ok": true,
+   "grades": [
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ]
+   ],
+   "usage": {
+    "input_tokens": 28474,
+    "cached_input_tokens": 22852,
+    "output_tokens": 163,
+    "reasoning_output_tokens": 0
+   },
+   "arm": "rg",
+   "round": 2,
+   "project": "serde_json-1.0.149",
+   "ms": 8475,
+   "bytes": 3308
+  },
+  {
+   "tool_ok": true,
+   "grades": [
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ],
+    [
+     true,
+     true
+    ]
+   ],
+   "usage": {
+    "input_tokens": 27783,
+    "cached_input_tokens": 22852,
+    "output_tokens": 135,
+    "reasoning_output_tokens": 0
+   },
+   "arm": "signature",
+   "round": 2,
+   "project": "serde_json-1.0.149",
+   "ms": 7917,
+   "bytes": 1092
+  }
+ ],
+ "tools": {
+  "rg": {
+   "sha256": "1c57905960cd69dbb5b05492560957f4a57cdd4d39137e20de23981c6e1f4423",
+   "version": "ripgrep 15.2.0"
+  },
+  "dctx": {
+   "sha256": "ab98a87fada5910e195b3101429cb18d8cc1c6ef2c36cd63b33c1571f80bb976",
+   "version": "dctx 1.3.2 (2d585c8)"
+  }
+ },
+ "sed": "bb4f47044b12a07b599e1f48123e468d0882d8ee14cc033b1b59707cf02f5b58",
+ "codex": "codex-cli 0.180.0-alpha.5.1",
+ "facts_verified": 30,
+ "summary": {
+  "rg": {
+   "sessions": 9,
+   "observations": 9,
+   "answers": 90,
+   "accepted": 90,
+   "cited": 90,
+   "total_tokens": {
+    "input_tokens": 258437,
+    "cached_input_tokens": 213562,
+    "output_tokens": 1369,
+    "reasoning_output_tokens": 0
+   },
+   "usd": 0.1247962,
+   "usd_per_accepted": 0.0013866244444444445,
+   "uncached_usd": 0.530564,
+   "median_ms": 7728,
+   "elapsed_ms": 70418
+  },
+  "signature": {
+   "sessions": 9,
+   "observations": 9,
+   "answers": 90,
+   "accepted": 90,
+   "cited": 90,
+   "total_tokens": {
+    "input_tokens": 249488,
+    "cached_input_tokens": 213562,
+    "output_tokens": 1361,
+    "reasoning_output_tokens": 0
+   },
+   "usd": 0.1068182,
+   "usd_per_accepted": 0.001186868888888889,
+   "uncached_usd": 0.512586,
+   "median_ms": 7369,
+   "elapsed_ms": 70023
+  }
+ }
+}

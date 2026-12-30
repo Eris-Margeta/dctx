@@ -1,0 +1,41 @@
+{
+  "blocked_reply_frames": 1,
+  "blocked_request_frames": 1,
+  "checks": [
+    "initial_pin_parity",
+    "completed_reply_lost",
+    "request_mutation_blocked",
+    "local_autonomy",
+    "same_pin_retry",
+    "stale_divergence",
+    "explicit_catch_up",
+    "policy_refusal",
+    "policy_refusal_after_restart",
+    "fixture_isolation"
+  ],
+  "fault": "duplex_frame_blackhole_over_tcp",
+  "fixture": "strict-live-partition-v1",
+  "local": {
+    "arch": "arm64",
+    "binary_sha256": "ab98a87fada5910e195b3101429cb18d8cc1c6ef2c36cd63b33c1571f80bb976",
+    "os": "Darwin"
+  },
+  "measured_cut_ms": 30010,
+  "peer": {
+    "arch": "x86_64",
+    "binary_sha256": "b742a4cfa190fff2c6f30f8019e36a52d7dce1be9cd72fdf0d4cad613a483403",
+    "os": "Linux"
+  },
+  "requested_cut_ms": 30000,
+  "schema": 1,
+  "status": "pass",
+  "transport": "operator_stdio_peer",
+  "source": {
+    "local": "2d585c8e25179666dcd648a2560cd33540a131bf",
+    "peer": "8fdc1ae36586db148c630f6233e7eaae67a79266"
+  },
+  "harness_sha256": {
+    "partition_replay.py": "71f76cd2066c9dff92751e210ba9c970c5bc14e5dce0f45abb70bbf464f120d1",
+    "peer_replay.py": "058a10095b7e403265e52de7a936ab3bffceb093eb31ff0c1ba4c22b68511afc"
+  }
+}
