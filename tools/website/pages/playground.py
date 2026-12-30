@@ -40,7 +40,7 @@ def playground() -> tuple[str, list]:
     paths = "".join(f"<li><code>{e(m.upper())} {e(p)}</code> {e(spec.get('summary', ''))}</li>"
                     for p, ops in openapi["paths"].items() for m, spec in ops.items())
     body = f"""<div class="wrap"><div class="page-head">{{{{crumbs}}}}<span class="eyebrow">Playground</span><h1>Playground</h1>
-<p class="lede">Run the real <code>dctx {VERSION}</code> on a bundled sample or on text files you paste. Each run gets a fresh directory and an empty environment, and is limited to 3 s, 2 s of CPU and 256 MiB; nothing is stored. Commands are checked against the CLI's own options and never reach a shell.</p></div>
+<p class="lede">Run dctx on a bundled sample or on text files you paste. Check <a href="/api/v1/health">the running version and limits</a>. Each execution uses a temporary directory, an empty environment, a 3 s deadline, 2 s of CPU and 256 MiB of memory. The server caches up to 64 responses in memory for reuse for 60 seconds. Keep private code and secrets out of the playground.</p></div>
 <div class="pg">
  <div>
   <div id="p-cmd">

@@ -59,13 +59,12 @@ optional `serde_with` integrations alongside active 0.8.22.
 
 ## RustSec audit
 
-On 2026-11-18, `cargo audit` 0.22.2 scanned 593 locked dependencies using
-RustSec advisory database revision `472a4c9a7`. It exited successfully with
-zero vulnerability errors and four warnings.
+On 2026-12-30, `cargo audit` 0.22.2 scanned 595 locked dependencies using
+RustSec advisory database revision `3231c6234`. It reported no vulnerability
+errors. All three warnings below concern the separately built desktop preview.
 
 | Package | Warning | Affected dependency or code path |
 | --- | --- | --- |
 | `chrono` 0.4.45 | Unmaintained | The desktop app uses it for recent-project timestamps. [RUSTSEC-2026-0543](https://rustsec.org/advisories/RUSTSEC-2026-0543) |
 | `proc-macro-error` 1.0.4 | Unmaintained | The desktop GTK/GLib macro stack uses it at build time. [RUSTSEC-2024-0370](https://rustsec.org/advisories/RUSTSEC-2024-0370) |
 | `glib` 0.18.5 | Unsound | The desktop GTK stack brings in the affected `VariantStrIter` implementation. [RUSTSEC-2024-0429](https://rustsec.org/advisories/RUSTSEC-2024-0429) |
-| `rustix` 1.1.5 | Unsound | The workspace and desktop dependency chains use Rustix. The advisory concerns extended-attribute calls with zero-length buffers. [RUSTSEC-2026-0486](https://rustsec.org/advisories/RUSTSEC-2026-0486) |

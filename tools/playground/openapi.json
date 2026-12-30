@@ -4,7 +4,7 @@
   "title": "dctx playground API",
   "version": "1.1.0",
   "summary": "Runs the real dctx binary on a bundled sample or on pasted text files.",
-  "description": "Every run gets a fresh directory, an empty environment and resource limits (wall clock, CPU, memory, files, output). Nothing is stored. Commands are checked against a whitelisted grammar and never reach a shell. GET /api/v1/health lists the limits in force.",
+  "description": "Every run gets a fresh directory, an empty environment and resource limits (wall clock, CPU, memory, files, output). Files use temporary storage. The server caches up to 64 responses in memory for reuse for 60 seconds. Do not submit confidential data. Commands are checked against a whitelisted grammar and never reach a shell. GET /api/v1/health lists the limits in force.",
   "license": {"name": "Apache-2.0", "url": "https://www.apache.org/licenses/LICENSE-2.0"},
   "contact": {"name": "TEJL", "url": "https://tejl.com/", "email": "info@tejl.com"}
  },

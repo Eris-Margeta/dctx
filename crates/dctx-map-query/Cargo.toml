@@ -26,7 +26,7 @@ dctx-core = { version = "=1.4.0", path = "../dctx-core" }
 dctx-hash = { version = "=1.4.0", path = "../dctx-hash" }
 thiserror = "=2.0.18"
 serde = { version = "=1.0.228", features = ["derive"] }
-serde_json = "=1.0.149"
+serde_json = "=1.0.157"
 
 [dev-dependencies]
 tempfile = "=3.24.0"

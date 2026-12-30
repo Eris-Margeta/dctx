@@ -9,7 +9,7 @@ qualification matrix or grant any new dependency.
 
 | Dependency | Features/use | Licence and unsafe boundary |
 |---|---|---|
-| rustix =1.1.5 | std, fs, process, thread, stdio; openat2, fstat, memfd seals, resource limits, parent death | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT. Safe FD ownership at our calls; upstream linux_raw assembly/syscalls or libc backend contains unsafe. Runtime/fork/exec and unshare unsafe APIs are not used. |
+| rustix =1.1.6 | std, fs, process, thread, stdio; openat2, fstat, memfd seals, resource limits, parent death | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT. Safe FD ownership at our calls; upstream linux_raw assembly/syscalls or libc backend contains unsafe. Runtime/fork/exec and unshare unsafe APIs are not used. |
 | landlock =0.4.7 | Default API, strict ABI4 filesystem and TCP rights, no path exceptions | MIT OR Apache-2.0. Upstream libc/syscall FFI and rule serialization contain unsafe; first-party calls are safe. No best-effort degradation. |
 | seccompiler =0.5.0 | No JSON feature; Rust-built BPF, architecture checking, process-killing default, TSYNC installation | Apache-2.0 OR BSD-3-Clause. Upstream prctl/seccomp FFI contains unsafe. No user-notification supervision API. |
 | thiserror =2.0.18 | Typed redacted errors | MIT OR Apache-2.0; proc-macro build dependency. Existing standards approval. |
@@ -17,7 +17,7 @@ qualification matrix or grant any new dependency.
 
 Source locators and reviewed paths:
 
-- [rustix 1.1.5](https://github.com/bytecodealliance/rustix/tree/v1.1.5):
+- [rustix 1.1.6](https://github.com/bytecodealliance/rustix/tree/v1.1.6):
   README.md, Cargo.toml, licence files, src/fs/{openat2,fcntl,memfd_create}.rs,
   src/process/{prctl,rlimit,wait}.rs, src/thread/setns.rs, src/stdio.rs,
   src/runtime_448b8ad740e2a26f.rs. The old safe unshare is deprecated because it

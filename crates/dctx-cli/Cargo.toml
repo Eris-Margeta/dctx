@@ -34,12 +34,12 @@ dctx-plugin-protocol = { version = "=1.4.0", path = "../dctx-plugin-protocol" }
 dctx-template = { version = "=1.4.0", path = "../dctx-template" }
 dctx-plugin-git = { version = "=1.4.0", path = "../../plugins/dctx-plugin-git", optional = true }
 
-serde_json = "=1.0.149"
+serde_json = "=1.0.157"
 tempfile = "=3.24.0"
 
 [target.'cfg(unix)'.dependencies]
 # O_NOFOLLOW differs between Unix targets and Linux architectures; never hard-code it.
-rustix = { version = "=1.1.5", features = ["fs"] }
+rustix = { version = "=1.1.6", features = ["fs"] }
 
 [dev-dependencies]
 ed25519-dalek = { version = "=2.2.0", default-features = false, features = ["std"] }

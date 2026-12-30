@@ -14,7 +14,7 @@ cfg-if 1.0.5 # Required by locked path: dctx-cli -> tempfile -> getrandom -> cfg
 const-oid 0.9.6 # Required by locked path: dctx-cli -> dctx-plugin-distribution -> dctx-ed25519 -> ed25519-dalek -> ed25519 -> pkcs8 -> der -> const-oid.
 cpufeatures 0.2.17 # Required by locked path: dctx-cli -> dctx-plugin-distribution -> dctx-ed25519 -> ed25519-dalek -> curve25519-dalek -> cpufeatures.
 crypto-common 0.1.7 # Required by locked path: dctx-cli -> dctx-plugin-distribution -> dctx-ed25519 -> ed25519-dalek -> curve25519-dalek -> digest -> crypto-common.
-curve25519-dalek 4.1.3 # Required by locked path: dctx-cli -> dctx-plugin-distribution -> dctx-ed25519 -> ed25519-dalek -> curve25519-dalek.
+curve25519-dalek 4.1.4 # Required by locked path: dctx-cli -> dctx-plugin-distribution -> dctx-ed25519 -> ed25519-dalek -> curve25519-dalek.
 curve25519-dalek-derive 0.1.1 # Required by locked path: dctx-cli -> dctx-plugin-distribution -> dctx-ed25519 -> ed25519-dalek -> curve25519-dalek -> curve25519-dalek-derive.
 der 0.7.10 # Required by locked path: dctx-cli -> dctx-plugin-distribution -> dctx-ed25519 -> ed25519-dalek -> ed25519 -> pkcs8 -> der.
 digest 0.10.7 # Required by locked path: dctx-cli -> dctx-plugin-distribution -> dctx-ed25519 -> ed25519-dalek -> curve25519-dalek -> digest.
@@ -67,7 +67,7 @@ litemap 0.8.3 # Required by locked path: dctx -> schemars -> url -> idna -> idna
 memchr 2.8.3 # Required by locked path: dctx -> serde_json -> memchr.
 once_cell 1.21.4 # Required by locked path: dctx-cli -> tempfile -> once_cell.
 percent-encoding 2.3.2 # Required by locked path: dctx -> schemars -> url -> percent-encoding.
-pin-project-lite 0.2.17 # Required by locked path: dctx -> schemars -> uuid -> js-sys -> futures-util -> pin-project-lite.
+pin-project-lite 0.2.19 # Required by locked path: dctx -> schemars -> uuid -> js-sys -> futures-util -> pin-project-lite.
 pkcs8 0.10.2 # Required by locked path: dctx-cli -> dctx-plugin-distribution -> dctx-ed25519 -> ed25519-dalek -> ed25519 -> pkcs8.
 pkg-config 0.3.34 # Required by locked path: dctx-cli -> dctx-map-query -> dctx-map-store -> rusqlite -> libsqlite3-sys -> pkg-config.
 potential_utf 0.1.6 # Required by locked path: dctx -> schemars -> url -> idna -> idna_adapter -> icu_normalizer -> icu_collections -> potential_utf.
@@ -82,7 +82,7 @@ regex-automata 0.4.18 # Required by locked path: dctx-cli -> dctx-map-query -> d
 regex-syntax 0.8.11 # Required by locked path: dctx-cli -> dctx-map-query -> dctx-map-parse -> tree-sitter -> regex-syntax.
 rusqlite 0.41.1 # Required by locked path: dctx-cli -> dctx-map-query -> dctx-map-store -> rusqlite.
 rustc_version 0.4.1 # Required by locked path: dctx-cli -> dctx-plugin-distribution -> dctx-ed25519 -> ed25519-dalek -> curve25519-dalek -> rustc_version.
-rustix 1.1.5 # Required by locked path: dctx -> rustix.
+rustix 1.1.6 # Required by locked path: dctx -> rustix.
 rustversion 1.0.23 # Required by locked path: dctx -> schemars -> uuid -> wasm-bindgen -> rustversion.
 schemars 0.8.22 # Required by locked path: dctx -> schemars.
 schemars_derive 0.8.22 # Required by locked path: dctx -> schemars -> schemars_derive.
@@ -92,7 +92,7 @@ serde 1.0.228 # Required by locked path: dctx -> serde.
 serde_core 1.0.228 # Required by locked path: dctx -> serde -> serde_core.
 serde_derive 1.0.228 # Required by locked path: dctx -> serde -> serde_derive.
 serde_derive_internals 0.29.1 # Required by locked path: dctx -> schemars -> schemars_derive -> serde_derive_internals.
-serde_json 1.0.149 # Required by locked path: dctx -> serde_json.
+serde_json 1.0.157 # Required by locked path: dctx -> serde_json.
 sha2 0.10.9 # Required by locked path: dctx-cli -> dctx-plugin-distribution -> dctx-ed25519 -> ed25519-dalek -> sha2.
 shlex 2.0.1 # Required by locked path: dctx-cli -> dctx-map-query -> dctx-map-parse -> tree-sitter -> cc -> shlex.
 signature 2.2.0 # Required by locked path: dctx-cli -> dctx-plugin-distribution -> dctx-ed25519 -> ed25519-dalek -> ed25519 -> signature.

@@ -80,7 +80,8 @@ CI builds and tests the wrappers over `dctx rpc`.
   for `packages/go` and set `DCTX_BIN` to a matching release executable.
 - For [Python](../packages/python/README.md), install the wrapper and matching
   platform wheels from CI wheel artifacts.
-- For [Node](../packaging/npm/dctx/README.md), run `npm install @tejl/dctx`. The shim
+- For [Node](../packaging/npm/dctx/README.md), run `npm install @tejl/dctx@1.3.2 --save-exact`.
+  The npm release predates the evidence command. The shim
   declares pinned optional native packages for Linux and macOS, and npm selects the matching one.
 
 Alternatively, pin the [Rust facade](MODALITIES.md#rust-library-embed-the-facade) from tagged Git

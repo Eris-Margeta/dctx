@@ -15,5 +15,5 @@ resolver = "2"
 dctx-hash = { path = "../../crates/dctx-hash" }
 dctx-map-query = { path = "../../crates/dctx-map-query" }
 serde = { version = "=1.0.228", features = ["derive"] }
-serde_json = "=1.0.149"
+serde_json = "=1.0.157"
 thiserror = "=2.0.18"

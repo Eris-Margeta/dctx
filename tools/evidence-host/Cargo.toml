@@ -15,7 +15,7 @@ resolver = "2"
 dctx = { path = "../../crates/dctx", version = "=1.4.0", default-features = false, features = ["evidence", "syntax-rust"] }
 dctx-core = { path = "../../crates/dctx-core", version = "=1.4.0" }
 dctx-hash = { path = "../../crates/dctx-hash", version = "=1.4.0" }
-serde_json = "=1.0.149"
+serde_json = "=1.0.157"
 dctx-lex-rust = { path = "../../crates/dctx-lex-rust", version = "=1.4.0" }
 
 [[test]]

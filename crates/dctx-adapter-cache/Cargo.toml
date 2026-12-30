@@ -18,7 +18,7 @@ dctx-ports = { version = "=1.4.0", path = "../dctx-ports" }
 thiserror = "=2.0.18"
 
 [target.'cfg(unix)'.dependencies]
-rustix = { version = "=1.1.5", features = ["process", "fs"] }
+rustix = { version = "=1.1.6", features = ["process", "fs"] }
 
 [dev-dependencies]
 proptest = "1"
