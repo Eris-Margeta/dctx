@@ -589,6 +589,55 @@ fn connectivity_change_invalidates_old_leases_and_repeated_confirmation_is_idemp
 }
 
 #[test]
+fn newer_confirmation_permanently_invalidates_the_offline_grant() {
+    let (host, audience, revision, clock) = profile(true, true);
+    host.disconnect().unwrap();
+    let request = request(PATH);
+    let mut offline = host.prepare(&audience, &revision, 1, &request).unwrap();
+    let mut ledger = Ledger::default();
+
+    for epoch in [8, 7, 8] {
+        assert_eq!(host.reconnect(epoch), Err(HostError::Unavailable));
+    }
+    host.disconnect().unwrap();
+    assert_eq!(
+        host.release::<(), ()>(
+            &audience,
+            &revision,
+            &mut offline,
+            Some(&mut ledger),
+            |_| unreachable!()
+        ),
+        Err(HostError::Unavailable)
+    );
+    assert_eq!(
+        host.prepare(&audience, &revision, 2, &request).err(),
+        Some(HostError::Unavailable)
+    );
+    assert_eq!(ledger.calls, 0);
+
+    // The host supplies a replacement consent and the recorded admission floor.
+    let (mut consent, _) = config(true, true);
+    consent.epoch = 8;
+    consent.sequence_floor = 1;
+    let replacement = HostProfile::new(consent, opened(project()), clock).unwrap();
+    assert_eq!(
+        replacement.prepare(&audience, &revision, 1, &request).err(),
+        Some(HostError::Sequence)
+    );
+    let mut fresh = replacement
+        .prepare(&audience, &revision, 2, &request)
+        .unwrap();
+    assert_eq!(
+        replacement.release(&audience, &revision, &mut fresh, Some(&mut ledger), consume),
+        Ok(())
+    );
+    assert_eq!(ledger.calls, 1);
+    let summary = ledger.rows.values().next().unwrap();
+    assert_eq!((summary.consent_epoch, summary.sequence), (8, 2));
+}
+
+#[test]
 fn expiration_during_audit_is_checked_before_entering_consumer() {
     struct SlowAudit {
         clock: Clock,

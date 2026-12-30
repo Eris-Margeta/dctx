@@ -18,6 +18,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 const LIMIT: usize = 512;
 const KEY: &str = "src/lib.rs";
 const EPOCH: u64 = 7;
+const EXIT_AFTER_AUDIT: i32 = 75;
 
 fn frame(input: &mut impl BufRead) -> io::Result<Option<String>> {
     let mut buffer = Vec::new();
@@ -84,15 +85,20 @@ fn insert(path: &Path, body: &[u8]) -> io::Result<()> {
     file.sync_all()
 }
 
-struct Audit<'a>(&'a Path);
+struct Audit<'a> {
+    journal: &'a Path,
+    exit_after_insert: bool,
+}
+
 impl AuditWriter for Audit<'_> {
     fn record(&mut self, summary: &AuditSummary) -> AuditRecord {
         if summary.scope.as_str() != "process-fixture" || summary.consent_epoch != EPOCH {
             return AuditRecord::Conflict;
         }
-        let path = self.0.join(format!("audit-{}", summary.sequence));
+        let path = self.journal.join(format!("audit-{}", summary.sequence));
         let body = format!("{summary:?}");
         match insert(&path, body.as_bytes()) {
+            Ok(()) if self.exit_after_insert => std::process::exit(EXIT_AFTER_AUDIT),
             Ok(()) => AuditRecord::Inserted,
             Err(error) if error.kind() == io::ErrorKind::AlreadyExists => match read_small(&path) {
                 Ok(found) if found == body.as_bytes() => AuditRecord::Existing,
@@ -164,7 +170,7 @@ fn worker(bundle: &Path, journal: &Path, floor: u64) -> Result<(), Box<dyn std::
                     Ok(())
                 })
             }
-            ["release" | "lose-reply"] => {
+            ["release" | "lose-reply" | "lose-audit-ack"] => {
                 let Some((sequence, prepared)) = &mut outstanding else {
                     send(&mut stdout, "Consumed")?;
                     continue;
@@ -173,7 +179,10 @@ fn worker(bundle: &Path, journal: &Path, floor: u64) -> Result<(), Box<dyn std::
                     &audience,
                     &revision,
                     prepared,
-                    Some(&mut Audit(journal)),
+                    Some(&mut Audit {
+                        journal,
+                        exit_after_insert: fields[0] == "lose-audit-ack",
+                    }),
                     |body| {
                         let audit = read_small(&journal.join(format!("audit-{sequence}")))?;
                         if audit.is_empty() || body.len() > 8192 || !body.ends_with(b"\n") {
@@ -367,10 +376,56 @@ fn scenario() {
     println!("offline process boundary, revocation and lost-reply replay passed");
 }
 
+fn restart_after_lost_audit_acknowledgement() {
+    let directory = Directory::new();
+    let journal = directory.0.join("journal");
+    fs::create_dir(&journal).expect("audit directory");
+    let bytes = b"pub fn audit_boundary() {}\n";
+    let (original, revision) = write_bundle(&directory.0, "original", "r1", bytes);
+    let (reopened, reopened_revision) = write_bundle(&directory.0, "reopened", "r1", bytes);
+    assert_eq!(revision, reopened_revision);
+    let prepare = format!("prepare 1 tenant {revision}");
+    let effect = journal.join("effect-1");
+
+    let mut first = Process::start(&original, &journal, 0);
+    first.command(&prepare, "ok");
+    send(&mut first.input, "lose-audit-ack").expect("exit before acknowledging audit");
+    assert_eq!(first.receive(), None);
+    assert_eq!(
+        first.child.wait().expect("worker exited").code(),
+        Some(EXIT_AFTER_AUDIT)
+    );
+    let intent = read_small(&journal.join("audit-1")).expect("persisted intent");
+    assert!(!intent.is_empty());
+    assert!(!effect.try_exists().expect("effect check"));
+
+    let mut without_floor = Process::start(&reopened, &journal, 0);
+    without_floor.command(&prepare, "ok");
+    without_floor.command("release", "AuditExisting");
+    assert!(!effect.try_exists().expect("effect check"));
+    assert_eq!(
+        read_small(&journal.join("audit-1")).expect("unchanged intent"),
+        intent
+    );
+
+    let mut with_floor = Process::start(&reopened, &journal, 1);
+    with_floor.command(&prepare, "Sequence");
+    with_floor.command(&format!("prepare 2 tenant {revision}"), "ok");
+    with_floor.command("release", "ok");
+    assert_eq!(
+        read_small(&journal.join("effect-2")).expect("fresh effect"),
+        b"effect after audit\n"
+    );
+    assert!(!effect.try_exists().expect("effect check"));
+}
+
 fn main() {
     let args: Vec<_> = std::env::args_os().collect();
     match args.as_slice() {
-        [_] => scenario(),
+        [_] => {
+            scenario();
+            restart_after_lost_audit_acknowledgement();
+        }
         [_, mode, bundle, journal, floor] if mode == "--fixture-worker" => {
             worker(
                 Path::new(bundle),
