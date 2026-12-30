@@ -1,812 +1,848 @@
 {
   "404": {
     "gif": {
-      "bytes": 118570,
+      "bytes": 146156,
       "file": "404.gif",
-      "sha256": "7bd76d42cf546d32b7d2c1363c04ed0a8f4586c6f699139872fbd90d738c8db7"
+      "sha256": "06b5f586445f8f3f5fbc6aadd39f4df8612ce69666a8d6beaf25f19a47a56c5f"
     },
-    "inputs_sha256": "178e63d6aa79edfbb1766582a045ad68f3502fc0bafec598dad7d8e65bacd53e",
+    "inputs_sha256": "fb8f7c8b29fbd544b9e6acc141cd92c70a69ba198acf457e452f7a227b5902ee",
     "png": {
-      "bytes": 134483,
+      "bytes": 168874,
       "file": "404.png",
-      "sha256": "0b385f16cffbd846a44be5b3c94d11a0b997b24e7bb6c1ae032c760d92f328be"
+      "sha256": "2265a110c8dc12883ab878620100387d03cc9bc2d8462e17c56a00b17f26aee2"
     },
     "twitter": {
-      "bytes": 104411,
+      "bytes": 117277,
       "file": "404.twitter.png",
-      "sha256": "4456852d34f489406cbbe8c6dee76bc012ebab2943429a75837ce9852ec9d15c"
+      "sha256": "9dce9e4c82fb195f542d316fee80704a03c84e771ffb0f26309adaa7f0175f43"
     }
   },
   "benchmarks": {
     "gif": {
-      "bytes": 142496,
+      "bytes": 142449,
       "file": "benchmarks.gif",
-      "sha256": "7321cbd06341666f8bd64753779a63391a49589d8255d440a78698b49f31dabc"
+      "sha256": "bb0cefdc1ed2763239990326255f3017e38cf068279c5ef342d421cc4cc4ee83"
     },
-    "inputs_sha256": "83397c8eaa303827f37d7596c84ee3eff4d7957886817741de6d7ffc2cdee783",
+    "inputs_sha256": "d6d33d7efdcbc3f5eea435acd2f884120dbd3ae4b8ba3f98840e9ab1ff9da75e",
     "png": {
-      "bytes": 164397,
+      "bytes": 154241,
       "file": "benchmarks.png",
-      "sha256": "1f9f1946f00fc0c8025456e7d967bdaf18d2ad853946dc091f57ebc32a4cfa42"
+      "sha256": "67162fd4f76d7de12dbc9b0b1dcfb5ff77833797a682f748b3ad5f105cab60aa"
     },
     "twitter": {
-      "bytes": 114670,
+      "bytes": 110445,
       "file": "benchmarks.twitter.png",
-      "sha256": "80029b7d5dc8ecb65740d29b15b99492d122977940654083fe558874b8cc7615"
+      "sha256": "271c763c958a41c2f67ec50f4e84b625958b8f65d6a21a9aefaee2ddf4c49ba5"
     }
   },
   "changelog": {
     "gif": {
-      "bytes": 165101,
+      "bytes": 143239,
       "file": "changelog.gif",
-      "sha256": "4baa049f9f7a613aa8e9da86c107ea46a758c5b6c03adf6e934d0b46a77dfb41"
+      "sha256": "d4339d6f27bb055c37b59d9a7b340493f2e20e16159701a9c61c471be4a1b77d"
     },
-    "inputs_sha256": "37318333851a15ee61f012335a1950800429c91196adc893a4449c8a29dbbeee",
+    "inputs_sha256": "b87e757d0dca21354e6c6a28349664ef4fb01913b474e51d2230705d0a7f5a2c",
     "png": {
-      "bytes": 187529,
+      "bytes": 162807,
       "file": "changelog.png",
-      "sha256": "5724555eaba00ab29b542715eee5f64d7f9d6948569f0656e0969f84f1109f5a"
+      "sha256": "900e34c28b164ec6d9599732e84bb7ff0a3eacee51345ae4288239479c357cf9"
     },
     "twitter": {
-      "bytes": 122733,
+      "bytes": 98027,
       "file": "changelog.twitter.png",
-      "sha256": "010fdb4e0ec899068653239c7f59c74e243d229294dc584b3df931d33172f19e"
+      "sha256": "065e2d102dbef723c5dd225829778b415cfe1429d1a7eeb55dc850a34c17a8b2"
     }
   },
   "cli": {
     "gif": {
-      "bytes": 134174,
+      "bytes": 153953,
       "file": "cli.gif",
-      "sha256": "772b83d08cdbb31ac86eec55c4e903f646d12c3d22f193ab0ec0fdfd02b1fd10"
+      "sha256": "2cf9bb4c2fc29c26ed1fe6925a3de2bcda90f7e2a1322865f073261f4388c51d"
     },
-    "inputs_sha256": "59713f8b20064648a64c77e04a828f575e0267e273fd241992e4fb00b6f92f00",
+    "inputs_sha256": "37dec9a263b1c063470fa556265994139537c780ec3a634bcd666c7d0d01807a",
     "png": {
-      "bytes": 148143,
+      "bytes": 175673,
       "file": "cli.png",
-      "sha256": "dfddcea5123d3605b939ac50d9ccf1ff19a577195da55ebd49e7e00e9b0b89f5"
+      "sha256": "a02072bb1db8a1739f0107c40eea516f6b5fedd814b18d62e6cd4063ce76be63"
     },
     "twitter": {
-      "bytes": 99364,
+      "bytes": 105272,
       "file": "cli.twitter.png",
-      "sha256": "69060271d486e5c1360bd518ce8104d632c0657199d5b8ed3080572a1294fe66"
+      "sha256": "313f35223e0ef3f1ad2ffe641ef6dcbc4d04692f333ad532e6544e6e03f5f4f4"
     }
   },
   "docs": {
     "gif": {
-      "bytes": 168756,
+      "bytes": 169357,
       "file": "docs.gif",
-      "sha256": "103619c46fe8a62a984e34836ff1dfb523a823360f97c50dd843d6b918ef8dcb"
+      "sha256": "48e98c2d95938712dc7d0d806685cbb8da3b6fdc6a16ac53289975004cff46dd"
     },
     "inputs_sha256": "b702312ebc94e967d18ee570baa01a6711f3a98d748a529e7c243ee76a93ae71",
     "png": {
-      "bytes": 192566,
+      "bytes": 190789,
       "file": "docs.png",
-      "sha256": "1729c6d3bfef298b4ae20ec83dec39e1af3731c980c645985095b55ee68aef9f"
+      "sha256": "06f6f21324d5ae8d7b591429eaffb68de5e249cf05f0be02e60ca98e4228490c"
     },
     "twitter": {
-      "bytes": 121914,
+      "bytes": 121004,
       "file": "docs.twitter.png",
-      "sha256": "848c3dfd4f35c35d3012de298f9d91a63d923ec625877a1941021f099d431216"
+      "sha256": "33dffe96542a2079feb33f5716684a25487720acddaeb65039553e25782143fe"
     }
   },
   "docs-agents": {
     "gif": {
-      "bytes": 151674,
+      "bytes": 120888,
       "file": "docs-agents.gif",
-      "sha256": "0536ce303e0dc23e13c66739e0a6d0d110870cb7f1defe419f40b3ce87bfe80d"
+      "sha256": "e34b2c2f99504cf400bc42d19287172d94d6542a777e2aef67f5fcfdff88649a"
     },
-    "inputs_sha256": "5db48e5677c2e9c2056258c6f1cf3e3ae68167982d941ee94e5ed29b96a392c8",
+    "inputs_sha256": "201e4275343df0131fd2761056c506886c9e096f5c94e98634a06875efd55bc5",
     "png": {
-      "bytes": 175617,
+      "bytes": 130582,
       "file": "docs-agents.png",
-      "sha256": "07a6801bac37b9222925a7f01ad938a3b1c89039531a9a31f974eea93fccc94a"
+      "sha256": "b644b2fdf230fc2a44d5fb40bdbe7008db4daff2c64320878ccf36ee5d6322b7"
     },
     "twitter": {
-      "bytes": 111977,
+      "bytes": 93699,
       "file": "docs-agents.twitter.png",
-      "sha256": "134292fd53b25a34eea51b1ee6a3b2d384ab5057cb748e00ae411bd9cd2b8540"
+      "sha256": "f8ebd395822460dd486fe85b34dfdc7ac6018d71d68246c3291902373d002a26"
     }
   },
   "docs-benchmark": {
     "gif": {
-      "bytes": 143303,
+      "bytes": 146311,
       "file": "docs-benchmark.gif",
-      "sha256": "2e22241b6df067fe3828af7f83a6f8ce4c19f95f433be9ae380ae5c93b143c91"
+      "sha256": "50280dbe785cdb2413e8918d867495acb695b8756adb0447accc9fe3f7fcf63b"
     },
-    "inputs_sha256": "6599f1571a02d817f9dc6541c0073c34208e2dc8035b73007c974ac68af7356a",
+    "inputs_sha256": "490b456f0b56b8941a235c8e46edeb4bb8c71f25de5218760def094ceec20fd3",
     "png": {
-      "bytes": 152226,
+      "bytes": 167249,
       "file": "docs-benchmark.png",
-      "sha256": "136f0a7aebd49eff468aebd52c2b71e6e5c5ca35144eb6e0c1cbc90114da9d39"
+      "sha256": "0e231d7402f90a3cb2dfdb4188948b8cd5ae109449853e6f2f4cadf031c4a788"
     },
     "twitter": {
-      "bytes": 108930,
+      "bytes": 120972,
       "file": "docs-benchmark.twitter.png",
-      "sha256": "634dacf1f66fb20ab439c210ccc59b175683d83e674d00235bac2c7f50c28c17"
+      "sha256": "441edd017dacd342f537344f23688b7b00c178fbfb7eccc8162dc87b0b89f33d"
     }
   },
   "docs-benchmark-oct": {
     "gif": {
-      "bytes": 145811,
+      "bytes": 138739,
       "file": "docs-benchmark-oct.gif",
-      "sha256": "b0f32e6db1824f7eb6f2aafd002021c6c5653362c54da0681ae1f9e4829028e9"
+      "sha256": "7eb432363e8e98e1fb308bcbed93b733c61e753b323f502b887f787fa2645c5c"
     },
-    "inputs_sha256": "bd35ccd21a6981c0e2c2a8aec4c89cb1939086f2dbab1614f0aab87fde6b6516",
+    "inputs_sha256": "5794c24067c19f82fa5cd0e2ca02aa22bfd95f70ac88c36211ef1a89ae52928b",
     "png": {
-      "bytes": 167663,
+      "bytes": 162714,
       "file": "docs-benchmark-oct.png",
-      "sha256": "6e71c7c2669882baf0208abdd0cb927990c829adf94a423d59b968c0b96195d5"
+      "sha256": "44068f80bac62aa6b97efc73c85cef6965c65abd2e377fb0ad1da088a5eb4776"
     },
     "twitter": {
-      "bytes": 120718,
+      "bytes": 99637,
       "file": "docs-benchmark-oct.twitter.png",
-      "sha256": "2c25a6ebd8e11e0a8bd5eaa8781980e85fc4f017a90def94010aabb2df3eff16"
+      "sha256": "4cb806a9c56b62190cf69b7c6b784d689ea2ca7cbd977471b3da77860ef5172e"
+    }
+  },
+  "docs-context": {
+    "gif": {
+      "bytes": 151835,
+      "file": "docs-context.gif",
+      "sha256": "a372fed7a171b6e0b4a3f035a30094ef02563df4318a5afb7670ea8e1a66e5de"
+    },
+    "inputs_sha256": "a1e5512571cb86c90ef763f91a6664d1c648dfac8283c3ad63c029b937bdc4ec",
+    "png": {
+      "bytes": 171885,
+      "file": "docs-context.png",
+      "sha256": "c41abe5042b3d91cee5612e74dbfb040a2c89ae565207dfaa59218538cb4abf1"
+    },
+    "twitter": {
+      "bytes": 111400,
+      "file": "docs-context.twitter.png",
+      "sha256": "95da15a8e11ec9a776e84348692bce77f07883ef9096117ccde30d80a7dde1cc"
     }
   },
   "docs-contributing": {
     "gif": {
-      "bytes": 132246,
+      "bytes": 117613,
       "file": "docs-contributing.gif",
-      "sha256": "56d4229bd2065eb2660a0d83d00c78128fe9b71153be38d04df0d52c8905da35"
+      "sha256": "58040852fadc0a91799fb0312eaadcf308215867b7803128592660d44b3a7d69"
     },
-    "inputs_sha256": "49ee3c9035fab74aac3e06b6b0c0318c41c5b194f4be28e6fe143754165e2079",
+    "inputs_sha256": "b36268aa25991d14094df0b3bffdefefef03c81d8e87832854a748c7f6cbd17d",
     "png": {
-      "bytes": 157244,
+      "bytes": 132492,
       "file": "docs-contributing.png",
-      "sha256": "4342ee38ee35380717e447d67dd8813ab3202ceb84a08c435ecfe239f5541e00"
+      "sha256": "1c7bc07940b2ac3fd8340245427a15ff021ef646c775b9d125cdd63a8f11129d"
     },
     "twitter": {
-      "bytes": 93967,
+      "bytes": 91312,
       "file": "docs-contributing.twitter.png",
-      "sha256": "48ac1a567f70eb5effe4066e441f17f1f58b032e1461d41f9f8e8c060a7a7a46"
+      "sha256": "b749e4c78c5c1856df61e273802c7e419547481014afa7e5b155801d45053ff7"
     }
   },
   "docs-crate-map": {
     "gif": {
-      "bytes": 131436,
+      "bytes": 131505,
       "file": "docs-crate-map.gif",
-      "sha256": "a125854b5ab01ec899b4506e7ee05b495c8b66ef53b874fe38c6d6813e39bb4f"
+      "sha256": "67d30dff8f6742a27dcb3a1c9b04157d51a1250e9896db13119676e91dcf0e96"
     },
-    "inputs_sha256": "90c2c9aae0716749c815c44e7a9d10a1d95488aa78ec8028176d0b3e3193c6c8",
+    "inputs_sha256": "04252f2237fd5dafacb4e3936da5cd5c66a08300fc92046a2d350b013c3da1e6",
     "png": {
-      "bytes": 151577,
+      "bytes": 141403,
       "file": "docs-crate-map.png",
-      "sha256": "414c0809a74bfef88e250157ada7d3d1cec641f7d11c7ed7b56f23f68e8ea019"
+      "sha256": "dd10cefa7a4cd53d3a41d01f065463fe8caa0934e6030d3233808dbcc6c321a5"
     },
     "twitter": {
-      "bytes": 109921,
+      "bytes": 100369,
       "file": "docs-crate-map.twitter.png",
-      "sha256": "3969abba5277f692e89e3ff62c4183b7aff9c86f298b0604f846083db908e5da"
+      "sha256": "f114d5b8376b72469e363497b7c841fb0cdf68ef24c1a42df115522564a60afd"
+    }
+  },
+  "docs-evidence": {
+    "gif": {
+      "bytes": 154044,
+      "file": "docs-evidence.gif",
+      "sha256": "a2b11ce15becbdb1064142818501d6932caba6c863385141e6caee325603c573"
+    },
+    "inputs_sha256": "d72cf86244da29a7a4a8555462258ee0c5a197adf23010109df4373063c5263d",
+    "png": {
+      "bytes": 177541,
+      "file": "docs-evidence.png",
+      "sha256": "9ea6b545b0d32fde4f91eaf0f2cb474027297bc15ea2f83d27f53761dcfefa34"
+    },
+    "twitter": {
+      "bytes": 119971,
+      "file": "docs-evidence.twitter.png",
+      "sha256": "a9233789dcc8562cf1b9db5be873a7680140b55fe192ff2ef122ce1edc6516e1"
     }
   },
   "docs-exit-codes": {
     "gif": {
-      "bytes": 151527,
+      "bytes": 139237,
       "file": "docs-exit-codes.gif",
-      "sha256": "37e890d059c1e2be7cfe638f5e44ea57eae8dcae0ac1ff0ff0c4c5a4bc18e969"
+      "sha256": "82c5a88033e63f021695417d081d156dbb2ce4042261267f2efb50676c7a3c0a"
     },
-    "inputs_sha256": "16393469f6cb95a89c7433d3a4dd94cecdba158e6e3e531b9d656f05fedfc875",
+    "inputs_sha256": "4fa605232dad23ae38e54c99c37a7ade16f96d1536622d0416374a8d0914ae47",
     "png": {
-      "bytes": 176278,
+      "bytes": 157678,
       "file": "docs-exit-codes.png",
-      "sha256": "105cf8eb97c204e86ae35306ebeecffe53992f0693656aca9d0539c0705b585c"
+      "sha256": "90a9bda6f8f6af45d6ff5d29a10058f964425dcc337c31f13c332846434654c9"
     },
     "twitter": {
-      "bytes": 114171,
+      "bytes": 108597,
       "file": "docs-exit-codes.twitter.png",
-      "sha256": "52e750c89e86cda232bd25bee9deea5c50ea4788f42d74b5456285fd424f1d51"
+      "sha256": "ad04675a6166a5d4b3ca31ab9c52307b5c3c776cb73b8df9796367fc5bfb1cbc"
     }
   },
   "docs-language-coverage": {
     "gif": {
-      "bytes": 144841,
+      "bytes": 168206,
       "file": "docs-language-coverage.gif",
-      "sha256": "bb64334fdf7d5e5d47a0da0dd70c5327645470e5e08685ee305d8fbeba6f7a4b"
+      "sha256": "1efc1a5a5ca01284730b1c7faa9d7b9b92937bbbf9785fe050f2097bde21821c"
     },
-    "inputs_sha256": "7bbca73fb3c9b5c19288311b5319bd355b0d0ad76484cfc5d99d65cd799414fa",
+    "inputs_sha256": "5a6095a88d4bc655a6406d65c612878dbcf1b5c273d42d2fa97c91e5d265e892",
     "png": {
-      "bytes": 170524,
+      "bytes": 188969,
       "file": "docs-language-coverage.png",
-      "sha256": "d4a8bf42f93b1f580a62690d6a043dd3c88189377f9f603948415ffaf422b64d"
+      "sha256": "c2dacc3db2911114fce9115f3162b9ff0ed0e18ac863c22a8686607484c7e1f3"
     },
     "twitter": {
-      "bytes": 106346,
+      "bytes": 119298,
       "file": "docs-language-coverage.twitter.png",
-      "sha256": "ea96db950a5a6e4f53db61af93c52a8e75eff3c8d62f235a4a6bdd23ad05d83b"
+      "sha256": "bb52992975cb2f663c2678d207f86db92c53100452e54754e3e196d238d88187"
     }
   },
   "docs-map-mode": {
     "gif": {
-      "bytes": 151355,
+      "bytes": 126008,
       "file": "docs-map-mode.gif",
-      "sha256": "64d898163d7dd5613c7459a59be30a223716c25cbe4ca8fe20c74708926c13a9"
+      "sha256": "c138833db5f005b66488dacdb71544388eeb4881fd1145c444c84222bdd9ef0a"
     },
-    "inputs_sha256": "45032d27c22f49be6115c02b62b8cb00eaec2d620723dd82349a3e6aadf6f2e3",
+    "inputs_sha256": "57fb588ab158f1bd5a3cf72ed08f8157f79da66a589b55ec6913a5b9142f8db9",
     "png": {
-      "bytes": 177615,
+      "bytes": 145112,
       "file": "docs-map-mode.png",
-      "sha256": "98af80030d4b58e30fa22963850d6c738d909488542304a9603cea525fd2af70"
+      "sha256": "41f9077c9ba449a8fa35f2b06ba029419b967181c23b30728e7a4c794b3459e3"
     },
     "twitter": {
-      "bytes": 118926,
+      "bytes": 81383,
       "file": "docs-map-mode.twitter.png",
-      "sha256": "f79b79c79eee7f500edd2b21d29131e8c5b76103ea50539a2e0d7d0c739636a2"
+      "sha256": "73f86385cbe02088ad7683ff2528ea7d91468f4ed257ab8f658f2f2b40840c88"
     }
   },
   "docs-modalities": {
     "gif": {
-      "bytes": 143270,
+      "bytes": 143268,
       "file": "docs-modalities.gif",
-      "sha256": "80d613b4b4900b5f354a4b98fd1368a66c2eeb9a204c9068404366f0583a66b0"
+      "sha256": "666bd89c2e34d69e1267ceb2a9ed5262d5e80db95389cbdc41af1bd87a4baf8e"
     },
     "inputs_sha256": "e80272e6ed9dc9a22e7886a8a40e6ca66e66d2e0eb009953f5aad97ec0be886f",
     "png": {
-      "bytes": 159718,
+      "bytes": 158167,
       "file": "docs-modalities.png",
-      "sha256": "a17c8b73099d0729bce838dc0e3a52621418064982e307a4aeeca0a6c1e5cc67"
+      "sha256": "7dae293bd2d2d9de1a21621be129f71f6cac2646c130d6763827b8fe8c3dc6ec"
     },
     "twitter": {
-      "bytes": 113433,
+      "bytes": 112253,
       "file": "docs-modalities.twitter.png",
-      "sha256": "7a1847ff6acffd8697cc9f9e4d2eeb58ec28752f4c32041b8f2abe3ea3495487"
+      "sha256": "b892c68888bc49d9f005bb71a64fde05e42ad7854c1955d926d366dfcb693359"
     }
   },
   "docs-plugins": {
     "gif": {
-      "bytes": 122518,
+      "bytes": 121200,
       "file": "docs-plugins.gif",
-      "sha256": "4d62eca59e056b8119d759f9147395d07a33976de88bdde6028971012508c80c"
+      "sha256": "251da67cda2f925de95aded4c159f258347278094a179f857226a1912fa8e060"
     },
-    "inputs_sha256": "192b47f844edae40f92ca4d8161106b5aefb10c905e380009ba57d8328b3eb5b",
+    "inputs_sha256": "e54eb4b48a839c6bec6d046fda66227374a2d5ace66725738d4950730a2a0e25",
     "png": {
-      "bytes": 141568,
+      "bytes": 136342,
       "file": "docs-plugins.png",
-      "sha256": "144f5dc41fd6f76d88354503bc2a7dcf1c099b0b437e9c2ee0a2e2a054592dc0"
+      "sha256": "4a0a438461dbd36063cc72e0ab0153059201fc350cb44e27a1299086c0b78211"
     },
     "twitter": {
-      "bytes": 80278,
+      "bytes": 90400,
       "file": "docs-plugins.twitter.png",
-      "sha256": "5c18d03b892e6ee03bf8f45c7987ae30cd458eda6d089fa6b2b202bac31bcc58"
+      "sha256": "b66808e6fe6e5b28cd641ce20120237ec0cd9d81ce6a548a4d026fb47d42c84c"
     }
   },
   "docs-privacy": {
     "gif": {
-      "bytes": 123250,
+      "bytes": 138379,
       "file": "docs-privacy.gif",
-      "sha256": "1e025bee7063318efd7c16a3481968069d1491e643dcb24f3f78033fc055abd2"
+      "sha256": "c09581add642b07e85f90bf44a84e57b11d9cb4115b12de0d63dcc5ba22a8b3c"
     },
-    "inputs_sha256": "680ce6d2de967c5233e92466061b630f6f1c08cb329d4b27c45196ce403357cc",
+    "inputs_sha256": "148a75a0819d8da8d0db7ba10a88a751c211b02f5426f147d5e4a4a5c4a7c0ca",
     "png": {
-      "bytes": 139744,
+      "bytes": 164439,
       "file": "docs-privacy.png",
-      "sha256": "84934453610f39281d20a5bbfc5ef93c257b02d940caf4d9d7aafebebfe07a83"
+      "sha256": "a7cb4718e35b8d91f4fcd6575c1ccde4d093408c9dd7847b291e87a767624624"
     },
     "twitter": {
-      "bytes": 94466,
+      "bytes": 108775,
       "file": "docs-privacy.twitter.png",
-      "sha256": "2c4455baabb53f3a99090991f193c1a88dbc3b930d35ef774362c47ef4d65213"
+      "sha256": "d5401dd560bde540c5720397fb37abe1e4dd1c99aebff02159a95e265b47c300"
     }
   },
   "docs-readme": {
     "gif": {
-      "bytes": 143719,
+      "bytes": 146203,
       "file": "docs-readme.gif",
-      "sha256": "216750eb33406c4357288e634e3ead4f67bc05a16e2d06b6c66108ac0528a01e"
+      "sha256": "ce3d0fce8f16b18beabb7fcab5a40996250663076c233f6eeae436b0d6c7ff25"
     },
     "inputs_sha256": "5f44ccee6a30949174b7dbc29f49bed38e5da1e8b973c05b3a7cb09ebfb0b654",
     "png": {
-      "bytes": 161773,
+      "bytes": 163232,
       "file": "docs-readme.png",
-      "sha256": "087682c019074215f8cd5647a706fabb7628938c8682fbde7b95de79f64b9773"
+      "sha256": "5af8975b29586146aa93ab7aff0237295ed9b10864145b84bbe8183a3090ce63"
     },
     "twitter": {
-      "bytes": 109636,
+      "bytes": 108714,
       "file": "docs-readme.twitter.png",
-      "sha256": "4d6be661c0e48944bed9ab7b983b07eb49d747ab005ab2a3e3295769e82841e0"
+      "sha256": "0816f401c69d0db5a08e186be9ba74eb73a9345ebbd61e8196ac8e3c9b7514bf"
     }
   },
   "docs-releasing": {
     "gif": {
-      "bytes": 152001,
+      "bytes": 131094,
       "file": "docs-releasing.gif",
-      "sha256": "18245022fbb46ee7351139284117d0d058522a765aecd6ae1f2f368d6eb114cc"
+      "sha256": "864dc0b8ef01e19af7630f643bbffb51c1aab35cc7a24363c833dc48075186ba"
     },
-    "inputs_sha256": "4f6b2f448711f10f1717a6934784f9eca7bd782ccab83cc00b8565f4ebf9f9dd",
+    "inputs_sha256": "d61a6977ead5b4aeb6c412f0a355648613498a1511062d4d49dba6665d55583a",
     "png": {
-      "bytes": 178444,
+      "bytes": 143600,
       "file": "docs-releasing.png",
-      "sha256": "d7ffbbc39b5eae5225f7e611ace59c4ca4994266af6dafe6af541a64c1ae17fb"
+      "sha256": "325276dfa9003b030dc8b43445596bc546f7b9b2cc86dce48cf6b6d4323e363f"
     },
     "twitter": {
-      "bytes": 117346,
+      "bytes": 92951,
       "file": "docs-releasing.twitter.png",
-      "sha256": "3110a09063dfe9f3883c96c489b003a8bdc51aefda3baccf163c148ac50d48ac"
+      "sha256": "1edc5aa950365ea7b35b889d9d0b0f2aeffb90d74c2746988b869b677d538f05"
     }
   },
   "docs-spec": {
     "gif": {
-      "bytes": 121297,
+      "bytes": 148265,
       "file": "docs-spec.gif",
-      "sha256": "b58bea6d8b8504e6019e7cae38bd0dba304ee53f99364e4b0e44e5c5e1aa38a9"
+      "sha256": "7bf7c7d1090a5c0590b98ce9fb0da6d43ddc8ce5d21a59eed38da283e6cd3241"
     },
-    "inputs_sha256": "7dc72acd27f85d907e3b61199c5c5e2bcdd513172389dec15986f9362b2ed41e",
+    "inputs_sha256": "a66f31c1fb36ed76c8c26c021e2ded992ec28be7263398b686fc1b3f99b7dd3a",
     "png": {
-      "bytes": 132294,
+      "bytes": 172659,
       "file": "docs-spec.png",
-      "sha256": "a0287fcc59ac25ba21e75ef944f48941e12c1de9c9bc6896b2fc4210531c5c43"
+      "sha256": "5e0546f6d5603e374ced2f75789b56a6080e1e799eaa140641e44802d99eb96a"
     },
     "twitter": {
-      "bytes": 95273,
+      "bytes": 105481,
       "file": "docs-spec.twitter.png",
-      "sha256": "077c61ff65198988a39e94455d23055ddd70cd044a05f9d23deb51698cc232c9"
+      "sha256": "c93458a607ae1d01c1d54a4b76779fdce46339cdf05703dc5d3afe0c882637e2"
     }
   },
   "docs-stability": {
     "gif": {
-      "bytes": 145154,
+      "bytes": 161179,
       "file": "docs-stability.gif",
-      "sha256": "270fc3c0eee71bc2d49ca5ac948b0519cb9c7c6bd2a5d59771f8d8634b3e14fb"
+      "sha256": "adef3775f2eb4b21119f280ab94c6b28d614169a9b379fd56dbb2de753ff7343"
     },
-    "inputs_sha256": "c49d885880a57fd313f288466c822ce1cf4bf9627153aeacc23f385ee1668322",
+    "inputs_sha256": "b5a69d265bb1b715753c7c0da958a12fbf2cc234fa09135e5972a8c8568919f4",
     "png": {
-      "bytes": 168034,
+      "bytes": 182600,
       "file": "docs-stability.png",
-      "sha256": "0137b57d0c6c56104878f0d9e9ea5b54f0dec609ef45feb415a2e5c75b6a9682"
+      "sha256": "de698e478a54755c6c026efdba747afd5274f8210c2ff7d11406873f915bca32"
     },
     "twitter": {
-      "bytes": 112993,
+      "bytes": 121953,
       "file": "docs-stability.twitter.png",
-      "sha256": "0073a2ba9035fe269d7a791a022a5177a922d26c71a27fc30ae8075b40619cdc"
+      "sha256": "6b3e7f15973d3c5cdc3ea785770af1af945a4aadf7f4f04ac83569c7275ddd39"
     }
   },
   "docs-start": {
     "gif": {
-      "bytes": 167529,
+      "bytes": 168422,
       "file": "docs-start.gif",
-      "sha256": "2ff692bcc05d516032c43891b1e4dae44d658a6a6980cb3811ed9c8e1fd6f38e"
+      "sha256": "151834d48516343421a9dce040e6d74374d3d6a5d1b86452f8824c7449dc1a63"
     },
     "inputs_sha256": "c77dca79af479e913aff1eb59005161e0875e4f01cda15424224df3553b2e13a",
     "png": {
-      "bytes": 185583,
+      "bytes": 183344,
       "file": "docs-start.png",
-      "sha256": "95a3631f8ff7d120c9d9a3f2acbccb66533dd91ec0fe371aaea83f323a506064"
+      "sha256": "717de66b1c244d0190fcd94b8dd1bc94da6445d4e3d2073332753f74a76ba45d"
     },
     "twitter": {
-      "bytes": 125187,
+      "bytes": 123681,
       "file": "docs-start.twitter.png",
-      "sha256": "a7c8ddba5dbf2572227ccc632c0d369aee0fafe713ad4ac7132546c3c97c566c"
+      "sha256": "f48b9d34a8b22cf4f89f530d5f774ed56f0f813229b7a918049d4c1f74ba065f"
     }
   },
   "docs-templates-contract": {
     "gif": {
-      "bytes": 138235,
+      "bytes": 136952,
       "file": "docs-templates-contract.gif",
-      "sha256": "78980d79a63b421d15d0cccc236282d21922c42965968e39c859d859c604c1ba"
+      "sha256": "9b478d4c3c1fe245935171bf7e0470b8a50989d876700363cc2ea4b910704ddb"
     },
-    "inputs_sha256": "c534c68d7e8d9783d7560e1f7907283ae89d8deacf20d51aff9b88a78f3a43a7",
+    "inputs_sha256": "d2a7bf53a09e94c85b50721dffb4c6f536442a33a7d2666def8c905adbd0b102",
     "png": {
-      "bytes": 165743,
+      "bytes": 154827,
       "file": "docs-templates-contract.png",
-      "sha256": "cbf8ce6a59e2c9f0bec38e6e0ede71bba6f90843a1fa3f893347aeaed07d570d"
+      "sha256": "098985de7a6cdc237c2f20dd94fce6a5149292d192e0859559f088bac04bba01"
     },
     "twitter": {
-      "bytes": 110062,
+      "bytes": 113628,
       "file": "docs-templates-contract.twitter.png",
-      "sha256": "526e9e6146cd229d51609516177e33e6ca2927e9a7599f3132a351f2f74e8d8e"
+      "sha256": "013d512f783d29082fc6adc2be4da6a7bd88d6a8deb4cfcd0b00e54c915029d0"
     }
   },
   "docs-templating": {
     "gif": {
-      "bytes": 174890,
+      "bytes": 158815,
       "file": "docs-templating.gif",
-      "sha256": "2c4241d57675816d30636707c518bf3e468aae2c1e769aae741b0e0c45628743"
+      "sha256": "f0495469339009d1ea6859ef860e50edc84b47ffa489d778cc25996987dbb945"
     },
-    "inputs_sha256": "9a090497130f752ac971118817fc5436dc9e9f047480cedbcead6882d688c790",
+    "inputs_sha256": "06a6cc93921e1971657717b5ca0b3a67a81fd9c9b3adedcb8d9ccb7cec370026",
     "png": {
-      "bytes": 195848,
+      "bytes": 183334,
       "file": "docs-templating.png",
-      "sha256": "19657d85f30931e804099538ca908d69fbfdb062dd59fb02082cfc191eb9c790"
+      "sha256": "3fe5062f01a690f9b89c5ba82130ea674c9e01fc19b90bc582b5e5985cbaf9e1"
     },
     "twitter": {
-      "bytes": 125956,
+      "bytes": 122735,
       "file": "docs-templating.twitter.png",
-      "sha256": "f331dcaacab7f4ca7dfe21fad51349e1e620e6d96bdd3dbb144ed110349503f2"
+      "sha256": "3e79929d085ebdcc0a314197d2ee1bfdf39b2bda66e167388eddcaab21f32768"
     }
   },
   "docs-why": {
     "gif": {
-      "bytes": 154973,
+      "bytes": 153875,
       "file": "docs-why.gif",
-      "sha256": "76472f058699e41357964d983b640ce45d870ca7a23187f2a0b1eac341a98175"
+      "sha256": "556322e412e846a0a9f49081d45f9acebf3b5389c61206711dc6d948863c92a8"
     },
     "inputs_sha256": "8901db9951106c4590c7f4f8bf52140d97f445020dacd582cd647f3573359fc5",
     "png": {
-      "bytes": 179582,
+      "bytes": 177243,
       "file": "docs-why.png",
-      "sha256": "256de3d7e5ef5d244801d479bd71ecfc52d41c60e86962fa6e81fc94b2342d6f"
+      "sha256": "8c0c0cda301e236510b5b880ce851a8683e89abd5d90160069602f37cc516470"
     },
     "twitter": {
-      "bytes": 113825,
+      "bytes": 113184,
       "file": "docs-why.twitter.png",
-      "sha256": "b7f9a298e32ed353d2b52eb773fc8b6c58232e1a1f890699f4cb65a04d25a0d6"
+      "sha256": "2b71f252e7881ac11e7b08663e10e93ccd135bd7c6fe7116a1434ce4036547b8"
     }
   },
   "examples": {
     "gif": {
-      "bytes": 154017,
+      "bytes": 149239,
       "file": "examples.gif",
-      "sha256": "d2dca4c0b06aa1da7d0c3f90f5cb3dea1a50f0aa7fa1721cebeaafb6d1c00328"
+      "sha256": "759faa811211cf0f99ff183ef129bd973ea0eeb6fa5fed92980e8303381bf177"
     },
-    "inputs_sha256": "f95c43f1075476b7be7f255a9d4f21448e4d05c41a0556f679e165b355e9dc3d",
+    "inputs_sha256": "b83cff1fdfca0101887de111b421e96a68c7c6615d08de0c39c49a007fd0cb71",
     "png": {
-      "bytes": 177143,
+      "bytes": 170974,
       "file": "examples.png",
-      "sha256": "1faa49fbcd2a0040f8995278402754c7e4165b8c24df58214dd4e6c0fafe26ee"
+      "sha256": "86c2851c6edfc8f0277e9ee50a2e3422415d5c767c3bdc66f04abb0b44c0c791"
     },
     "twitter": {
-      "bytes": 107775,
+      "bytes": 120507,
       "file": "examples.twitter.png",
-      "sha256": "df386d2dd9a449d10d9a5beef31ef2a691c97b0300a685ce101eefbbab8225a6"
+      "sha256": "abc55ef0f1705831aaa19fdd39ee7cea4a53cdc37e4743e5332b26e0df551124"
     }
   },
   "for-ai-evaluators": {
     "gif": {
-      "bytes": 146819,
+      "bytes": 145081,
       "file": "for-ai-evaluators.gif",
-      "sha256": "5cfc3c84721bad3f39557e588dff2d33ce0db62244bc6fd5fe5c3450c5b45ec2"
+      "sha256": "673ec509db7ed1b794de2cf9ed98bb3a2c024cda82d42680d7cee43649dccaf3"
     },
     "inputs_sha256": "256c961aff761e16606fa7d705590f92da4e12066fa9d9801416927f06561c13",
     "png": {
-      "bytes": 163679,
+      "bytes": 162442,
       "file": "for-ai-evaluators.png",
-      "sha256": "d3ae8bcbe3306e795e778b3a09c408061dafcd24f0fb581ea8cabf85709d50d8"
+      "sha256": "cf605247b59616d49a22a0880a8bf05a6501f907722803dbfd344bc858492299"
     },
     "twitter": {
-      "bytes": 118108,
+      "bytes": 115662,
       "file": "for-ai-evaluators.twitter.png",
-      "sha256": "3601d34a79abf5176c63b87cbf713db5876392e2b92ea69939f7d8166c6c6ec3"
+      "sha256": "2f554687afb353e5ca42748cdac6f79f97d4256c62c30a8490c7da8beef347cc"
     }
   },
   "home": {
     "gif": {
-      "bytes": 173012,
+      "bytes": 173422,
       "file": "home.gif",
-      "sha256": "d9129e3c996cdb417bfc5926a25a032a7c2008b7eaf5681f6f93a049bce0717a"
+      "sha256": "6cf30cdc2be6367053dbdeadd85de2266b95f6754d8175abb108cd708f76997e"
     },
-    "inputs_sha256": "fef72d39dfe4d017325fca744aa06dcf6364a6f392f8bb9f926f70344f610c3e",
+    "inputs_sha256": "2ef60b92ecd7c836b495252e06424b3539ce074510da4922bf740bc364d5c5f6",
     "png": {
-      "bytes": 194660,
+      "bytes": 193607,
       "file": "home.png",
-      "sha256": "1f598dc62f4600360bdd46fff25cbdd6bb7fc0c87856917b1daa5ffa19d7f0c2"
+      "sha256": "1c5a4974a57729ad8fd8e66e86d62157799f72e557921be2fd1f2981d8b2dff9"
     },
     "twitter": {
-      "bytes": 132717,
+      "bytes": 126818,
       "file": "home.twitter.png",
-      "sha256": "73086f6a06eca0337c4f2a0d82d3a232f81adc227ac98eaa58417bb977088e5d"
+      "sha256": "e47d7ce582e1482cf269913acd9d86ee6866c4861898b4589f3d8a27884a0796"
     }
   },
   "how-it-works": {
     "gif": {
-      "bytes": 137554,
+      "bytes": 152019,
       "file": "how-it-works.gif",
-      "sha256": "aef4a5e43f4f30f6bbaf8fbc615a0de79a32f1838421d66a6ccb3537d10f6ccd"
+      "sha256": "d631acd4146c98d000fae356566ba810ea44ea1b415881a0cda715a8f3b4d087"
     },
-    "inputs_sha256": "bf58da1b5cd081c3ca3aa34178bb9314f092128762b5bc0e4db77d5e764d61f1",
+    "inputs_sha256": "d2dfd05d6f1883b8587cc1fdbcc904bfb20c43689bb5435ba4b41b6d4fcdaa6e",
     "png": {
-      "bytes": 160461,
+      "bytes": 171086,
       "file": "how-it-works.png",
-      "sha256": "8fbaea84ea5f50716c9b0f28070be5e7d739f0778531a2528e3a9d60a9a03890"
+      "sha256": "edd235c92adeb01a84cf34ed4a0e29ffd2930bed864e2e649caa96b95d66eac1"
     },
     "twitter": {
-      "bytes": 106053,
+      "bytes": 121964,
       "file": "how-it-works.twitter.png",
-      "sha256": "42acd350fa26c6c702af39edb7f293afd8aa35054fedccc67d5aeae5c2347c91"
+      "sha256": "2413a8e8933a93a9289e0058768d783fac7f6b8164c442897623e78b458f564b"
     }
   },
   "languages": {
     "gif": {
-      "bytes": 116874,
+      "bytes": 141098,
       "file": "languages.gif",
-      "sha256": "9d8d7627ab5eee6df02fa0eecc03ca9e34cffde87152c818c76d7f473879195c"
+      "sha256": "2c7476c0bc8519c7d9e212a373d1588840f07d08d48a47dd78999e1e94e5123c"
     },
-    "inputs_sha256": "72270fca7d8ae9c816b34c4390f2d687e31a48a6a2d5aa8ca3ecb642c7b04012",
+    "inputs_sha256": "a679fa3b8a8c56c8cbc8442846b80b1fde6b9369df1627eecc186593480e8362",
     "png": {
-      "bytes": 133006,
+      "bytes": 164286,
       "file": "languages.png",
-      "sha256": "0141b0c6fec175c1c8e640aaf83d7fcce07e0f037348ed759280fe1df5ed4231"
+      "sha256": "932dea64b25d5e845524a0c320fda5449495f63e5a653270bae27852616c27ea"
     },
     "twitter": {
-      "bytes": 93494,
+      "bytes": 109146,
       "file": "languages.twitter.png",
-      "sha256": "3046962aa5eaf43e0ed83ed10da3dd20bf287f903df65cb80b609832a25a948d"
+      "sha256": "a63fffc0e6b29a1236f575d3b1bd4e7619b7a80ab9ac8a4e9643305115904cb5"
     }
   },
   "maintenance": {
     "gif": {
-      "bytes": 136324,
+      "bytes": 142049,
       "file": "maintenance.gif",
-      "sha256": "9ed13d056f00b1a0b7e2dde528129bd0edc8b6d301e8a4f38d094b6433b64a07"
+      "sha256": "a3f1ff9775998e7503c5f015e5b0a95426562ee4149747812eda553323102fac"
     },
-    "inputs_sha256": "a8834a57370d0d54f3e483db69456855e63530552018bbff9d0cb07bc110ff99",
+    "inputs_sha256": "be023c7b05d65a19fed76782bc985f2aa93aca487c56d4c64b94822ace5db93a",
     "png": {
-      "bytes": 155485,
+      "bytes": 156414,
       "file": "maintenance.png",
-      "sha256": "69da8ab9a62ffc612b246dd6599b5540c7f989ec323258254af6ff1475708338"
+      "sha256": "ea8cbe3d7ae0d0ec0a10bdee3a2e65b729c570546ee7fac5c6d0ef5a155244d6"
     },
     "twitter": {
-      "bytes": 103075,
+      "bytes": 100380,
       "file": "maintenance.twitter.png",
-      "sha256": "82e1f4081fa4805cc3dd605bf16c3bf4b8128cad11c46f5a35167da332be946d"
+      "sha256": "0d22776b4e1896d3f47634feeb3606365ba49f20e7ac89581d05105c14a7d4a9"
     }
   },
   "news": {
     "gif": {
-      "bytes": 134983,
+      "bytes": 131094,
       "file": "news.gif",
-      "sha256": "42875a6769e696f8461d538e60ba55cdab7ff2eb9bb2065771fe5c0a99c81010"
+      "sha256": "54703a46a1cf1df91cce225a7c23d3b2087578ee6c2725d1f94b727f5fcadf0a"
     },
-    "inputs_sha256": "578fc97bbd2fc3b76055ef493768013db50cc6824deef300bb32d469aa61b4cc",
+    "inputs_sha256": "ce9e68695e6420574ae688666e8df918ea35d5d8867697b77fb04fe8f17637a4",
     "png": {
-      "bytes": 148126,
+      "bytes": 154842,
       "file": "news.png",
-      "sha256": "0bcc354f076e48c78aa66f37d093af0beb87a2e0450f860d9e3d0cd3e7dc296e"
+      "sha256": "cda05a11b71296123819055c3205f7434ea78e6c4e659ebb815f7ecef6ad1926"
     },
     "twitter": {
-      "bytes": 104306,
+      "bytes": 107047,
       "file": "news.twitter.png",
-      "sha256": "10c0c2b9f099294ff32cb7b624f4918af207a4432c0958679a7fdb3d933ac588"
+      "sha256": "2926c3e8627927124fc9e7b46385a512b6de5e7a3dde9b2ac5f8ec74e9beaa74"
     }
   },
   "news-dctx-1-1": {
     "gif": {
-      "bytes": 162853,
+      "bytes": 163736,
       "file": "news-dctx-1-1.gif",
-      "sha256": "0a1e3b9cf53da32a780e0d2d314e2bf5e4d99b7761fa86207f6daadab23628f8"
+      "sha256": "7191cef11dcf156cb438effd2d27d2cc548634ed974c56a07df81ec5243ca660"
     },
-    "inputs_sha256": "23e16381621e37aad18c77c96ceee9cad99865950c6815a5e378f678c3114539",
+    "inputs_sha256": "bf81380777992dae499cb83bc359d797d4bd82511d9f9a8c002c0ea1fee41889",
     "png": {
-      "bytes": 182817,
+      "bytes": 180451,
       "file": "news-dctx-1-1.png",
-      "sha256": "aea73ca2b5fd4745bbfaf768c0b520d4aaf1e26f27af5eafda671252ef6a8f09"
+      "sha256": "179d42ede1ecf3d6e342ba682e91d0463e4a5cbfd0b1665af9e93d03d47026cd"
     },
     "twitter": {
-      "bytes": 116970,
+      "bytes": 116613,
       "file": "news-dctx-1-1.twitter.png",
-      "sha256": "4cffad522d857c8363b4d2cf8611781c01825315ce7c1c77bec127ae828e94d1"
+      "sha256": "ba403091ce581692cab73b5fba0d156c17861a388144173fdcef9f69a5d271fc"
     }
   },
   "news-desktop-free-forever": {
     "gif": {
-      "bytes": 141475,
+      "bytes": 138997,
       "file": "news-desktop-free-forever.gif",
-      "sha256": "7206967f8dfc50601a4fdb0f5e28e91307d841d994b20f7eda1f50e18a9be675"
+      "sha256": "0321250263996f77986a18db5f054d1a2d490d1c12ccd9e336b03d43e65f99b1"
     },
-    "inputs_sha256": "f3c2e7c3820aaab651542543c282aa126e8970ac18ee491682828e6607782fdb",
+    "inputs_sha256": "a3ba6340e924a07d4cf79ac20806ed3f7130f1d0afb08ed30c976ca933bacca9",
     "png": {
-      "bytes": 167748,
+      "bytes": 156518,
       "file": "news-desktop-free-forever.png",
-      "sha256": "e092d87e5a409117cc0a849cf119905303a96f2814cb16c8f038b8df022f4313"
+      "sha256": "868f7e2db2c4f082314bbfa298a4b397b8a42c30bef2b76eec20e692300c4f52"
     },
     "twitter": {
-      "bytes": 117503,
+      "bytes": 91420,
       "file": "news-desktop-free-forever.twitter.png",
-      "sha256": "7f713eb2e8d7d658440bca8ebf77bb1241d9748cc31593b51dd0ad30456214a5"
+      "sha256": "911c2d16c4cb2a48d403f5cb21eb5f4ac47af3da697d7d7a6a99781736aa48a0"
     }
   },
   "news-specification-and-benchmark": {
     "gif": {
-      "bytes": 163213,
+      "bytes": 148876,
       "file": "news-specification-and-benchmark.gif",
-      "sha256": "baa4eae9f4133ac77ac5df57c534fc8deb03bf08ac00937864971b1ddda5d3f0"
+      "sha256": "3f5fc26add1407f4885404f27e7b23d27055a16f8f11c9a6d2831933c66306c9"
     },
-    "inputs_sha256": "7080364a1fd2013c232e2a119204133142f546f9300ead13dc0d66869896f3e9",
+    "inputs_sha256": "9fc9ad8cd5819d3e06fafd8be4c75a1fc5c28a64b8d96bec1f82b8679c1ad71a",
     "png": {
-      "bytes": 181942,
+      "bytes": 162042,
       "file": "news-specification-and-benchmark.png",
-      "sha256": "209eaf2e56f6a148b302ad6b0da9dd423cf33064dc68e89aed5fcc67cbeeef61"
+      "sha256": "7b6fe484cbf2b97a642296670b95bd7259c4348c344111b2c6853a852f963bbb"
     },
     "twitter": {
-      "bytes": 118777,
+      "bytes": 109541,
       "file": "news-specification-and-benchmark.twitter.png",
-      "sha256": "decd5d2069ca75c7462eaca9cf4e22fb470b993f8b100366535a0311bc15368e"
+      "sha256": "455a83b2a9ba783d5b71be6519f85d4f69762a7bb2215a16fdaec4608f28c77f"
     }
   },
   "playground": {
     "gif": {
-      "bytes": 147542,
+      "bytes": 168232,
       "file": "playground.gif",
-      "sha256": "fe888c4f80dfcabbca517c5b4bcbb795af1fd688ebac2fb61694b9871d6dcf5d"
+      "sha256": "bf2999cea741c42de3ca24c9593c8b2ac9d2e4b7184bb614387bfa93599550c8"
     },
-    "inputs_sha256": "7b9915630c8134bf9634b7cbd50c4a4d631ff820707c2e95c19d54b47db9c467",
+    "inputs_sha256": "71955af20ff35037fc0e907ac06ec16839326a6dfaeee2cce52f1704d5f62564",
     "png": {
-      "bytes": 172313,
+      "bytes": 189990,
       "file": "playground.png",
-      "sha256": "8bc28a9c713050033c4f86befb4aed35b175ae3bed69bb432060e81cb8667db7"
+      "sha256": "01c2e1f7b48206c979fad51bec6d357806fc482863dccbe5cedac5b649ff1a88"
     },
     "twitter": {
-      "bytes": 119628,
+      "bytes": 122350,
       "file": "playground.twitter.png",
-      "sha256": "1ca4644a01abca59556037754ea90b94b5b6935db4a46bc461f9fda4455c06ff"
+      "sha256": "001b808871309a8cc0d5f608f6fded5c17cf20c477bb65b2885338984e535011"
     }
   },
   "playground-offline": {
     "gif": {
-      "bytes": 148150,
+      "bytes": 181955,
       "file": "playground-offline.gif",
-      "sha256": "a6fb72d2d40895568922663d84ea4af0ef6e57e6da5e098bb5e5d225a5ff20a5"
+      "sha256": "491ce140b8345d557cd2cffe0400a3015614b708865cfde93d1d63821c6006b4"
     },
-    "inputs_sha256": "bff316bfef2c19e991806039ca1dd50dd42c2dd870c0f9c05bc7102adba2c2b7",
+    "inputs_sha256": "e1c60a3d60e81c650de1b84c7a6abce7cc0e66020bf949579ad585a7cb0b4c4b",
     "png": {
-      "bytes": 168954,
+      "bytes": 199626,
       "file": "playground-offline.png",
-      "sha256": "e610af7c17b2ce576a5a50148b5a11b197b56d712c0fe6e4e9f7e6f0aa228934"
+      "sha256": "f38518537f355c2ab43d176cc96ac970af8f59f163db042e368a84cdd9f7e1cc"
     },
     "twitter": {
-      "bytes": 114469,
+      "bytes": 110300,
       "file": "playground-offline.twitter.png",
-      "sha256": "29e13f7800a5cf1a293fa7461faf929ddcb130f4998a2aa4120708fdcf8119e5"
+      "sha256": "ccdef4a22b998813bd1400bed2dbb2b6e8e2ca0fbd00735d0403df18a8f954bb"
     }
   },
   "search": {
     "gif": {
-      "bytes": 125220,
+      "bytes": 115279,
       "file": "search.gif",
-      "sha256": "e579a19955f7e71e8dccd1402035296296f909570a8788626e92921abd3b4d7c"
+      "sha256": "29c2a33ec9bdd8d7198dd41947f16cb169343080dfa19f859cfd95c38dba3ade"
     },
-    "inputs_sha256": "67ea856d20ab9fd5a8afa5d20547c565a2399c831b89a326cdc3c0c1e48173fa",
+    "inputs_sha256": "db686335075ff660334e49bc8dd92c74f210107549f58dd00bacba90fb70d705",
     "png": {
-      "bytes": 140776,
+      "bytes": 130539,
       "file": "search.png",
-      "sha256": "f5cfe3065cb7ff08fe3a81b79255b11baab1a50ff17dd25733af137ec4653e5d"
+      "sha256": "abf6dd53b67bd8ca59c1bcbcfedcc73ef31f6ce08a9b081ffd7851dda6b05c65"
     },
     "twitter": {
-      "bytes": 87093,
+      "bytes": 99161,
       "file": "search.twitter.png",
-      "sha256": "a4f33a886f8781d37313410571f6c795f9ffe92fa4579af93eeaed9cd6f05fef"
+      "sha256": "8fa4b0043377abc8f2acc4c984640a53038a8fe73744ec7b9f28694a20e435f3"
     }
   },
   "security": {
     "gif": {
-      "bytes": 131879,
+      "bytes": 125876,
       "file": "security.gif",
-      "sha256": "fc147d813054afbc391e1abcfea990d5f1915ee6837f14772052880d5ff2fd81"
+      "sha256": "89e61dae3f8ecc27492efcb965c6dacc18ffbe1afc0dc0924436425508bd6b22"
     },
-    "inputs_sha256": "b2d3e393af25ba3199a779d7cdb43144d8c3583dd45eea43579568d8492af672",
+    "inputs_sha256": "f4a222558cabb966ce1eefb052541ec32305f72367a99030fc6103be7a6807ea",
     "png": {
-      "bytes": 150122,
+      "bytes": 145347,
       "file": "security.png",
-      "sha256": "371ba9dfd829dc89a67ac6959b6815c5b76514487e6c8c9545f5ae602673c1d2"
+      "sha256": "baf5607b6a171737dff478cf835383aab8694db45d70b591c4fbf5b64bca23da"
     },
     "twitter": {
-      "bytes": 84735,
+      "bytes": 95740,
       "file": "security.twitter.png",
-      "sha256": "a7f34dc12a4fa36c1428c26fd1bdca242d01be25e8c39cd27e7da5f34eb63e0b"
+      "sha256": "77d5010efbf1131e89b17ea63b7b1e6d2ade172d4aa1aa41e03c88b03e857047"
     }
   },
   "start": {
     "gif": {
-      "bytes": 147705,
+      "bytes": 146336,
       "file": "start.gif",
-      "sha256": "27afb5e53e335f72eaac27a911d7dc8b99022c4ca222bfb34086b8748048922b"
+      "sha256": "b2811ca38bca96380a7b5ed077be28c6e1f6045c1107d295c3bb6e6331d409c6"
     },
     "inputs_sha256": "10e2341b612705d3204da38a9f6f6c15a4b32d05a749c179c45b8746a1e6a16d",
     "png": {
-      "bytes": 166609,
+      "bytes": 165231,
       "file": "start.png",
-      "sha256": "b7b4bd83b6a3781afbe20e0be23c63b356533b14bdf58589ab21db44cce93cb7"
+      "sha256": "3d833f439962fb44351a7d3230e47e58e9f75dd64a1950d1ef8b7cde8b7a6be2"
     },
     "twitter": {
-      "bytes": 112897,
+      "bytes": 111272,
       "file": "start.twitter.png",
-      "sha256": "0685b7aecfb3e2ffc4080bad00f18d61af84b259938ea7d3c22c810da0533f1b"
+      "sha256": "4e3e8b839865da3cf5027d86e0f3b0a5c7a22bb8aebe07c696feec80b9edc844"
     }
   },
   "start-giant-folder": {
     "gif": {
-      "bytes": 140900,
+      "bytes": 141777,
       "file": "start-giant-folder.gif",
-      "sha256": "a92867eff2f0757f60317379e3f5d82cf376b27b281a6160eccc977d98816fed"
+      "sha256": "a903c4c9b8190b404507cb4d65154ee0737062f433ce3aaee55194f7db08b59c"
     },
     "inputs_sha256": "5166af2ada26ae1b7fd92af270d74ac3be7e4649633ccebd0b30b7bf21db4277",
     "png": {
-      "bytes": 159555,
+      "bytes": 159278,
       "file": "start-giant-folder.png",
-      "sha256": "cf649af455beaa76cb0dca294fb9fb3e54b498a3e884652f6592be660c26a898"
+      "sha256": "cc06ee0eeb5a6138e2f6a3c26fcabdc9d1cece1e850c2aca783068afc5be0b4d"
     },
     "twitter": {
-      "bytes": 110378,
+      "bytes": 109303,
       "file": "start-giant-folder.twitter.png",
-      "sha256": "a485a677b46c9c6e95225e55cf42fd5af027fa495d2b9a2f5bfcda22ff2c44c4"
+      "sha256": "1584b47fe00c554e123d81109ef84c7df6f32f234f447d45a2457753afd6c88d"
     }
   },
   "start-library": {
     "gif": {
-      "bytes": 153342,
+      "bytes": 153811,
       "file": "start-library.gif",
-      "sha256": "c4082b7dce522da20614993be296250343095d1b81a478a025d77120d45ca468"
+      "sha256": "38d4658bd8f7595cb1d903025a982e38e8b031b26ce5f1d1d9030144c00484e6"
     },
     "inputs_sha256": "bc44654f048e8c98437ef05879a96514b3485d4443b3b33cd2f4c6a6c08469df",
     "png": {
-      "bytes": 177144,
+      "bytes": 177278,
       "file": "start-library.png",
-      "sha256": "9917f10508a57b9b743965443315c4c85aa6f9addd212d69e7e6bf1742d7fdc5"
+      "sha256": "4d990a68c1ed69fdf2fa50351cc5b728a3944759fc46a6fccecb6ab029c83000"
     },
     "twitter": {
-      "bytes": 111843,
+      "bytes": 110995,
       "file": "start-library.twitter.png",
-      "sha256": "8c94298a083ec14ee74cdba71b7c8e3517976c29d57faee36c85e6c1b3dca9e4"
+      "sha256": "42357b2ef5a8864e88d745a48a99c422257520a672897452a883f40148f4f32a"
     }
   },
   "start-many-projects": {
     "gif": {
-      "bytes": 160584,
+      "bytes": 159079,
       "file": "start-many-projects.gif",
-      "sha256": "242ca579470239fd274944ae269f1969550cac8c4c85d7b1f30c0c6cdbfde412"
+      "sha256": "abbb63901a00071b4c32980e540eb2a2efc8ac71aa7a24a037faa878464f3cd3"
     },
     "inputs_sha256": "72bae97a08b956932902f6d5d712a85f50fcfc01728beeca52f56ca1206666f4",
     "png": {
-      "bytes": 183789,
+      "bytes": 182283,
       "file": "start-many-projects.png",
-      "sha256": "4f447ef5b824f81f487a451342aa0ef2ec11ab07c29c9628e8d1b13cc2603e7a"
+      "sha256": "9294459e19ca031e6294cebd99fb099fe30d206339d15841bb05681b5d72095e"
     },
     "twitter": {
-      "bytes": 120463,
+      "bytes": 120078,
       "file": "start-many-projects.twitter.png",
-      "sha256": "f4688400ebd0f093c4e84e2e199b91e18106f6304f6b9588b37e82eb1f065731"
+      "sha256": "5da570b0c0ef6db81eaa8dec04e77f7824f6610b8f709842ea18d170e82b91f7"
     }
   },
   "start-team": {
     "gif": {
-      "bytes": 156322,
+      "bytes": 158920,
       "file": "start-team.gif",
-      "sha256": "2a4e0dfe37b737937c194fb0a6c228597e64cff30b25c0ccc40ac57092a058b0"
+      "sha256": "dcfdef9f0e9b8366cbd50a634ea3a3d6083036fd4cb025cdc39a0b1464675e67"
     },
     "inputs_sha256": "1678e46aa6dc368513161c3ed22180c9c14728ee188976c0aa7a72042a769a04",
     "png": {
-      "bytes": 171869,
+      "bytes": 173478,
       "file": "start-team.png",
-      "sha256": "b14ed50793a9e42306fa1d5eee0b3b18b1f350513964a5f7f58c7dba2d35c456"
+      "sha256": "684f7958ca2d0119f77454aa9d984100ea505ed8d5e58a782feb981080075de8"
     },
     "twitter": {
-      "bytes": 110050,
+      "bytes": 108962,
       "file": "start-team.twitter.png",
-      "sha256": "400f9b1979bb5c1fec900817f01515c22a4791e271cb2c9c985d8f23fac75d03"
+      "sha256": "5438f6c0d9dcb51e13bdcb63c203f2bdd85bc171a4d0eeb715f7c0f4e4f501fc"
     }
   },
   "templates": {
     "gif": {
-      "bytes": 142227,
+      "bytes": 142039,
       "file": "templates.gif",
-      "sha256": "2647b3976eb20c4eb8ebe9f0334bd9b7f7f7666a334e2ff813f1677f52438523"
+      "sha256": "cd0655583ec8f4e66f1723348693cc0b154012f6e1ae77fc22d6cc24d0766fbe"
     },
-    "inputs_sha256": "2643dcbf170966d66f54a7a15768998629dc83b64f392f0c9dc40441e6b7f7b1",
+    "inputs_sha256": "783ac2b3ac314fccdaab1c855ea2f611ec8920b5f000a16f73386a82743d2e00",
     "png": {
-      "bytes": 166079,
+      "bytes": 161721,
       "file": "templates.png",
-      "sha256": "e125b34e4f0ae027c161705203db24b796169786f6f8b7e68731e275fa701ba8"
+      "sha256": "2fcac40615ee1b846966649d30a6c37c651dcaddd5d3060ba45be0ba7eb8fe00"
     },
     "twitter": {
-      "bytes": 114925,
+      "bytes": 114320,
       "file": "templates.twitter.png",
-      "sha256": "5255410aa814cc43dbd6d6add0fdeb5e573c331319e0176850042535c4ae1120"
+      "sha256": "1226b3381591a80c94ef23cc744537e07c62c7b39d9e509a683e8c84fb8ef395"
     }
   },
   "trademark": {
     "gif": {
-      "bytes": 131127,
+      "bytes": 136640,
       "file": "trademark.gif",
-      "sha256": "e75167f29b400ba9d97f4a84e6416b44aebe02fc91c6bf9468494e9ba76d45b0"
+      "sha256": "5ee1eeaacf120b175cbf3eaee21249a2f80a2d8e7e1928862b66b545b92dcaf9"
     },
-    "inputs_sha256": "a87a51b50079d5aaa5a4bd2854270b13e797e910bc5309c2220aca4b4b4cc29c",
+    "inputs_sha256": "92b1d2695d802b5d49cd657c7a022f381132a9a84138b966c975c52f585490a4",
     "png": {
-      "bytes": 145259,
+      "bytes": 158344,
       "file": "trademark.png",
-      "sha256": "02ac20747d3f04e234e19cdefa1093b96c016d705056fad9c15c45ae582cde01"
+      "sha256": "f82da1734b44569ff261e02315c1ccc7bcde4ed16a1d31488cbc0c0be380b3a7"
     },
     "twitter": {
-      "bytes": 96490,
+      "bytes": 101166,
       "file": "trademark.twitter.png",
-      "sha256": "742f46d158e39d6445492d174a85b1607b9ae9fb889ce8cee112855f21388723"
+      "sha256": "b7f3ce2c8a2600e22c2ff88139299bcbb2a835282a944f70ef58e9e5cbd34131"
     }
   }
 }

@@ -42,6 +42,8 @@ def read(rel: str) -> str:
     return read_bytes(rel).decode("utf-8")
 
 
+PRODUCT_NAME = "Deterministic Evidence and Context Engine"
+
 VERSION = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
 READS["VERSION"] = hashlib.sha256((ROOT / "VERSION").read_bytes()).hexdigest()
 

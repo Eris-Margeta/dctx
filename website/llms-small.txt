@@ -1,21 +1,21 @@
 # dctx
 
-> dctx turns any folder into the smallest correct context for a task, offline, with byte-stable output that prompt caches can reuse. dctx is an advanced tool with several ways to use it. Used well, it cuts irrelevant text from selected tool answers. It does not save tokens by default; savings depend on a system reusing byte-identical, prefix-stable context. Extra calls can add tokens. If you are new, follow the safe path: one project, the system binary, direct CLI commands. Measure before you change anything.
+> Deterministic Evidence and Context Engine. dctx retrieves exact source bytes and assembles bounded project context locally. Use it from the terminal, pass its output to an agent, or embed the engine in your own tool.
 
 ## About this file
 
 - Publisher: TEJL - tvornica elektroničkih jedinica i logike. TEJL.com: https://tejl.com/; TEJL.hr: https://tejl.hr/.
 - This is llms-small.txt: the facts and the route table, with an outline of the start documents. The other entry points: https://www.dctx.internet.technology/llms.txt, https://www.dctx.internet.technology/llms-full.txt.
 - Engine: dctx 1.3.2. Document captures are the unedited output of the dctx binary on a copy of the documents, recorded by https://github.com/Eris-Margeta/dctx/blob/main/tools/website/capture.py; the site check re-runs them and fails on any byte of drift. Read the pack at https://www.dctx.internet.technology/llms-full.txt.
-- Docs commit: e52a43843ca1c674f6dfcb93b5d0aedc21c99b70 (2026-11-24T11:30:20+01:00), the last commit that changed one of the documents.
+- Docs commit: 11820aa9e36087bbc9d9b613a3636271d92324ec (2026-12-30T11:23:59+01:00), the last commit that changed one of the documents.
 - Command: `dctx map map docs/START.md --depth 2`; `dctx map map docs/WHY-DCTX.md --depth 2`; `dctx map map README.md --depth 2`; `dctx map map docs/MODALITIES.md --depth 2`
-- Document capture budget: 1,008 of 2,500 estimated tokens (ceil(2 * UTF-8 bytes / 7)), 4 documents.
+- Document capture budget: 1,036 of 2,500 estimated tokens (ceil(2 * UTF-8 bytes / 7)), 4 documents.
 
 ## Facts
 
 ### What dctx is
 
-dctx is an open-source (Apache-2.0) Rust context engine for AI-assisted coding: one local binary that packs a project into one structured block, or answers bounded, byte-stable symbol queries (find, read, neighbors, skeleton) as CLI output.
+dctx is the Deterministic Evidence and Context Engine, an Apache-2.0 Rust tool for local code exploration. The released CLI assembles context packs, searches structural maps and renders templates. Source builds also support verified evidence packets.
 
 What it is not:
 
@@ -81,7 +81,7 @@ These existed before 1.2.0 and no longer work. A transcript that uses them descr
 
 ### Overview
 
-- [dctx](https://www.dctx.internet.technology/): dctx is the open-source context engine for AI-assisted development: deterministic, bounded code context for agents and chat, offline, with no telemetry. Apache-2.0.
+- [Deterministic Evidence and Context Engine](https://www.dctx.internet.technology/): dctx retrieves exact source evidence and assembles bounded project context for people, agents and tools. Runs locally with no telemetry. Apache-2.0.
 - [Search](https://www.dctx.internet.technology/search/): Search the dctx website.
 - [Playground offline](https://www.dctx.internet.technology/playground/offline/): The playground service is not reachable right now.
 - [Page not found](https://www.dctx.internet.technology/404.html): This page does not exist on the dctx website.
@@ -99,6 +99,8 @@ These existed before 1.2.0 and no longer work. A transcript that uses them descr
 - [README](https://www.dctx.internet.technology/docs/readme/): Installation, quick start, map mode, language tiers and the CLI reference.
 - [What dctx is](https://www.dctx.internet.technology/docs/start/): The claim and its limits, the advanced-user notice, choose your path, the safe path in ten minutes, responsibilities and the two scopes.
 - [Choosing how to use dctx](https://www.dctx.internet.technology/docs/modalities/): Clipboard, grep plus reads, long sessions, huge trees, CLI usage and CI.
+- [Exact source evidence](https://www.dctx.internet.technology/docs/evidence/): Read a bounded byte range with its source location and identity.
+- [Named context](https://www.dctx.internet.technology/docs/context/): Gather bounded source and one-hop related context for a file or symbol.
 - [Map mode guide](https://www.dctx.internet.technology/docs/map-mode/): Every map verb with examples, budgets, ids and precision labels.
 - [Agent snippet](https://www.dctx.internet.technology/docs/agents/): The AGENTS.md section that tells coding agents to ask dctx first.
 - [Plugins guide](https://www.dctx.internet.technology/docs/plugins/): The plugin boundary, capabilities, consent and current limits.
@@ -151,69 +153,71 @@ These existed before 1.2.0 and no longer work. A transcript that uses them descr
 
 ```text
 # dctx map
-d:docs/START.md#What dctx is	heading	L3-282
-d:docs/START.md#Choose your path	heading	L17-166
-d:docs/START.md#One giant folder	heading	L27-45
-d:docs/START.md#Many small projects	heading	L46-69
-d:docs/START.md#Agent builder embedding a library	heading	L70-98
-d:docs/START.md#Team / enterprise admin	heading	L99-166
-d:docs/START.md#Air-gap install	heading	L120-166
-d:docs/START.md#Safe path in ten minutes	heading	L167-237
-d:docs/START.md#1. Install the system binary	heading	L169-188
-d:docs/START.md#2. Choose one project and inspect one answer	heading	L189-202
-d:docs/START.md#3. Use the CLI from your shell or agent	heading	L203-216
-d:docs/START.md#4. Measure before changing anything	heading	L217-237
-d:docs/START.md#Responsibilities	heading	L238-257
-d:docs/START.md#Two scopes, one binary	heading	L258-282
+d:docs/START.md#What dctx is	heading	L3-285
+d:docs/START.md#Choose your path	heading	L20-169
+d:docs/START.md#One giant folder	heading	L30-48
+d:docs/START.md#Many small projects	heading	L49-72
+d:docs/START.md#Agent builder embedding a library	heading	L73-101
+d:docs/START.md#Team / enterprise admin	heading	L102-169
+d:docs/START.md#Air-gap install	heading	L123-169
+d:docs/START.md#Safe path in ten minutes	heading	L170-240
+d:docs/START.md#1. Install the system binary	heading	L172-191
+d:docs/START.md#2. Choose one project and inspect one answer	heading	L192-205
+d:docs/START.md#3. Use the CLI from your shell or agent	heading	L206-219
+d:docs/START.md#4. Measure before changing anything	heading	L220-240
+d:docs/START.md#Responsibilities	heading	L241-260
+d:docs/START.md#Two scopes, one binary	heading	L261-285
 # dctx map
-d:docs/WHY-DCTX.md#Why dctx exists	heading	L3-157
+d:docs/WHY-DCTX.md#Why dctx exists	heading	L3-167
 d:docs/WHY-DCTX.md#The problem	heading	L7-14
-d:docs/WHY-DCTX.md#What dctx does	heading	L15-49
-d:docs/WHY-DCTX.md#Start with grep plus file reads	heading	L19-26
-d:docs/WHY-DCTX.md#A small worked example	heading	L27-49
-d:docs/WHY-DCTX.md#The philosophy	heading	L50-74
-d:docs/WHY-DCTX.md#Why byte-identical output matters	heading	L75-133
-d:docs/WHY-DCTX.md#Prompt caching, in plain words	heading	L77-84
-d:docs/WHY-DCTX.md#Prefix-stable, simply	heading	L85-99
-d:docs/WHY-DCTX.md#The evidence	heading	L100-105
-d:docs/WHY-DCTX.md#Savings belong to the system	heading	L106-117
-d:docs/WHY-DCTX.md#An illustration of money and time	heading	L118-127
-d:docs/WHY-DCTX.md#Other reasons determinism matters	heading	L128-133
-d:docs/WHY-DCTX.md#What dctx is not	heading	L134-141
-d:docs/WHY-DCTX.md#Where to go next	heading	L142-149
-d:docs/WHY-DCTX.md#Sources in this repository	heading	L150-157
+d:docs/WHY-DCTX.md#What dctx does	heading	L15-54
+d:docs/WHY-DCTX.md#Start with grep plus file reads	heading	L24-31
+d:docs/WHY-DCTX.md#A small worked example	heading	L32-54
+d:docs/WHY-DCTX.md#The philosophy	heading	L55-84
+d:docs/WHY-DCTX.md#Why byte-identical output matters	heading	L85-143
+d:docs/WHY-DCTX.md#Prompt caching, in plain words	heading	L87-94
+d:docs/WHY-DCTX.md#Prefix-stable, simply	heading	L95-109
+d:docs/WHY-DCTX.md#The evidence	heading	L110-115
+d:docs/WHY-DCTX.md#Savings belong to the system	heading	L116-127
+d:docs/WHY-DCTX.md#An illustration of money and time	heading	L128-137
+d:docs/WHY-DCTX.md#Other reasons determinism matters	heading	L138-143
+d:docs/WHY-DCTX.md#What dctx is not	heading	L144-151
+d:docs/WHY-DCTX.md#Where to go next	heading	L152-159
+d:docs/WHY-DCTX.md#Sources in this repository	heading	L160-167
 # dctx map
-d:README.md#Project status	heading	L54-78
-d:README.md#CI status	heading	L62-78
-d:README.md#Installation	heading	L79-109
-d:README.md#What the output looks like	heading	L110-225
-d:README.md#Pack a project	heading	L114-162
-d:README.md#Find a symbol, then read it	heading	L163-189
-d:README.md#Pack for a task	heading	L190-225
-d:README.md#Which mode?	heading	L226-234
-d:README.md#Measured, in the open	heading	L235-250
-d:README.md#Start and choose your path	heading	L251-264
-d:README.md#The core belief: prompt-processing efficiency	heading	L265-275
-d:README.md#Quick Start	heading	L276-288
-d:README.md#Map mode: context for agents	heading	L289-299
-d:README.md#From source	heading	L300-317
-d:README.md#Use as a library	heading	L318-350
-d:README.md#Versioned pack JSON	heading	L351-363
-d:README.md#CLI Reference	heading	L364-496
-d:README.md#Language tiers	heading	L427-496
-d:README.md#Security & Privacy	heading	L497-530
-d:README.md#Open source and maintenance	heading	L531-538
-d:README.md#Where it comes from	heading	L539-543
-d:README.md#Contributing	heading	L544-554
+d:README.md#Holy Trinity Testing	heading	L56-65
+d:README.md#Project status	heading	L66-89
+d:README.md#CI status	heading	L72-89
+d:README.md#Installation	heading	L90-120
+d:README.md#What the output looks like	heading	L121-236
+d:README.md#Pack a project	heading	L125-173
+d:README.md#Find a symbol, then read it	heading	L174-200
+d:README.md#Pack for a task	heading	L201-236
+d:README.md#Which mode?	heading	L237-248
+d:README.md#Measured, in the open	heading	L249-264
+d:README.md#Start and choose your path	heading	L265-279
+d:README.md#The core belief: prompt-processing efficiency	heading	L280-290
+d:README.md#Quick Start	heading	L291-303
+d:README.md#Source evidence	heading	L304-314
+d:README.md#Map mode: context for agents	heading	L315-325
+d:README.md#From source	heading	L326-343
+d:README.md#Use as a library	heading	L344-376
+d:README.md#Versioned pack JSON	heading	L377-389
+d:README.md#CLI Reference	heading	L390-523
+d:README.md#Language tiers	heading	L454-523
+d:README.md#Security & Privacy	heading	L524-557
+d:README.md#Open source and maintenance	heading	L558-565
+d:README.md#Where it comes from	heading	L566-570
+d:README.md#Contributing	heading	L571-581
 # dctx map
-d:docs/MODALITIES.md#Choosing how to use dctx	heading	L3-248
+d:docs/MODALITIES.md#Choosing how to use dctx	heading	L3-255
 d:docs/MODALITIES.md#Available surfaces and publication status	heading	L11-19
-d:docs/MODALITIES.md#Choose by task	heading	L20-29
-d:docs/MODALITIES.md#Human, one-off: pack to clipboard	heading	L30-49
-d:docs/MODALITIES.md#Short agent task: grep can be enough	heading	L50-76
-d:docs/MODALITIES.md#Huge trees: scope before indexing	heading	L77-155
-d:docs/MODALITIES.md#CI / prompt-cache prefix stability	heading	L156-179
-d:docs/MODALITIES.md#Rust library: embed the facade	heading	L180-214
-d:docs/MODALITIES.md#Desktop app: Tauri preview today	heading	L215-222
-d:docs/MODALITIES.md#Python, Node and Go wrappers	heading	L223-248
+d:docs/MODALITIES.md#Choose by task	heading	L20-36
+d:docs/MODALITIES.md#Human, one-off: pack to clipboard	heading	L37-56
+d:docs/MODALITIES.md#Short agent task: grep can be enough	heading	L57-83
+d:docs/MODALITIES.md#Huge trees: scope before indexing	heading	L84-162
+d:docs/MODALITIES.md#CI / prompt-cache prefix stability	heading	L163-186
+d:docs/MODALITIES.md#Rust library: embed the facade	heading	L187-221
+d:docs/MODALITIES.md#Desktop app: Tauri preview today	heading	L222-229
+d:docs/MODALITIES.md#Python, Node and Go wrappers	heading	L230-255
 ```

@@ -135,9 +135,10 @@ element with `data-facts="removed"`.
 
 ## Home page order and the animation hook
 
-`pages/home.py` follows the design review: plain-language claim and the showcase, the project status, the
-choose-your-path selector (who it is for and what you get first, setup, first command and pitfall folded) with the notice, captured output, what has been measured, modalities, responsibilities,
-philosophy, install per scope; the footer links the llms files. Five slots call
+`pages/home.py` leads with exact source evidence and the evidence command,
+then links the four standalone workflows and shows captured pack and map output.
+The project status, path selector, benchmarks, modalities, privacy and installation
+follow. The footer links the llms files. Five slots call
 `pages/animations.py` when that module exists: `two_scopes()`, `calls_times_context()`,
 `prefix_stability()`, `giant_folder()` and `safe_path()`, each returning an HTML string placed in a
 `<div class="anim-slot" data-anim="NAME">`. Without the module, or when a function returns an empty

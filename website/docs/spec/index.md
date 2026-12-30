@@ -5,7 +5,7 @@
 Version 1.0 · draft 2 · 21.10.2026 · Apache-2.0 · measured against
 `docs/research/trail-code-2026-10` (dctx `17dff0b`, Trail-Code 0.23.1)
 
-This document specifies **dctx**, a context engine for AI-assisted software development.
+This document specifies **dctx**, the Deterministic Evidence and Context Engine.
 It is normative where it uses **MUST**, **MUST NOT**, **SHOULD** and **MAY** (RFC 2119).
 Every claim it makes about the product is either marked **landed** (present in the
 repository today), **contract** (a versioned contract in `docs/design/contracts/` that is
@@ -66,14 +66,18 @@ contract that defines them.
 
 ## 1. Purpose and the workflows served
 
-dctx turns a directory of source code into **the smallest, most cache-stable, provably
-authorized set of bytes that lets a model or a human act correctly** — and it can prove
-each of those four adjectives with a test.
+dctx retrieves exact source evidence and assembles bounded project context
+locally. An evidence packet establishes its requested file-local claims with
+witnesses and citations. Context workflows select and format material for
+exploration, review or transfer. The [evidence guide](https://www.dctx.internet.technology/docs/evidence/) covers the
+current source build. The [evidence v1 design](https://github.com/Eris-Margeta/dctx/blob/main/docs/design/evidence-v1/README.md)
+marks broader guarantees and capabilities that still need qualification.
 
 It is one engine for every way software is built today:
 
 | Workflow | dctx instrument | What "efficient" means there |
 |---|---|---|
+| Check one precise source claim | `dctx evidence` in the current source build | Verified bytes and locations under explicit bounds |
 | Hand-coding, reading a new codebase | `dctx map` outline, `find`, `read`; desktop app (free) | Fast orientation without opening forty files |
 | Copy-paste into a chat assistant | `dctx pack` (full / diff), templates, clipboard | Fewest bytes that still let a human and a model share one view; re-send only what changed |
 | Tab completion and IDE assistants | library facade (`crates/dctx`), bindings | Freshness in ≤50 ms, span reads in milliseconds, for the editor's own context budget |
@@ -713,13 +717,19 @@ the batch variant for CI. Neither is a default; neither changes `FactKey`.
 
 ### 24.1 CLI
 
-One binary: `dctx` (pack, map, template, cache, plugin, policy, agent, learn, check,
-blast). Interactive TUI when run without arguments.
+The `dctx` binary exposes pack, map, named context, templates, cache and
+other documented commands. The source-build [evidence command](https://www.dctx.internet.technology/docs/evidence/)
+adds one-shot packet requests and a local stdio profile. Run the binary
+without arguments in a terminal to open its interactive menu.
 
 ### 24.2 Library facade
 
-`crates/dctx` is the stable API for every surface (`docs/design/contracts/API-PORTS-v1.md`).
-Bindings for Python, Node and a C ABI wrap the facade; none re-implements an engine.
+`crates/dctx` exposes the [facade API](https://github.com/Eris-Margeta/dctx/blob/main/docs/design/contracts/API-PORTS-v1.md) for
+embedding. Language wrappers use [versioned engine RPC](https://github.com/Eris-Margeta/dctx/blob/main/docs/protocol/README.md).
+The feature-gated evidence API lives in `dctx::evidence` and uses host-supplied
+source and policy capabilities. The existing RPC protocol and the evidence
+profile negotiate independently.
+
 
 ### 24.3 Agent hooks (target)
 
@@ -834,9 +844,11 @@ Published numbers MUST come from these suites with pinned corpus digests.
 ## 29. Formal models
 
 TLA+ models with mutation witnesses cover the cache lifecycle (`docs/formal/dctx-cache`)
-and the plugin host (`docs/formal/dctx-plugins`). New models are required for the policy
-lattice (P9) and for delta and dedup ledgers (no record lost, none duplicated across a
-base change).
+and the plugin host (`docs/formal/dctx-plugins`). The
+[Holy Trinity Testing gate](https://github.com/Eris-Margeta/dctx/blob/main/docs/TESTING.md#holy-trinity-testing) checks modeled
+evidence schedules, bounded Lean rules, and Bend 2 predictions replayed against
+the Rust implementation. Models for the broader policy lattice (P9) and delta
+ledgers remain targets.
 
 ## 30. Versioning and compatibility
 

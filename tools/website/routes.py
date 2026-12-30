@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 
 import json
 
-from common import ROOT, read
+from common import PRODUCT_NAME, ROOT, read
 
 
 @dataclass
@@ -33,6 +33,8 @@ class Route:
 DOCS = [
     ("readme", "README.md", "README", "Start", "Installation, quick start, map mode, language tiers and the CLI reference."),
     ("modalities", "docs/MODALITIES.md", "Choosing how to use dctx", "Modalities", "Clipboard, grep plus reads, long sessions, huge trees, CLI usage and CI."),
+    ("evidence", "docs/EVIDENCE.md", "Exact source evidence", "Modalities", "Read a bounded byte range with its source location and identity."),
+    ("context", "docs/CONTEXT.md", "Named context", "Modalities", "Gather bounded source and one-hop related context for a file or symbol."),
     ("map-mode", "docs/guides/MAP-MODE.md", "Map mode guide", "Modalities", "Every map verb with examples, budgets, ids and precision labels."),
     ("agents", "docs/guides/AGENTS-SNIPPET.md", "Agent snippet", "Modalities", "The AGENTS.md section that tells coding agents to ask dctx first."),
     ("plugins", "docs/guides/PLUGINS.md", "Plugins guide", "Modalities", "The plugin boundary, capabilities, consent and current limits."),
@@ -94,9 +96,10 @@ def llms_tiers() -> list[tuple[str, str, int, list[str]]]:
             ("llms-full.txt", "pack", 110_000, full)]
 
 
-NAV = [("/start/", "Start", "start"), ("/docs/", "Docs", "docs"), ("/cli/", "CLI", "cli"), ("/examples/", "Examples", "examples"),
-       ("/templates/", "Templates", "templates"), ("/playground/", "Playground", "playground"),
-       ("/benchmarks/", "Benchmarks", "benchmarks"), ("/changelog/", "Changelog", "changelog")]
+NAV = [("/start/", "Start", "start"), ("/docs/evidence/", "Evidence", "evidence"),
+       ("/cli/", "CLI", "cli"), ("/examples/", "Examples", "examples"),
+       ("/templates/", "Templates", "templates"), ("/benchmarks/", "Benchmarks", "benchmarks"),
+       ("/docs/", "Docs", "docs")]
 
 
 def doc_path(slug: str) -> str:
@@ -118,7 +121,8 @@ def doc_nav() -> list[tuple[str, list[tuple[str, str]]]]:
     groups = [
         ("Start", [d("start"), ("Choose your path", "/start/"), d("start", "Safe path in ten minutes", "#safe-path-in-ten-minutes"),
                    d("why"), d("readme", "README and quick start")]),
-        ("Modalities", [d("modalities"), d("map-mode", "CLI and agents: map mode"), d("agents"),
+        ("Modalities", [d("evidence"), d("context"), d("map-mode", "Explore with map"),
+                        ("Pack a project", "/cli/#pack-a-project"), d("modalities"), d("agents"),
                         d("modalities", "Libraries", "#rust-library-embed-the-facade"),
                         d("modalities", "CI and caching", "#ci--prompt-cache-prefix-stability"), d("plugins")]),
         ("Scopes", [("Two scopes, one binary", "/start/#two-scopes"), ("Who is responsible for what", "/start/#responsibilities")]),
@@ -136,8 +140,8 @@ def doc_nav() -> list[tuple[str, list[tuple[str, str]]]]:
 
 def build_routes(news: list[dict]) -> list[Route]:
     routes = [
-        Route("/", "dctx", "dctx is the open-source context engine for AI-assisted development: deterministic, bounded code context "
-              "for agents and chat, offline, with no telemetry. Apache-2.0.", "home", og="home", llms=None),
+        Route("/", PRODUCT_NAME, "dctx retrieves exact source evidence and assembles bounded project context for people, "
+              "agents and tools. Runs locally with no telemetry. Apache-2.0.", "home", og="home", llms=None),
         Route("/docs/", "Documentation", "Specification, guides, benchmark reports and project policies for dctx, rendered from the repository.",
               "page", "docs", llms="Docs"),
     ]
@@ -151,7 +155,7 @@ def build_routes(news: list[dict]) -> list[Route]:
                         "benchmark status, removed commands and how to verify every claim.", "page", None, og="for-ai-evaluators",
                         llms="Docs"))
     for slug, file, title, group, line in DOCS:
-        routes.append(Route(doc_path(slug), title, line, "doc", "docs", source=file, group=group, og=f"docs-{slug}",
+        routes.append(Route(doc_path(slug), title, line, "doc", "evidence" if slug == "evidence" else "docs", source=file, group=group, og=f"docs-{slug}",
                             llms=LLMS_SECTION.get(slug, "Docs")))
     routes += [
         Route("/cli/", "CLI reference", "Every dctx command, flag, environment variable, and exit code, captured from the dctx binary.",

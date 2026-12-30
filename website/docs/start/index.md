@@ -2,10 +2,13 @@
 <!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
 # What dctx is
 
-dctx turns any folder into the smallest correct context for a task, offline, with byte-stable output that prompt caches can reuse.
+dctx is the Deterministic Evidence and Context Engine. It reads local project
+files and returns material you can check. A [source build](https://www.dctx.internet.technology/docs/evidence/) can
+verify exact byte ranges, Rust declarations and direct containment with
+citations. Use the released pack and map commands for exploration.
 
-“Smallest correct context” describes the goal, not a proof that task selection
-is complete or minimal. The shipped engine selects lexical symbols and document
+The goal is the smallest context that answers a specific question. Ranked
+selection can miss relevant material. The shipped engine selects lexical symbols and document
 sections, verifies source reads and bounds answers. A 200 GB folder needs a
 relevant sub-root and ignore rules; output budgets do not bound scanning.
 Byte stability enables reuse, while provider cache rules determine actual hits.
@@ -91,7 +94,7 @@ dctx map find Config --json --budget 500 --limit 5
 Expect JSON records with IDs and precision/freshness metadata; pass a returned
 ID to `map read --json` for `source_utf8`. Keep engine selection and rendering in
 the engine. Pass opaque continuation cursors back unchanged rather than slicing
-pack text. [Named context](https://github.com/Eris-Margeta/dctx/blob/main/docs/CONTEXT.md) adds stable chunk IDs and opt-in delivery
+pack text. [Named context](https://www.dctx.internet.technology/docs/context/) adds stable chunk IDs and opt-in delivery
 sessions: use `dctx context TARGET --session ID --dedupe`. Delivery history lasts
 for the CLI invocation or RPC connection; general receipts remain planned.
 A Rust facade `Session` is an in-process API object. See the [scope contract](#two-scopes-one-binary).

@@ -1,11 +1,4 @@
-"""The home page, in the order of the design review (R3, section 2): claim and the showcase (pages/tour.py:
-five ways to use dctx beside their real captured runs); the project status; the choose-your-path selector
-with the advanced-user notice; real captured output; what has been measured;
-the modalities; responsibilities; philosophy; install per scope. The footer (shell.py) links llms.txt.
-
-Animation hook: pages/animations.py is written on its own card. When it exists, its functions
-two_scopes(), calls_times_context(), prefix_stability(), giant_folder() and safe_path() each return an
-HTML string that is placed in the matching slot below (see anim()); when it does not, the slots are empty."""
+"""The evidence-first home page and captured workflow showcase."""
 from __future__ import annotations
 
 import datetime
@@ -15,7 +8,7 @@ import re
 
 import data
 import facts as factsrc
-from common import REPO, VERSION, e, line_of, read, src
+from common import PRODUCT_NAME, REPO, VERSION, e, line_of, read, src
 from components import code, output_examples
 from pages.paths import PATHS_INTRO, md_inline, notice, responsibilities, scopes, selector
 from pages.tour import tour
@@ -33,8 +26,7 @@ def age_at_release(released: str) -> int:
 
 
 def status(f: dict) -> str:
-    """The honest project status as a quiet aside: a timeline (first commit, today, 2.0), then why, where
-    it comes from, the promise and the goal. On a phone the longer text is folded into a details element."""
+    """Show the release timeline and where to check compatibility."""
     months = age_at_release(f["released"])
     started = FIRST_COMMIT.strftime("%B %Y")
     first = f"{FIRST_COMMIT.day} {FIRST_COMMIT.strftime('%B %Y')}"
@@ -46,16 +38,8 @@ def status(f: dict) -> str:
     ]
     tl = '<ol class="timeline" aria-label="Project timeline">' + "".join(
         f'<li class="{c}"><b>{a}</b><span>{e(b)}</span></li>' for c, a, b in timeline) + "</ol>"
-    rows = [
-        ("Promise", "Zero dependencies", "The principle dctx was founded on. Today dctx still has dependencies."),
-        ("Goal", "The single best context management tool", "That is what dctx is being built to become."),
-    ]
-    kv = '<dl class="status-kv">' + "".join(
-        f"<div><dt>{a}</dt><dd><b>{e(b)}</b><span>{e(c)}</span></dd></div>" for a, b, c in rows) + "</dl>"
-    more = f"""<p>Why: AI providers keep changing how they optimize context on their side. dctx adapts to those changes quickly, but not in real time. Stability arrives with 2.0, and the project is working toward it.</p>
-    <p>Where it comes from: dctx began as an internal tool that was never meant to be open-sourced, so parts of it are still messy. It was opened up because colleagues who rely on it needed it in the open, and development continues in public.</p>
-    <p class="status-thesis">We see an ultimate solution to this problem, and we are denoising it.</p>
-    {kv}"""
+    more = """<p>Pin the dctx version and review the documented contracts before using its output
+    in scripts or tooling. <a href="/changelog/">See the release history</a>.</p>"""
     return f"""<aside class="sec-status" id="status" aria-labelledby="status-h">
  <div class="wrap">
   <div class="status-panel">
@@ -66,7 +50,7 @@ def status(f: dict) -> str:
     {tl}
    </div>
    <div class="status-more status-wide">{more}</div>
-   <details class="status-more status-narrow"><summary><svg class="disclosure" width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true" focusable="false"><path d="m2 1 6 4-6 4z"/></svg>Why, where it comes from, and the goal</summary>{more}</details>
+   <details class="status-more status-narrow"><summary><svg class="disclosure" width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true" focusable="false"><path d="m2 1 6 4-6 4z"/></svg>Version and compatibility</summary>{more}</details>
   </div>
  </div>
 </aside>"""
@@ -138,24 +122,57 @@ def body() -> str:
     html = f"""
 <section class="hero" aria-labelledby="hero-title">
  <div class="wrap">
-  <ul class="chips" aria-label="Project facts">
-   <li><a href="/changelog/#v{VERSION.replace('.', '-')}">dctx <b>{VERSION}</b></a></li><li>Apache-2.0</li><li>C/Rust</li><li>no telemetry</li><li class="chip-status"><a href="#status">not yet stable &middot; pre-2.0</a></li>
-  </ul>
   <div class="hero-grid">
-   <h1 id="hero-title">Give AI the right code, <span class="accent">not all of it.</span></h1>
+   <h1 id="hero-title">{PRODUCT_NAME}</h1>
    <div class="hero-copy">
-    <p class="lede">dctx reads your project on your machine and hands an AI only the parts that matter, as one short page. Same project, same page, every time. No network, no telemetry.</p>
-    <p>As a heuristic, start with grep and narrow file reads on repos under about 200 files. On larger repos or multi-hop tasks, try dctx, especially when agents can reuse one index. Measure the payoff on your own workload.</p>
+    <p class="lede">dctx retrieves exact source bytes and assembles bounded project context. Use it in your terminal, hand the output to an agent, or embed the engine in your own tool.</p>
+    <p>Run it locally on the project scope you choose. Source evidence includes the file and byte range so you can verify what was read.</p>
     <div class="actions">
-     <a class="btn btn-primary" href="#paths">Choose your path</a><a class="btn" href="/docs/">Read the docs</a><a class="btn" href="/playground/">Playground</a><a class="btn" href="{REPO}">GitHub</a>
+     <a class="btn btn-primary" href="#evidence">Read source evidence</a><a class="btn" href="#workflows">Explore workflows</a><a class="btn" href="{REPO}">GitHub</a>
     </div>
    </div>
   </div>
+ </div>
+</section>
+
+<section class="sec" id="evidence" aria-labelledby="evidence-h">
+ <div class="wrap cols cols-2">
+  <div class="measure">
+   <h2 id="evidence-h">Verify a claim against source</h2>
+   <p>When you already know the file and offsets, request the exact bytes. This example reads bytes 0 through 13 of <code>src/lib.rs</code>. Use a <a href="/docs/readme/#from-source">source build</a> at a project root where that file has at least 14 bytes.</p>
+   <p><a href="/docs/evidence/">Evidence command, output and limits</a></p>
+  </div>
+  <div>
+   {code("Read an exact byte range", "dctx evidence --place . --range src/lib.rs 0 14 --max-bytes 8192", "shell")}
+  </div>
+ </div>
+</section>
+
+<section class="sec" id="workflows" aria-labelledby="workflows-h">
+ <div class="wrap">
+  <div class="sec-head"><h2 id="workflows-h">Gather context for the task</h2></div>
+  <ul class="mods">
+   <li><h3><a href="/docs/context/">Named context</a></h3><p>Start from a file, symbol name or stable ID. Get the target source and a bounded set of related records.</p></li>
+   <li><h3><a href="/cli/#pack-a-project">Project and task packs</a></h3><p>Collect selected files into one document, or give the task pack a query and estimated-token budget.</p></li>
+   <li><h3><a href="/templates/">Templates</a></h3><p>Choose how a project pack is laid out with a built-in or custom template.</p></li>
+   <li><h3><a href="/docs/map-mode/">Explore with map</a></h3><p>Find a declaration, inspect its relationships and read the exact source for its ID.</p></li>
+  </ul>
   {tour()}
  </div>
 </section>
 
 {status(f)}
+
+<section class="sec" id="holy-trinity-testing" aria-labelledby="trinity-h">
+ <div class="wrap">
+  <div class="sec-head"><h2 id="trinity-h">Holy Trinity Testing</h2>
+   <p>Can a receiver still use a fragment after its context resets?</p></div>
+  <p>dctx checks this with <a href="https://github.com/Eris-Margeta/holy-trinity-testing">Holy Trinity Testing</a>.
+  <strong>TLA+</strong> explores event orderings. <strong>Lean 4</strong> proves reuse and accounting rules.
+  <strong>Bend 2</strong> predicts outcomes that tests replay against the Rust engine.</p>
+  <p><a href="{REPO}/tree/main/docs/formal/dctx-evidence">Inspect the models and run <code>just trinity</code> &rarr;</a></p>
+ </div>
+</section>
 
 <section class="sec sec-paths" id="paths" aria-labelledby="paths-h">
  <div class="wrap">

@@ -1,7 +1,7 @@
 {
- "name": "dctx",
+ "name": "Deterministic Evidence and Context Engine",
  "short_name": "dctx",
- "description": "The context engine for AI-assisted software development.",
+ "description": "Retrieve source evidence and assemble bounded project context locally.",
  "start_url": "/",
  "scope": "/",
  "display": "browser",

@@ -12,7 +12,7 @@ import re
 import sys
 
 import md
-from common import BLOB, CONTACT, ORIGIN, PUBLISHER, ROOT, TREE, VERSION, date_of, demo, e, read, rec
+from common import BLOB, CONTACT, ORIGIN, PRODUCT_NAME, PUBLISHER, ROOT, TREE, VERSION, date_of, demo, e, read, rec
 from components import command
 from pages.news_content import NEWS
 
@@ -77,7 +77,7 @@ def link(url: str) -> str:
 def strapline() -> str:
     text = md.prepare("README.md")
     m = re.search(r"\*\*(.+?)\*\* (.+)", text)
-    return m.group(1) + " " + m.group(2)
+    return m.group(1).rstrip(".") + ". " + m.group(2)
 
 
 def facts_markdown() -> str:
@@ -298,7 +298,8 @@ Source: {BLOB}tools/website
 
 
 def manifest() -> str:
-    return json.dumps({"name": "dctx", "short_name": "dctx", "description": "The context engine for AI-assisted software development.",
+    return json.dumps({"name": PRODUCT_NAME, "short_name": "dctx",
+                       "description": "Retrieve source evidence and assemble bounded project context locally.",
                        "start_url": "/", "scope": "/", "display": "browser", "background_color": "#07060f", "theme_color": "#6d3df0",
                        "icons": [{"src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png"},
                                  {"src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png"},

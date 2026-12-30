@@ -1,21 +1,22 @@
 # dctx
 
-> dctx turns any folder into the smallest correct context for a task, offline, with byte-stable output that prompt caches can reuse. dctx is an advanced tool with several ways to use it. Used well, it cuts irrelevant text from selected tool answers. It does not save tokens by default; savings depend on a system reusing byte-identical, prefix-stable context. Extra calls can add tokens. If you are new, follow the safe path: one project, the system binary, direct CLI commands. Measure before you change anything.
+> Deterministic Evidence and Context Engine. dctx retrieves exact source bytes and assembles bounded project context locally. Use it from the terminal, pass its output to an agent, or embed the engine in your own tool.
 
 **About this file**
 
 - Publisher: TEJL - tvornica elektroničkih jedinica i logike. TEJL.com: https://tejl.com/; TEJL.hr: https://tejl.hr/.
 - This is llms.txt: the facts and an index of every public HTML page. The other entry points: https://www.dctx.internet.technology/llms-small.txt, https://www.dctx.internet.technology/llms-full.txt.
 - Engine: dctx 1.3.2. Document captures are the unedited output of the dctx binary on a copy of the documents, recorded by https://github.com/Eris-Margeta/dctx/blob/main/tools/website/capture.py; the site check re-runs them and fails on any byte of drift. Read the pack at https://www.dctx.internet.technology/llms-full.txt.
-- Docs commit: e52a43843ca1c674f6dfcb93b5d0aedc21c99b70 (2026-11-24T11:30:20+01:00), the last commit that changed one of the documents.
-- Command: `dctx pack . --include /docs/START.md --include /docs/WHY-DCTX.md --include /README.md --include /docs/MODALITIES.md`
-- Document capture budget: 19,842 of 20,000 estimated tokens (ceil(2 * UTF-8 bytes / 7)), 4 documents.
+- Docs commit: 11820aa9e36087bbc9d9b613a3636271d92324ec (2026-12-30T11:23:59+01:00), the last commit that changed one of the documents.
+- Command: `dctx pack . --include /docs/START.md --include /docs/WHY-DCTX.md --include /README.md`
+- Document capture budget: 16,568 of 20,000 estimated tokens (ceil(2 * UTF-8 bytes / 7)), 3 documents.
+- Left out to stay within the budget: docs/MODALITIES.md. Everything is in https://www.dctx.internet.technology/llms-full.txt or at https://github.com/Eris-Margeta/dctx/tree/main/.
 
 **Facts**
 
 **What dctx is**
 
-dctx is an open-source (Apache-2.0) Rust context engine for AI-assisted coding: one local binary that packs a project into one structured block, or answers bounded, byte-stable symbol queries (find, read, neighbors, skeleton) as CLI output.
+dctx is the Deterministic Evidence and Context Engine, an Apache-2.0 Rust tool for local code exploration. The released CLI assembles context packs, searches structural maps and renders templates. Source builds also support verified evidence packets.
 
 What it is not:
 
@@ -79,7 +80,7 @@ These existed before 1.2.0 and no longer work. A transcript that uses them descr
 
 ## Overview
 
-- [dctx](https://www.dctx.internet.technology/): dctx is the open-source context engine for AI-assisted development: deterministic, bounded code context for agents and chat, offline, with no telemetry. Apache-2.0.
+- [Deterministic Evidence and Context Engine](https://www.dctx.internet.technology/): dctx retrieves exact source evidence and assembles bounded project context for people, agents and tools. Runs locally with no telemetry. Apache-2.0.
 - [Search](https://www.dctx.internet.technology/search/): Search the dctx website.
 - [Playground offline](https://www.dctx.internet.technology/playground/offline/): The playground service is not reachable right now.
 - [Page not found](https://www.dctx.internet.technology/404.html): This page does not exist on the dctx website.
@@ -97,6 +98,8 @@ These existed before 1.2.0 and no longer work. A transcript that uses them descr
 - [README](https://www.dctx.internet.technology/docs/readme/): Installation, quick start, map mode, language tiers and the CLI reference.
 - [What dctx is](https://www.dctx.internet.technology/docs/start/): The claim and its limits, the advanced-user notice, choose your path, the safe path in ten minutes, responsibilities and the two scopes.
 - [Choosing how to use dctx](https://www.dctx.internet.technology/docs/modalities/): Clipboard, grep plus reads, long sessions, huge trees, CLI usage and CI.
+- [Exact source evidence](https://www.dctx.internet.technology/docs/evidence/): Read a bounded byte range with its source location and identity.
+- [Named context](https://www.dctx.internet.technology/docs/context/): Gather bounded source and one-hop related context for a file or symbol.
 - [Map mode guide](https://www.dctx.internet.technology/docs/map-mode/): Every map verb with examples, budgets, ids and precision labels.
 - [Agent snippet](https://www.dctx.internet.technology/docs/agents/): The AGENTS.md section that tells coding agents to ask dctx first.
 - [Plugins guide](https://www.dctx.internet.technology/docs/plugins/): The plugin boundary, capabilities, consent and current limits.

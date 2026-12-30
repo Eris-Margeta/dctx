@@ -56,20 +56,19 @@ def _library() -> list[str]:
 
 # (id, short label, title, one plain sentence (backticks become code), link, link text, panel lines)
 STEPS = [
-    ("chat", "Chat", "Paste a whole project into a chat",
-     "One command turns a folder into one page you can paste into any AI chat. Secret files such as `.env` "
-     "are listed by name and never read.", "/cli/#pack-a-project", "Pack a project", _pack),
-    ("task", "Task", "Hand over only what a task needs",
-     "Name the task in a few words and set a size limit. dctx picks the matching code, what calls it and its "
-     "source, and stops at the limit.", "/cli/#pack-for-a-task", "Pack for a task", _task),
-    ("agent", "Agent", "Let an agent explore a big repo",
-     "The agent searches by name, gets short stable ids back, then reads only the piece it asks for. "
-     "Same question, same answer, every turn.", "/docs/map-mode/", "Map mode guide", _agent),
-    ("lib", "Library", "Build it into your own tool",
-     "Ask for `--json` and get structured records with the exact source. Use Go from a checkout with a local "
-     "`go.mod` replacement and a matching executable, Python from CI wheel artifacts, or Node via "
-     "`npm install @tejl/dctx` with five pinned optional native packages. The Rust facade is available from tagged Git.",
-     "/docs/modalities/#python-node-and-go-wrappers", "Install a wrapper", _library),
+    ("chat", "Project pack", "Package selected files",
+     "Render a folder as one document for review or for a prompt. Ignore rules and sensitive-file protections apply.",
+     "/cli/#pack-a-project", "Pack a project", _pack),
+    ("task", "Task pack", "Gather context for a query",
+     "Give the task pack a few search terms and an estimated-token budget. It ranks lexical matches and includes "
+     "their source and related records as space allows.", "/cli/#pack-for-a-task", "Pack for a task", _task),
+    ("agent", "Map", "Find a symbol and read its source",
+     "Search by name, then use an ID from the results to request the corresponding source. Scope the search to "
+     "the part of the project you are working on.", "/docs/map-mode/", "Map mode guide", _agent),
+    ("lib", "Integration", "Consume structured source records",
+     "The CLI can emit JSON for scripts. Use the Rust facade for an embedded engine, or the Go, Python and Node "
+     "wrappers for the RPC transport.",
+     "/docs/modalities/#python-node-and-go-wrappers", "Integrate dctx", _library),
 ]
 
 
@@ -92,7 +91,7 @@ def tour() -> str:
             f'<pre>{body}</pre></div></div>')
     return f"""<div class="tour" data-tour>
  <div class="tour-side">
-  <p class="eyebrow tour-eyebrow" id="tour-h">Four ways to use it</p>
+  <p class="eyebrow tour-eyebrow" id="tour-h">Captured examples</p>
   <ol class="tour-steps" role="tablist" aria-labelledby="tour-h">{"".join(tabs)}</ol>
  </div>
  <div class="tour-screen">{"".join(panels)}</div>

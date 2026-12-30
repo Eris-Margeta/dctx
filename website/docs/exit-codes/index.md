@@ -32,6 +32,25 @@ Every failure prints two lines on stderr: `[no] Error: <what went wrong>` (prefi
 - `dctx` with no command opens the interactive menu only when stdin and stdout are terminals; otherwise it prints the short usage as a hint and exits 2.
 - `dctx doctor` follows the contract; `dctx rpc` keeps exit 0 at end of input (see Engine RPC below).
 
+## Evidence
+
+The source-build [evidence command](https://www.dctx.internet.technology/docs/evidence/) uses the same numeric
+categories with distinct JSON states. In one-shot mode check the exit code
+and the entire frame.
+
+| Code | Frame status | Reasons or cases |
+|---|---|---|
+| 0 | `ready` | All required claims are satisfied. `--help` also exits 0 and prints text. |
+| 1 | `blocked` | `unknown`, `unavailable`, `ambiguous` or `incomplete` |
+| 2 | `error` | `invalid`, `unsupported`, `stale`, `budget` or `reset_required` |
+| 3 | `error` | `busy`, `limit`, `search_limit`, `cancelled`, `corrupt` or `io` |
+
+Argument and storage setup failures can occur before a frame is available.
+When a reply exceeds the wire cap and even its refusal cannot fit, stdout is
+empty. In the stdio profile, check each reply status. An explicit `close`
+replies with `closed` and exits 0. Clean EOF also exits 0. An unframeable
+reply exits 2 and a transport I/O failure exits 3.
+
 ## Outside the contract
 
 `dctx plugin …` and `dctx git …` return the plugin host's own codes.

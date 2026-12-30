@@ -23,7 +23,7 @@ def card_inputs(routes, geo: dict) -> dict[str, dict]:
     for i, route in enumerate(routes):
         if route.slug not in cards:
             cards[route.slug] = {
-                "title": "Give AI the right code, not all of it." if route.kind == "home" else route.title,
+                "title": route.title,
                 "crumb": "" if route.kind == "home" else route.path.strip("/").replace("/", " / "),
                 "desc": route.desc,
                 "seed": 101 + i,

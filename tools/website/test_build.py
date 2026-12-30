@@ -190,6 +190,31 @@ class Routes(unittest.TestCase):
         for r in routes:
             self.assertTrue(r.path.startswith("/") and (r.path.endswith("/") or r.path.endswith(".html")), r.path)
 
+    def test_product_name_and_evidence_entry_points(self):
+        from common import PRODUCT_NAME
+        from pages import home
+        from routes import NAV
+        from social_manifest import card_inputs
+
+        routes = build_routes(NEWS)
+        self.assertEqual(routes[0].title, PRODUCT_NAME)
+        self.assertEqual(card_inputs(routes, {})["home"]["title"], PRODUCT_NAME)
+        self.assertEqual(NAV[1], ("/docs/evidence/", "Evidence", "evidence"))
+
+        page = home.body()
+        self.assertIn('id="holy-trinity-testing"', page)
+        self.assertIn('https://github.com/Eris-Margeta/holy-trinity-testing', page)
+        self.assertIn('just trinity', page)
+        for label in ('Holy Trinity Testing', 'TLA+', 'Lean 4', 'Bend 2'):
+            self.assertIn(label, page)
+            self.assertIn(label, md.prepare("README.md"))
+        self.assertNotIn("```sh runnable", md.prepare("README.md"))
+        self.assertIn(f'<h1 id="hero-title">{PRODUCT_NAME}</h1>', page)
+        self.assertLess(page.index('id="evidence"'), page.index('id="workflows"'))
+        for path in ("/docs/evidence/", "/docs/context/", "/cli/#pack-a-project",
+                     "/templates/", "/docs/map-mode/"):
+            self.assertIn(f'href="{path}"', page)
+
     def test_every_document_exists(self):
         for slug, file, *_ in DOCS:
             self.assertTrue((ROOT / file).is_file(), file)
@@ -212,6 +237,15 @@ class Markdown(unittest.TestCase):
         self.assertIsNone(linker.resolve("README.md", "https://img.shields.io/badge/x"))
         self.assertIsNone(linker.resolve("README.md", "no/such/file.md"))
         self.assertIsNone(linker.resolve("README.md", "../outside.md"))
+
+    def test_wrapped_label_in_markdown_twin(self):
+        linker = md.Linker({"docs/CONTEXT.md": "/docs/context/"})
+        link = "[named\ncontext](CONTEXT.md)"
+        example = "\n\n```md\n" + link + "\n```\n"
+        source = link + example
+        twin = md._md_links(source, "docs/EVIDENCE.md", linker)
+        self.assertEqual(twin, f"[named\ncontext]({md.ORIGIN}/docs/context/)" + example)
+        self.assertEqual(md.strip_targets(source), md.strip_targets(twin))
 
     def test_strip_targets_ignores_only_link_targets(self):
         a = "See [the spec](docs/SPEC.md) and <a href=\"x\">y</a>.\n[ref]: docs/a.md\n"

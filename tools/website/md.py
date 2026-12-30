@@ -109,7 +109,7 @@ def prepare(rel: str, for_html: bool = True) -> str:
     text = read(rel)
     if not for_html:
         return text
-    if rel in ("docs/MODALITIES.md", "docs/START.md"):
+    if rel in ("README.md", "docs/MODALITIES.md", "docs/START.md"):
         # Keep the docs_examples marker in the source and Markdown twin.
         # Python-Markdown requires a single language token on these fences.
         text = re.sub(r"(?m)^(```sh) runnable$", r"\1", text)
@@ -160,7 +160,7 @@ def _md_links(text: str, rel: str, linker: Linker) -> str:
 
     parts = re.split(r"(^```.*?^```[ \t]*$)", text, flags=re.M | re.S)
     for i in range(0, len(parts), 2):
-        parts[i] = re.sub(r"(!?)\[([^\]\n]*)\]\(<?([^)\s>]+)>?(\s+\"[^\"]*\")?\)", inline, parts[i])
+        parts[i] = re.sub(r"(!?)\[([^\[\]]*)\]\(<?([^)\s>]+)>?(\s+\"[^\"]*\")?\)", inline, parts[i])
         parts[i] = re.sub(r"(?m)^(\[[^\]]+\]:\s*)(\S+)", reference, parts[i])
         parts[i] = re.sub(r'((?:href|src)=")([^"]+)(")', attribute, parts[i])
     return "".join(parts)
@@ -240,7 +240,7 @@ def render(rel: str, linker: Linker) -> Doc:
 
 def strip_targets(text: str) -> str:
     """Text with every link target blanked: what check.py compares between a twin and its source."""
-    text = re.sub(r"(!?\[[^\]\n]*\])\(<?[^)\s>]+>?(\s+\"[^\"]*\")?\)", r"\1()", text)
+    text = re.sub(r"(!?\[[^\[\]]*\])\(<?[^)\s>]+>?(\s+\"[^\"]*\")?\)", r"\1()", text)
     text = re.sub(r"(?m)^(\[[^\]]+\]:\s*)\S+", r"\1", text)
     text = re.sub(r'((?:href|src)=")[^"]+(")', r"\1\2", text)
-    return re.sub(r"\[([^\]\n]*)\]\(\)", r"\1", text)
+    return re.sub(r"\[([^\[\]]*)\]\(\)", r"\1", text)

@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Named context · dctx</title>
+<script>/* Runs before first paint: theme and motion preference, so there is no flash. */
+(function () {
+  var d = document.documentElement, t = null, m = null;
+  d.className = d.className.replace('no-js', 'js');
+  try { t = localStorage.getItem('dctx-theme'); m = localStorage.getItem('dctx-motion'); } catch (e) {}
+  if (t === 'light' || t === 'dark') d.setAttribute('data-theme', t);
+  if (m !== 'off' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) d.classList.add('motion');
+})();</script>
+<link rel="stylesheet" href="/assets/site.a7843974.css">
+<link rel="preload" href="/assets/geist-400.aad4167d.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/geist-600.faf0a80a.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/jetbrains-mono-400.00dcab16.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/jetbrains-mono-500.1cf4f3d2.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="description" content="Gather bounded source and one-hop related context for a file or symbol.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="generator" content="dctx website builder">
+<meta name="dctx-build" content="dac62913ff40f06e73d2b294448347d0c127bcd528e36ec0889d01ebf1fab75c">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfaff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#07060f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://www.dctx.internet.technology/docs/context/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="dctx">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Named context · dctx">
+<meta property="og:description" content="Gather bounded source and one-hop related context for a file or symbol.">
+<meta property="og:url" content="https://www.dctx.internet.technology/docs/context/">
+<meta property="og:image" content="https://www.dctx.internet.technology/assets/og/docs-context.gif?v=a372fed7a171">
+<meta property="og:image:type" content="image/gif">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="dctx: Named context. Gather bounded source and one-hop related context for a file or symbol.">
+<meta property="og:image" content="https://www.dctx.internet.technology/assets/og/docs-context.png?v=c41abe5042b3">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="dctx: Named context. Gather bounded source and one-hop related context for a file or symbol.">
+<meta property="article:modified_time" content="2026-11-19T01:17:52Z">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Named context · dctx">
+<meta name="twitter:description" content="Gather bounded source and one-hop related context for a file or symbol.">
+<meta name="twitter:image" content="https://www.dctx.internet.technology/assets/og/docs-context.twitter.png?v=95da15a8e11e">
+<meta name="twitter:image:alt" content="dctx: Named context. Gather bounded source and one-hop related context for a file or symbol.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="alternate icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="license" href="https://www.apache.org/licenses/LICENSE-2.0">
+<link rel="author" href="https://tejl.com/">
+<link rel="help" href="/docs/">
+<link rel="search" type="application/opensearchdescription+xml" title="dctx" href="/opensearch.xml">
+<link rel="alternate" type="application/atom+xml" title="dctx news" href="/news/feed.xml">
+<link rel="alternate" type="application/atom+xml" title="dctx releases" href="/changelog/feed.xml">
+<link rel="alternate" type="text/markdown" href="/docs/context/index.md" title="Named context as Markdown">
+<link rel="prev" href="/docs/evidence/">
+<link rel="next" href="/docs/map-mode/">
+<script src="/assets/page.d38bdc8d.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://www.dctx.internet.technology/#organization",
+   "name": "TEJL",
+   "url": "https://tejl.com/",
+   "logo": "https://www.dctx.internet.technology/assets/tejl-logo-off-black.svg",
+   "email": "info@tejl.com",
+   "sameAs": [
+    "https://tejl.hr/"
+   ],
+   "founder": {
+    "@id": "https://www.dctx.internet.technology/#author"
+   }
+  },
+  {
+   "@type": "Person",
+   "@id": "https://www.dctx.internet.technology/#author",
+   "name": "Eris Margeta",
+   "url": "https://tejl.com/",
+   "sameAs": [
+    "https://github.com/Eris-Margeta"
+   ],
+   "jobTitle": "Founder",
+   "worksFor": {
+    "@id": "https://www.dctx.internet.technology/#organization"
+   }
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://www.dctx.internet.technology/#website",
+   "url": "https://www.dctx.internet.technology/",
+   "name": "dctx",
+   "inLanguage": "en",
+   "publisher": {
+    "@id": "https://www.dctx.internet.technology/#organization"
+   },
+   "potentialAction": {
+    "@type": "SearchAction",
+    "target": "https://www.dctx.internet.technology/search/?q={search_term_string}",
+    "query-input": "required name=search_term_string"
+   }
+  },
+  {
+   "@type": "SoftwareApplication",
+   "@id": "https://www.dctx.internet.technology/#software",
+   "name": "dctx",
+   "softwareVersion": "1.3.2",
+   "applicationCategory": "DeveloperApplication",
+   "operatingSystem": "Linux, macOS, Windows",
+   "alternateName": "Deterministic Evidence and Context Engine",
+   "description": "Retrieve source evidence and assemble bounded project context locally.",
+   "url": "https://www.dctx.internet.technology/",
+   "license": "https://www.apache.org/licenses/LICENSE-2.0",
+   "isAccessibleForFree": true,
+   "codeRepository": "https://github.com/Eris-Margeta/dctx",
+   "programmingLanguage": "Rust",
+   "releaseNotes": "https://www.dctx.internet.technology/changelog/#v1-3-2",
+   "softwareHelp": {
+    "@type": "CreativeWork",
+    "url": "https://www.dctx.internet.technology/docs/"
+   },
+   "author": {
+    "@id": "https://www.dctx.internet.technology/#author"
+   },
+   "publisher": {
+    "@id": "https://www.dctx.internet.technology/#organization"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "@id": "https://www.dctx.internet.technology/docs/context/#breadcrumb",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "dctx",
+     "item": "https://www.dctx.internet.technology/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Documentation",
+     "item": "https://www.dctx.internet.technology/docs/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Named context",
+     "item": "https://www.dctx.internet.technology/docs/context/"
+    }
+   ]
+  },
+  {
+   "@type": "WebPage",
+   "@id": "https://www.dctx.internet.technology/docs/context/#webpage",
+   "url": "https://www.dctx.internet.technology/docs/context/",
+   "name": "Named context",
+   "description": "Gather bounded source and one-hop related context for a file or symbol.",
+   "inLanguage": "en",
+   "isPartOf": {
+    "@id": "https://www.dctx.internet.technology/#website"
+   },
+   "breadcrumb": {
+    "@id": "https://www.dctx.internet.technology/docs/context/#breadcrumb"
+   }
+  },
+  {
+   "@type": "TechArticle",
+   "@id": "https://www.dctx.internet.technology/docs/context/#article",
+   "headline": "Named context and delivery sessions",
+   "description": "Gather bounded source and one-hop related context for a file or symbol.",
+   "url": "https://www.dctx.internet.technology/docs/context/",
+   "inLanguage": "en",
+   "about": {
+    "@id": "https://www.dctx.internet.technology/#software"
+   },
+   "author": {
+    "@id": "https://www.dctx.internet.technology/#author"
+   },
+   "publisher": {
+    "@id": "https://www.dctx.internet.technology/#organization"
+   },
+   "isPartOf": {
+    "@id": "https://www.dctx.internet.technology/#website"
+   },
+   "mainEntityOfPage": {
+    "@id": "https://www.dctx.internet.technology/docs/context/#webpage"
+   },
+   "wordCount": 737,
+   "encoding": {
+    "@type": "MediaObject",
+    "contentUrl": "https://www.dctx.internet.technology/docs/context/index.md",
+    "encodingFormat": "text/markdown"
+   },
+   "dateModified": "2026-11-19T01:17:52Z"
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="hdr">
+ <div class="wrap hdr-in">
+  <a class="brand" href="/"><svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8" fill="#14101f"/><path d="M11.5 9H8.5v14h3M20.5 9h3v14h-3" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="square"/><circle cx="16" cy="16" r="2.6" fill="#8b5cf6"/></svg><span>dctx</span><span class="ver">1.3.2</span></a>
+  <nav class="nav" aria-label="Primary"><ul><li><a href="/start/">Start</a></li><li><a href="/docs/evidence/">Evidence</a></li><li><a href="/cli/">CLI</a></li><li><a href="/examples/">Examples</a></li><li><a href="/templates/">Templates</a></li><li><a href="/benchmarks/">Benchmarks</a></li><li><a href="/docs/" aria-current="page">Docs</a></li><li><a href="https://github.com/Eris-Margeta/dctx">GitHub</a></li></ul></nav>
+  <div class="hdr-end">
+   <a class="tbtn search-link" href="/search/" aria-label="Search"><svg width="16" height="16" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></a>
+   <button class="tbtn" id="theme-toggle" type="button" aria-label="Switch colour theme" hidden><svg width="16" height="16" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg></button>
+   <details class="menu"><summary class="tbtn" aria-label="Menu"><svg width="16" height="16" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+    <nav class="menu-panel" aria-label="Mobile"><ul><li><a href="/start/">Start</a></li><li><a href="/docs/evidence/">Evidence</a></li><li><a href="/cli/">CLI</a></li><li><a href="/examples/">Examples</a></li><li><a href="/templates/">Templates</a></li><li><a href="/benchmarks/">Benchmarks</a></li><li><a href="/docs/" aria-current="page">Docs</a></li><li><a href="https://github.com/Eris-Margeta/dctx">GitHub</a></li></ul></nav></details>
+  </div>
+ </div>
+</header>
+<main id="main">
+<div class="wrap docs-grid"><aside class="sidebar" aria-label="Documentation"><p class="side-h"><a href="/docs/">All documents</a></p><p class="side-h">Start</p><ul><li><a href="/docs/start/">What dctx is</a></li><li><a href="/start/">Choose your path</a></li><li><a href="/docs/start/#safe-path-in-ten-minutes">Safe path in ten minutes</a></li><li><a href="/why/">Why dctx</a></li><li><a href="/docs/readme/">README and quick start</a></li></ul><p class="side-h">Modalities</p><ul><li><a href="/docs/evidence/">Exact source evidence</a></li><li><a href="/docs/context/" aria-current="page">Named context</a></li><li><a href="/docs/map-mode/">Explore with map</a></li><li><a href="/cli/#pack-a-project">Pack a project</a></li><li><a href="/docs/modalities/">Choosing how to use dctx</a></li><li><a href="/docs/agents/">Agent snippet</a></li><li><a href="/docs/modalities/#rust-library-embed-the-facade">Libraries</a></li><li><a href="/docs/modalities/#ci--prompt-cache-prefix-stability">CI and caching</a></li><li><a href="/docs/plugins/">Plugins guide</a></li></ul><p class="side-h">Scopes</p><ul><li><a href="/start/#two-scopes">Two scopes, one binary</a></li><li><a href="/start/#responsibilities">Who is responsible for what</a></li></ul><p class="side-h">Engine</p><ul><li><a href="/docs/spec/">Specification</a></li><li><a href="/docs/privacy/">Privacy guarantees</a></li><li><a href="/docs/modalities/#huge-trees-scope-before-indexing">Cache and limits</a></li><li><a href="/docs/language-coverage/">Language coverage (ADR-018)</a></li><li><a href="/docs/templates-contract/">Template contract (DTS v2)</a></li><li><a href="/docs/templating/">Templating engine (ADR-003)</a></li><li><a href="/docs/crate-map/">Crate map</a></li></ul><p class="side-h">Reference</p><ul><li><a href="/cli/">CLI reference</a></li><li><a href="/docs/exit-codes/">CLI exit codes</a></li><li><a href="/languages/">Languages</a></li><li><a href="/templates/">Templates</a></li><li><a href="/examples/">Examples</a></li></ul><p class="side-h">Trust</p><ul><li><a href="/benchmarks/">Benchmarks</a></li><li><a href="/docs/benchmark/">Measurement evidence</a></li><li><a href="/docs/stability/">Byte-stability report</a></li><li><a href="/docs/benchmark-oct/">Earlier two-way study</a></li><li><a href="/why/#the-philosophy">Philosophy</a></li><li><a href="/security/">Security policy</a></li><li><a href="/docs/releasing/">Releasing</a></li><li><a href="/docs/contributing/">Contributing</a></li><li><a href="/trademark/">Trademark</a></li><li><a href="/maintenance/">Maintenance</a></li></ul><p class="side-h">For AI evaluators</p><ul><li><a href="/for-ai-evaluators/">Facts and verification</a></li><li><a href="/llms.txt">llms.txt</a></li></ul></aside><article class="prose"><nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">dctx</a></li><li><a href="/docs/">Documentation</a></li><li><a href="/docs/context/" aria-current="page">Named context</a></li></ol></nav><h1 id="named-context-and-delivery-sessions">Named context and delivery sessions</h1><p class="doc-meta"><a href="https://github.com/Eris-Margeta/dctx/blob/main/docs/CONTEXT.md">View source</a> &middot; <a href="https://github.com/Eris-Margeta/dctx/edit/main/docs/CONTEXT.md">Edit on GitHub</a> &middot; <a href="/docs/context/index.md" type="text/markdown">Markdown</a> &middot; <code>docs/CONTEXT.md</code> &middot; 737 words &middot; updated <time datetime="2026-11-19">19 November 2026</time></p><details class="toc-m"><summary><svg class="disclosure" width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true" focusable="false"><path d="m2 1 6 4-6 4z"/></svg>On this page</summary><ul><li><a href="#opt-in-deduplication">Opt-in deduplication</a></li><li><a href="#equivalent-surfaces">Equivalent surfaces</a></li></ul></details>
+<p><code>dctx context TARGET</code> returns a small ranked context page for a file, symbol name,
+or stable node ID. Selection, content identities, budgets, deduplication, and both
+encodings belong to the engine. Transports forward the engine's page unchanged.
+The existing <code>dctx pack --for TEXT</code> task-context operation remains available.
+Run these examples from a Rust project with a <code>ping</code> function in <code>src/lib.rs</code>.</p>
+<p>```sh runnable
+dctx context src/lib.rs --place .
+dctx context 's:src/lib.rs#ping' --json --budget 3000
+dctx context ping ping --session review-1 --dedupe --json</p>
+<div class="hl"><pre><code>
+Targets are limited to 1024 UTF-8 bytes without control characters.
+A plain file name resolves to its module before symbol search. Symbol names use
+the existing engine's ranked `find` results (score descending, stable ID ascending);
+use a stable ID to select a particular declaration when names collide. A verified
+`read` of the selected target comes first, capped at 40 source lines and the read
+verb's existing hard byte/token limits. Then `neighbors` selects at most four
+one-hop call/import relations using its existing ranking. `explain` supplies their
+signatures and summaries. The engine includes each related node once. There is no
+recursive expansion. Files with no call/import relations need only their source
+chunk. Read truncation markers and any read continuation are preserved.
+
+The default final-page budget is 3000 estimated tokens; accepted requests are
+100..=100000. The estimate is `ceil(2 * encoded_UTF8_bytes / 7)`, including all JSON
+escaping, chunk metadata, references, headers, and the final newline. Host,
+session, and template policy ceilings also apply. The engine drops related chunks
+from the end until the page fits. If the target chunk cannot fit, it returns
+`BudgetTooSmall`; it never silently removes the target. `more` counts omitted
+related records, including those excluded by the neighbors query's caps. Missing
+targets produce an empty page and CLI exit 1. Invalid requests use exit 2.
+
+## Content IDs
+
+Every context chunk has an engine-generated ID:
+
+```text
+chunk:v1:sha256:&lt;64 lowercase hexadecimal digits&gt;:&lt;content UTF-8 byte length&gt;</code></pre></div>
+<p>SHA-256 covers <code>dctx-chunk-v1</code> followed by a NUL byte, then three fields in order:
+<code>role</code>, <code>target</code>, and <code>content</code>. Each field is encoded as its UTF-8 byte length
+(an unsigned 64-bit little-endian integer), followed by its exact UTF-8 bytes.
+The decimal length at the end of the ID measures only <code>content</code>.</p>
+<p>Roles are <code>source</code> and <code>related</code>; targets are stable engine node IDs. Source
+content starts with <code>path:first-last</code> and LF, followed by the verified read text.
+Related content contains that location, LF, the signature (or kind), LF, and the
+summary. Read locations describe the original indexed node span; truncation is
+marked by the existing read renderer. No whitespace or Unicode normalization is
+performed. Changed content, role, target, or location changes the ID. Unchanged
+chunks retain their IDs across processes, snapshots, budgets, output formats,
+and transports. Absolute source roots, timestamps, session IDs, generation IDs,
+and transport envelopes do not enter chunk identity.</p>
+<h2 id="opt-in-deduplication">Opt-in deduplication<a class="hd" href="#opt-in-deduplication" aria-label="Link to Opt-in deduplication">#</a></h2>
+<p><code>--dedupe --session ID</code> enables engine-side delivery history. The first successful
+page carries full chunks. Later pages in that delivery session carry the same IDs
+with references in place of previously delivered content. Without <code>--dedupe</code>,
+every page contains full content and does not update delivery history.</p>
+<p>A delivery session lasts for one CLI invocation or one RPC connection. Multiple
+CLI targets (at most 64 per invocation) are processed in order, producing consecutive text pages or NDJSON
+with <code>--json</code>. RPC connections can retain multiple independent named sessions.
+New connections and new CLI processes start with empty history, even when an ID is
+reused. Nothing persists on disk. Clients must retain full chunks while using a
+session. Library callers own a <code>dctx::context::ContextSessions</code> value and can call
+<code>reset(ID)</code> to discard history explicitly.</p>
+<p>The engine supports up to 128 live session IDs and 4096 unique chunks per session.
+Capacity exhaustion refuses the request without eviction. Session IDs must be
+1..=128 UTF-8 bytes without control characters. Dedupe still verifies current
+source access and freshness; a cached ID cannot bypass a denied or stale read.
+Refusals never mark chunks delivered. Selection and budget fitting use full
+chunks before reference substitution, so repeated requests select the same context.</p>
+<h2 id="equivalent-surfaces">Equivalent surfaces<a class="hd" href="#equivalent-surfaces" aria-label="Link to Equivalent surfaces">#</a></h2>
+<p>CLI:</p>
+<p>```sh runnable
+dctx context ping --json --session review-1 --dedupe</p>
+<div class="hl"><pre><code>
+RPC uses the existing `context` verb after `hello`, with CLI context arguments.
+The older `context` request using `--for TEXT` still selects task context.
+
+```jsonl
+{"id":0,"verb":"hello"}
+{"id":1,"verb":"context","args":["ping","--session","review-1","--dedupe"]}</code></pre></div>
+<p>RPC returns the JSON page as <code>result.output</code>. This string matches CLI <code>--json</code>
+output byte for byte, including LF.
+The JSON page has <code>v</code>, <code>verb</code>, resolved <code>target</code>, ranked <code>chunks</code>, <code>more</code>, and
+<code>next</code>. Every full chunk has <code>id</code>, <code>role</code>, <code>target</code>, <code>ref: false</code>, and <code>content</code>.
+References have <code>ref: true</code> and omit <code>content</code>. Text uses <code>## chunk ID ROLE TARGET</code>
+or <code>## ref ID ROLE TARGET</code>, followed by content only for a full chunk.</p><nav class="pager" aria-label="Previous and next"><a class="prev" href="/docs/evidence/" rel="prev"><span>Previous</span>Exact source evidence</a><a class="next" href="/docs/map-mode/" rel="next"><span>Next</span>Map mode guide</a></nav></article><nav class="toc" aria-label="On this page"><p class="side-h">On this page</p><ul><li class="l2"><a href="#opt-in-deduplication">Opt-in deduplication</a></li><li class="l2"><a href="#equivalent-surfaces">Equivalent surfaces</a></li></ul></nav></div>
+</main>
+<footer class="ftr">
+ <div class="wrap">
+  <div class="ftr-grid">
+   <div class="ftr-brand">
+    <a class="brand" href="/"><svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8" fill="#14101f"/><path d="M11.5 9H8.5v14h3M20.5 9h3v14h-3" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="square"/><circle cx="16" cy="16" r="2.6" fill="#8b5cf6"/></svg><span>dctx</span></a>
+    <p>Deterministic Evidence and Context Engine</p>
+    <p>Retrieve exact source and assemble bounded project context locally.</p>
+    <p class="mono small">dctx 1.3.2 &middot; Apache-2.0</p>
+    <p class="ftr-prefs"><button class="tbtn" id="motion-toggle" type="button" aria-pressed="true" hidden>Animations: on</button></p>
+   </div>
+   <nav aria-labelledby="f-product"><h2 id="f-product">Product</h2><ul><li><a href="/start/">Choose your path</a></li><li><a href="/docs/evidence/">Exact source evidence</a></li><li><a href="/docs/context/">Named context</a></li><li><a href="/docs/">Documentation</a></li><li><a href="/cli/">CLI reference</a></li><li><a href="/examples/">Examples</a></li><li><a href="/templates/">Templates</a></li><li><a href="/playground/">Playground</a></li><li><a href="/languages/">Languages</a></li><li><a href="/benchmarks/">Benchmarks</a></li></ul></nav>
+   <nav aria-labelledby="f-res"><h2 id="f-res">Resources</h2><ul><li><a href="/docs/spec/">Specification</a></li><li><a href="/changelog/">Changelog</a></li><li><a href="/news/">News</a></li><li><a href="/news/feed.xml">News feed (Atom)</a></li><li><a href="/changelog/feed.xml">Release feed (Atom)</a></li><li><a href="/for-ai-evaluators/">For AI evaluators</a></li><li><a href="/llms-small.txt">llms-small.txt</a></li><li><a href="/llms.txt">llms.txt</a></li><li><a href="/llms-full.txt">llms-full.txt</a></li><li><a href="/search/">Search</a></li></ul></nav>
+   <nav aria-labelledby="f-proj"><h2 id="f-proj">Project</h2><ul><li><a href="https://github.com/Eris-Margeta/dctx">Source code</a></li><li><a href="https://github.com/Eris-Margeta/dctx/issues">Issues</a></li><li><a href="/security/">Security policy</a></li><li><a href="/.well-known/security.txt">security.txt</a></li><li><a href="https://github.com/sponsors/Eris-Margeta">Sponsor</a></li><li><a href="/maintenance/">Maintenance</a></li><li><a href="/trademark/">Trademark</a></li><li><a href="https://github.com/Eris-Margeta/dctx/blob/main/LICENSE">License (Apache-2.0)</a></li><li><a href="mailto:info@tejl.com?subject=dctx">Contact</a></li></ul></nav>
+  </div>
+  <div class="ftr-bottom">
+   <div>
+    <p>© 2026 TEJL - tvornica elektroničkih jedinica i logike</p>
+    <p>dctx is open source under Apache-2.0.</p>
+    <p>&ldquo;dctx&rdquo; and its logo are trademarks of Eris Margeta (<a href="/trademark/">trademark policy</a>). This site uses no cookies, analytics or third-party requests.</p>
+   </div>
+   <div class="credit">
+    <p>Published by TEJL - tvornica elektroničkih jedinica i logike<br><a href="https://tejl.com/">TEJL.com</a> &middot; <a href="https://tejl.hr/">TEJL&#46;hr</a></p>
+    <a class="credit-logo" href="https://tejl.com/" aria-label="TEJL, publisher of dctx"><img src="/assets/tejl-logo-off-black.svg" width="818" height="422" alt="" loading="lazy" decoding="async"></a>
+   </div>
+  </div>
+ </div>
+</footer>
+</body>
+</html>

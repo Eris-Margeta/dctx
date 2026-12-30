@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exact source evidence · dctx</title>
+<script>/* Runs before first paint: theme and motion preference, so there is no flash. */
+(function () {
+  var d = document.documentElement, t = null, m = null;
+  d.className = d.className.replace('no-js', 'js');
+  try { t = localStorage.getItem('dctx-theme'); m = localStorage.getItem('dctx-motion'); } catch (e) {}
+  if (t === 'light' || t === 'dark') d.setAttribute('data-theme', t);
+  if (m !== 'off' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) d.classList.add('motion');
+})();</script>
+<link rel="stylesheet" href="/assets/site.a7843974.css">
+<link rel="preload" href="/assets/geist-400.aad4167d.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/geist-600.faf0a80a.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/jetbrains-mono-400.00dcab16.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/jetbrains-mono-500.1cf4f3d2.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="description" content="Read a bounded byte range with its source location and identity.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="generator" content="dctx website builder">
+<meta name="dctx-build" content="dac62913ff40f06e73d2b294448347d0c127bcd528e36ec0889d01ebf1fab75c">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbfaff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#07060f" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://www.dctx.internet.technology/docs/evidence/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="dctx">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Exact source evidence · dctx">
+<meta property="og:description" content="Read a bounded byte range with its source location and identity.">
+<meta property="og:url" content="https://www.dctx.internet.technology/docs/evidence/">
+<meta property="og:image" content="https://www.dctx.internet.technology/assets/og/docs-evidence.gif?v=a2b11ce15bec">
+<meta property="og:image:type" content="image/gif">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="dctx: Exact source evidence. Read a bounded byte range with its source location and identity.">
+<meta property="og:image" content="https://www.dctx.internet.technology/assets/og/docs-evidence.png?v=9ea6b545b0d3">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="dctx: Exact source evidence. Read a bounded byte range with its source location and identity.">
+<meta property="article:modified_time" content="2026-12-30T11:23:59+01:00">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Exact source evidence · dctx">
+<meta name="twitter:description" content="Read a bounded byte range with its source location and identity.">
+<meta name="twitter:image" content="https://www.dctx.internet.technology/assets/og/docs-evidence.twitter.png?v=a9233789dcc8">
+<meta name="twitter:image:alt" content="dctx: Exact source evidence. Read a bounded byte range with its source location and identity.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="alternate icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="license" href="https://www.apache.org/licenses/LICENSE-2.0">
+<link rel="author" href="https://tejl.com/">
+<link rel="help" href="/docs/">
+<link rel="search" type="application/opensearchdescription+xml" title="dctx" href="/opensearch.xml">
+<link rel="alternate" type="application/atom+xml" title="dctx news" href="/news/feed.xml">
+<link rel="alternate" type="application/atom+xml" title="dctx releases" href="/changelog/feed.xml">
+<link rel="alternate" type="text/markdown" href="/docs/evidence/index.md" title="Exact source evidence as Markdown">
+<link rel="prev" href="/docs/modalities/">
+<link rel="next" href="/docs/context/">
+<script src="/assets/page.d38bdc8d.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://www.dctx.internet.technology/#organization",
+   "name": "TEJL",
+   "url": "https://tejl.com/",
+   "logo": "https://www.dctx.internet.technology/assets/tejl-logo-off-black.svg",
+   "email": "info@tejl.com",
+   "sameAs": [
+    "https://tejl.hr/"
+   ],
+   "founder": {
+    "@id": "https://www.dctx.internet.technology/#author"
+   }
+  },
+  {
+   "@type": "Person",
+   "@id": "https://www.dctx.internet.technology/#author",
+   "name": "Eris Margeta",
+   "url": "https://tejl.com/",
+   "sameAs": [
+    "https://github.com/Eris-Margeta"
+   ],
+   "jobTitle": "Founder",
+   "worksFor": {
+    "@id": "https://www.dctx.internet.technology/#organization"
+   }
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://www.dctx.internet.technology/#website",
+   "url": "https://www.dctx.internet.technology/",
+   "name": "dctx",
+   "inLanguage": "en",
+   "publisher": {
+    "@id": "https://www.dctx.internet.technology/#organization"
+   },
+   "potentialAction": {
+    "@type": "SearchAction",
+    "target": "https://www.dctx.internet.technology/search/?q={search_term_string}",
+    "query-input": "required name=search_term_string"
+   }
+  },
+  {
+   "@type": "SoftwareApplication",
+   "@id": "https://www.dctx.internet.technology/#software",
+   "name": "dctx",
+   "softwareVersion": "1.3.2",
+   "applicationCategory": "DeveloperApplication",
+   "operatingSystem": "Linux, macOS, Windows",
+   "alternateName": "Deterministic Evidence and Context Engine",
+   "description": "Retrieve source evidence and assemble bounded project context locally.",
+   "url": "https://www.dctx.internet.technology/",
+   "license": "https://www.apache.org/licenses/LICENSE-2.0",
+   "isAccessibleForFree": true,
+   "codeRepository": "https://github.com/Eris-Margeta/dctx",
+   "programmingLanguage": "Rust",
+   "releaseNotes": "https://www.dctx.internet.technology/changelog/#v1-3-2",
+   "softwareHelp": {
+    "@type": "CreativeWork",
+    "url": "https://www.dctx.internet.technology/docs/"
+   },
+   "author": {
+    "@id": "https://www.dctx.internet.technology/#author"
+   },
+   "publisher": {
+    "@id": "https://www.dctx.internet.technology/#organization"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "@id": "https://www.dctx.internet.technology/docs/evidence/#breadcrumb",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "dctx",
+     "item": "https://www.dctx.internet.technology/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Documentation",
+     "item": "https://www.dctx.internet.technology/docs/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Exact source evidence",
+     "item": "https://www.dctx.internet.technology/docs/evidence/"
+    }
+   ]
+  },
+  {
+   "@type": "WebPage",
+   "@id": "https://www.dctx.internet.technology/docs/evidence/#webpage",
+   "url": "https://www.dctx.internet.technology/docs/evidence/",
+   "name": "Exact source evidence",
+   "description": "Read a bounded byte range with its source location and identity.",
+   "inLanguage": "en",
+   "isPartOf": {
+    "@id": "https://www.dctx.internet.technology/#website"
+   },
+   "breadcrumb": {
+    "@id": "https://www.dctx.internet.technology/docs/evidence/#breadcrumb"
+   }
+  },
+  {
+   "@type": "TechArticle",
+   "@id": "https://www.dctx.internet.technology/docs/evidence/#article",
+   "headline": "Exact source evidence",
+   "description": "Read a bounded byte range with its source location and identity.",
+   "url": "https://www.dctx.internet.technology/docs/evidence/",
+   "inLanguage": "en",
+   "about": {
+    "@id": "https://www.dctx.internet.technology/#software"
+   },
+   "author": {
+    "@id": "https://www.dctx.internet.technology/#author"
+   },
+   "publisher": {
+    "@id": "https://www.dctx.internet.technology/#organization"
+   },
+   "isPartOf": {
+    "@id": "https://www.dctx.internet.technology/#website"
+   },
+   "mainEntityOfPage": {
+    "@id": "https://www.dctx.internet.technology/docs/evidence/#webpage"
+   },
+   "wordCount": 1828,
+   "encoding": {
+    "@type": "MediaObject",
+    "contentUrl": "https://www.dctx.internet.technology/docs/evidence/index.md",
+    "encodingFormat": "text/markdown"
+   },
+   "dateModified": "2026-12-30T11:23:59+01:00"
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="hdr">
+ <div class="wrap hdr-in">
+  <a class="brand" href="/"><svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8" fill="#14101f"/><path d="M11.5 9H8.5v14h3M20.5 9h3v14h-3" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="square"/><circle cx="16" cy="16" r="2.6" fill="#8b5cf6"/></svg><span>dctx</span><span class="ver">1.3.2</span></a>
+  <nav class="nav" aria-label="Primary"><ul><li><a href="/start/">Start</a></li><li><a href="/docs/evidence/" aria-current="page">Evidence</a></li><li><a href="/cli/">CLI</a></li><li><a href="/examples/">Examples</a></li><li><a href="/templates/">Templates</a></li><li><a href="/benchmarks/">Benchmarks</a></li><li><a href="/docs/">Docs</a></li><li><a href="https://github.com/Eris-Margeta/dctx">GitHub</a></li></ul></nav>
+  <div class="hdr-end">
+   <a class="tbtn search-link" href="/search/" aria-label="Search"><svg width="16" height="16" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></a>
+   <button class="tbtn" id="theme-toggle" type="button" aria-label="Switch colour theme" hidden><svg width="16" height="16" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg></button>
+   <details class="menu"><summary class="tbtn" aria-label="Menu"><svg width="16" height="16" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+    <nav class="menu-panel" aria-label="Mobile"><ul><li><a href="/start/">Start</a></li><li><a href="/docs/evidence/" aria-current="page">Evidence</a></li><li><a href="/cli/">CLI</a></li><li><a href="/examples/">Examples</a></li><li><a href="/templates/">Templates</a></li><li><a href="/benchmarks/">Benchmarks</a></li><li><a href="/docs/">Docs</a></li><li><a href="https://github.com/Eris-Margeta/dctx">GitHub</a></li></ul></nav></details>
+  </div>
+ </div>
+</header>
+<main id="main">
+<div class="wrap docs-grid"><aside class="sidebar" aria-label="Documentation"><p class="side-h"><a href="/docs/">All documents</a></p><p class="side-h">Start</p><ul><li><a href="/docs/start/">What dctx is</a></li><li><a href="/start/">Choose your path</a></li><li><a href="/docs/start/#safe-path-in-ten-minutes">Safe path in ten minutes</a></li><li><a href="/why/">Why dctx</a></li><li><a href="/docs/readme/">README and quick start</a></li></ul><p class="side-h">Modalities</p><ul><li><a href="/docs/evidence/" aria-current="page">Exact source evidence</a></li><li><a href="/docs/context/">Named context</a></li><li><a href="/docs/map-mode/">Explore with map</a></li><li><a href="/cli/#pack-a-project">Pack a project</a></li><li><a href="/docs/modalities/">Choosing how to use dctx</a></li><li><a href="/docs/agents/">Agent snippet</a></li><li><a href="/docs/modalities/#rust-library-embed-the-facade">Libraries</a></li><li><a href="/docs/modalities/#ci--prompt-cache-prefix-stability">CI and caching</a></li><li><a href="/docs/plugins/">Plugins guide</a></li></ul><p class="side-h">Scopes</p><ul><li><a href="/start/#two-scopes">Two scopes, one binary</a></li><li><a href="/start/#responsibilities">Who is responsible for what</a></li></ul><p class="side-h">Engine</p><ul><li><a href="/docs/spec/">Specification</a></li><li><a href="/docs/privacy/">Privacy guarantees</a></li><li><a href="/docs/modalities/#huge-trees-scope-before-indexing">Cache and limits</a></li><li><a href="/docs/language-coverage/">Language coverage (ADR-018)</a></li><li><a href="/docs/templates-contract/">Template contract (DTS v2)</a></li><li><a href="/docs/templating/">Templating engine (ADR-003)</a></li><li><a href="/docs/crate-map/">Crate map</a></li></ul><p class="side-h">Reference</p><ul><li><a href="/cli/">CLI reference</a></li><li><a href="/docs/exit-codes/">CLI exit codes</a></li><li><a href="/languages/">Languages</a></li><li><a href="/templates/">Templates</a></li><li><a href="/examples/">Examples</a></li></ul><p class="side-h">Trust</p><ul><li><a href="/benchmarks/">Benchmarks</a></li><li><a href="/docs/benchmark/">Measurement evidence</a></li><li><a href="/docs/stability/">Byte-stability report</a></li><li><a href="/docs/benchmark-oct/">Earlier two-way study</a></li><li><a href="/why/#the-philosophy">Philosophy</a></li><li><a href="/security/">Security policy</a></li><li><a href="/docs/releasing/">Releasing</a></li><li><a href="/docs/contributing/">Contributing</a></li><li><a href="/trademark/">Trademark</a></li><li><a href="/maintenance/">Maintenance</a></li></ul><p class="side-h">For AI evaluators</p><ul><li><a href="/for-ai-evaluators/">Facts and verification</a></li><li><a href="/llms.txt">llms.txt</a></li></ul></aside><article class="prose"><nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">dctx</a></li><li><a href="/docs/">Documentation</a></li><li><a href="/docs/evidence/" aria-current="page">Exact source evidence</a></li></ol></nav><h1 id="exact-source-evidence">Exact source evidence</h1><p class="doc-meta"><a href="https://github.com/Eris-Margeta/dctx/blob/main/docs/EVIDENCE.md">View source</a> &middot; <a href="https://github.com/Eris-Margeta/dctx/edit/main/docs/EVIDENCE.md">Edit on GitHub</a> &middot; <a href="/docs/evidence/index.md" type="text/markdown">Markdown</a> &middot; <code>docs/EVIDENCE.md</code> &middot; 1,828 words &middot; updated <time datetime="2026-12-30">30 December 2026</time></p><details class="toc-m"><summary><svg class="disclosure" width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true" focusable="false"><path d="m2 1 6 4-6 4z"/></svg>On this page</summary><ul><li><a href="#try-it-in-a-temporary-project">Try it in a temporary project</a></li><li><a href="#build-a-packet-from-explicit-claims">Build a packet from explicit claims</a></li><li><a href="#source-guarantees-and-budgets">Source guarantees and budgets</a></li><li><a href="#repeated-requests-over-stdio">Repeated requests over stdio</a></li><li><a href="#embedding-the-evidence-engine">Embedding the evidence engine</a></li><li><a href="#isolated-managed-storage">Isolated managed storage</a></li><li><a href="#privacy-and-verification">Privacy and verification</a></li></ul></details>
+<p>dctx is the Deterministic Evidence and Context Engine. The evidence command
+returns a bounded source packet for a claim you can specify exactly. Use it
+when a reviewer needs the bytes, their location, and the basis on which dctx
+selected them. Use <a href="/docs/map-mode/">map</a> to discover candidates, <a href="/docs/context/">named
+context</a> to gather related records, or <a href="/docs/readme/#which-mode">packs and templates</a>
+to prepare a document.</p>
+<p>The examples require the current <a href="/docs/readme/#from-source">source build</a> with
+evidence and Rust syntax support. The v1.3.2 release archives and wrappers
+using those binaries predate this command. Run <code>dctx evidence --help</code> against
+the binary you intend to use.</p>
+<h2 id="try-it-in-a-temporary-project">Try it in a temporary project<a class="hd" href="#try-it-in-a-temporary-project" aria-label="Link to Try it in a temporary project">#</a></h2>
+<p>These shell examples use the same disposable project and leave the installed
+binary and existing project files alone. Run them in one shell after building
+dctx and making its executable available as <code>dctx</code>.</p>
+<div class="hl" data-lang="shell"><pre><code><span class="t-v">demo</span>=<span class="t-s">$(mktemp</span> <span class="t-f">-d)</span>
+<span class="t-f">mkdir</span> <span class="t-a">-p</span> <span class="t-s">"$demo/project/src"</span>
+<span class="t-f">printf</span> <span class="t-s">'pub fn a() {}\nmod outer {\n    pub fn b() {}\n}\n'</span> <span class="t-k">&gt;</span> <span class="t-s">"$demo/project/src/lib.rs"</span>
+<span class="t-f">cd</span> <span class="t-s">"$demo/project"</span>
+<span class="t-f">dctx</span> evidence <span class="t-a">--place</span> . <span class="t-a">--range</span> src/lib.rs 0 14 <span class="t-a">--max-bytes</span> 8192
+<span class="t-f">dctx</span> evidence <span class="t-a">--place</span> . <span class="t-a">--declaration</span> src/lib.rs <span class="t-s">'outer::b'</span> <span class="t-a">--max-bytes</span> 8192</code></pre></div>
+<p>The first command returns the first line including its LF. Offsets are
+zero-based UTF-8 bytes and the end is exclusive. A range may be empty. A range
+past EOF is unknown and a split UTF-8 character is invalid. The second command
+returns the source span of the unique file-local Rust declaration. Use
+<code>outer::b</code> to qualify the declaration by its enclosing scope.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Required JSON fields in addition to <code>id</code> and <code>kind</code></th>
+<th>What it establishes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>range</code></td>
+<td><code>path</code>, <code>start</code>, <code>end</code></td>
+<td>Exact bytes at that interval in an authorized UTF-8 file. No syntax extraction.</td>
+</tr>
+<tr>
+<td><code>declaration</code></td>
+<td><code>path</code>, <code>symbol</code></td>
+<td>A unique file-local Rust syntax declaration with its source location.</td>
+</tr>
+<tr>
+<td><code>relation</code></td>
+<td><code>path</code>, <code>from</code>, <code>edge</code>, <code>to</code></td>
+<td>One direct syntactic <code>contains</code> edge between named declarations in one Rust file.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The supported relation is about lexical containment. It provides no compiler
+binding, call resolution, macro expansion, cross-file inference, or proof of
+repository-wide presence or absence. An ambiguous declaration or insufficient
+parser coverage blocks the claim.</p>
+<h2 id="build-a-packet-from-explicit-claims">Build a packet from explicit claims<a class="hd" href="#build-a-packet-from-explicit-claims" aria-label="Link to Build a packet from explicit claims">#</a></h2>
+<p>Send one UTF-8 JSON request on stdin with <code>--request -</code>. Every claim is
+required. Request and claim IDs use 1–128 ASCII letters, digits, dots,
+underscores or hyphens. The command accepts at most 64 claims with distinct
+IDs. Paths are relative to the selected root. Absolute paths, parent traversal
+and path aliases are refused.</p>
+<p>The following request asks for a direct containment witness for the two
+declarations in the temporary example. The packet carries source for the
+parent and cites both occurrences and the child site.</p>
+<div class="hl" data-lang="shell"><pre><code><span class="t-f">dctx</span> evidence <span class="t-a">--place</span> . <span class="t-a">--request</span> - <span class="t-k">&lt;</span><span class="t-k">&lt;</span><span class="t-s">'JSON'</span>
+<span class="t-f">{"v":1,"id":"q1","op":"packet","source":{"mode":"captured"},"claims":[{"id":"inside","kind":"relation","path":"src/lib.rs","from":"outer","edge":"contains","to":"outer::b"}],"limits":{"wire_bytes":8192,"expanded_bytes":8192},"delivery":"full"}</span>
+<span class="t-f">JSON</span></code></pre></div>
+<p>One-shot requests return one compact JSON frame with a final LF. A
+<code>ready</code> packet includes the following parts.</p>
+<ul>
+<li><code>pin</code> identifies the bytes in the captured input. <code>projection</code> identifies
+  the paths and source epoch used for that input. Treat both as opaque
+  identifiers. A pin cannot grant file access or fetch source.</li>
+<li><code>guarantee</code> names the capture mode. <code>coverage: "complete"</code> refers to the
+  required claims in this packet and their consulted inputs.</li>
+<li><code>claims</code> ties each satisfied request to its witness and fragment IDs.
+  <code>witnesses</code> carry the method, producer, revision, input object identifiers
+  and exact source occurrences. A containment witness also records an edge and
+  its site. Raw range witnesses require no parser.</li>
+<li><code>fragments</code> contain the full text, its stable payload ID, and citations
+  linking it to byte and line intervals. The content starts with a
+  <code>path:first-last</code> location line followed by the exact excerpt. Byte
+  intervals are half-open and line numbers are one-based. Identical required
+  fragments can share a payload inside the packet.</li>
+<li>The packet reports <code>omissions</code>, <code>objective</code>, <code>optimality</code> and
+  <code>evaluations</code>. The current CLI assembles the required representation for
+  these file-local claims. Its result does not establish a globally minimal
+  context for a task.</li>
+</ul>
+<p>Consumers should validate the version, status and correlation ID, then resolve
+each required claim's witness and fragment references before using the data.
+Keep citations and producer information when displaying excerpts. Treat an
+unknown status or an unanswered claim as unusable evidence.</p>
+<h2 id="source-guarantees-and-budgets">Source guarantees and budgets<a class="hd" href="#source-guarantees-and-budgets" aria-label="Link to Source guarantees and budgets">#</a></h2>
+<p><code>captured</code> uses each authorized file as read during the operation. A
+multi-file read is not an atomic filesystem snapshot. <code>strict_live</code> rereads
+the same authorized files before returning and refuses changed bytes. The
+verification ends with the request and offers no lock on a live editor or
+filesystem. Supplying <code>source.pin</code> asks the engine to match the supplied
+identity against freshly captured inputs. A mismatch is stale. Historical
+versions cannot be reopened by pin alone. A sealed source requires a
+qualified host source capability and is unavailable for the ordinary
+directory CLI.</p>
+<p>Both <code>wire_bytes</code> and <code>expanded_bytes</code> apply to the entire encoded packet,
+including escaped text, citations and LF. They match when delivery is full.
+The shortcut <code>--max-bytes</code> sets both caps and defaults to 8192. The protocol
+caps request bodies and frame budgets at 1 MiB. Source reads are also bounded
+separately, with up to 8 MiB per file and 16 MiB total by default.
+Even a tiny range may require reading the named file to verify its object
+identity. A text slice at an exact byte offset does not have a known model
+token count. The optional estimated-token cap uses
+<code>ceil(2 × encoded UTF-8 bytes / 7)</code>. Exact tokenizer limits require a
+host-provided counter.</p>
+<p>An unsatisfied required claim yields a <code>blocked</code> or <code>error</code> frame without
+partial source. For example, an unavailable file stays indistinguishable from
+a denied file. If the wire cap cannot hold the refusal, stdout stays empty and
+the process reports a bounded diagnostic. See the <a href="/docs/exit-codes/#evidence">exit-code contract</a>.</p>
+<h2 id="repeated-requests-over-stdio">Repeated requests over stdio<a class="hd" href="#repeated-requests-over-stdio" aria-label="Link to Repeated requests over stdio">#</a></h2>
+<p>The evidence profile runs synchronously on stdin and stdout. It opens no
+listener and has its own v1 handshake. Send one JSON object per line, wait for
+<code>hello</code> to advertise the operations and claims, then send packets. The
+following batch sends <code>hello</code>, one strict request and <code>close</code>.</p>
+<div class="hl" data-lang="shell"><pre><code><span class="t-f">dctx</span> evidence <span class="t-a">--place</span> . <span class="t-a">--stdio</span> <span class="t-k">&lt;</span><span class="t-k">&lt;</span><span class="t-s">'JSONL'</span>
+<span class="t-f">{"v":1,"id":"hello","op":"hello"}</span>
+<span class="t-f">{"v":1,"id":"q2","op":"packet","source":{"mode":"strict_live"},"claims":[{"id":"b","kind":"declaration","path":"src/lib.rs","symbol":"outer::b"}],"limits":{"wire_bytes":8192,"expanded_bytes":8192},"delivery":"full"}</span>
+<span class="t-f">{"v":1,"id":"close","op":"close"}</span>
+<span class="t-f">JSONL</span></code></pre></div>
+<p>Check each response. A successful close has status <code>closed</code>, and clean EOF
+also ends the process. Unsupported operations and ordinary packet refusals
+are reported in their reply frames. An unframeable reply ends the stream.
+This profile is separate from the <a href="https://github.com/Eris-Margeta/dctx/blob/main/docs/protocol/README.md">existing RPC protocol</a>
+used by Go, Python and Node wrappers.</p>
+<p>The command advertises full delivery. The same request may reuse compatible
+syntax facts in one process, but stdout still includes full selected
+fragments. There is no receiver acknowledgement or reset command in this
+profile. A cache hit means dctx reused local extraction work. Model-context
+residency and provider billing need separate evidence from the host.</p>
+<h2 id="embedding-the-evidence-engine">Embedding the evidence engine<a class="hd" href="#embedding-the-evidence-engine" aria-label="Link to Embedding the evidence engine">#</a></h2>
+<p>Use the <code>dctx::evidence</code> facade in a source build. Start with
+<code>Session::evidence()</code> to reuse the existing session's permissions and
+ceilings, or supply an <code>EvidenceSource</code> to <code>EvidenceSession::new</code>. Bind
+one session to one project, principal, purpose and audience. Authorize
+each read, bump the source epoch on policy changes, and reject missing
+or uncertain authority. <code>packet</code> returns a complete frame. <code>respond</code>
+encodes a typed refusal when the claim cannot be satisfied.</p>
+<p>See the <a href="https://github.com/Eris-Margeta/dctx/blob/main/docs/design/evidence-v1/schema/README.md">v1 schemas and executable fixtures</a>
+for the packet and stream formats. Syntax witnesses carry a parser identity
+and <code>parser_revision</code> in addition to the engine revision.</p>
+<p>The <a href="https://github.com/Eris-Margeta/dctx/blob/main/tools/evidence-host/README.md">optional host example</a> shows how
+to bind a sealed input to a consent grant and revalidate it at the sink.
+The host provides the trusted clock, authorization decisions, current
+revision, and durable audit. No host dependency is required to use the CLI.
+An authenticated change journal can supply ordered atomic updates to an
+in-memory sealed manifest with up to 4,096 entries. A missing event or
+conflicting replay requires a fresh pin. Each successor needs exact consent.</p>
+<p>For an authenticated receiver, <code>EvidenceSession::deliver</code> accepts an
+<code>allow_refs</code> request and a trusted <code>Channel</code>. The <a href="https://github.com/Eris-Margeta/dctx/blob/main/crates/dctx/tests/evidence_delivery.rs">executable example</a>
+covers a complete exchange.</p>
+<ol>
+<li>Register the scoped receiver in a fresh <code>ReceiverLedger</code> incarnation.
+   Scope includes its project, principal, session, window and destination.</li>
+<li>Transfer the first frame in full. An offer becomes acknowledgeable
+   only when the synchronous callback reports complete transfer. A
+   failed or uncertain send must be reconciled before retry.</li>
+<li>Use <code>ack</code> for the exact accepted subset on an authenticated channel.
+   A reference also needs an independent <code>LeaseVerifier</code> proof of current
+   reconstruction or active residency valid through the exclusive use
+   deadline. dctx checks it again just before release. The host must
+   enforce it at consumption under the same authorization guard.</li>
+<li>On eviction or context compaction, reset the grant and use the new epoch.
+   On reconnect, allocate a new incarnation. Delivery history is volatile.</li>
+</ol>
+<p>The wire ceiling covers the actual transfer. The expanded ceiling and
+estimated-token ceiling cover the complete representation with the
+referenced source restored. Exact token limits check both encodings.
+Provider charges belong to the separate <code>accounting</code> API. Missing usage
+stays unknown. A local fact hit or an acknowledgement earns no implicit
+billing discount.</p>
+<p>For hosts with alternative qualified witnesses, <code>planner::plan</code> accepts
+trusted issuer groups and explicit prerequisites. It measures the complete
+frame through the host's renderer and distinguishes a proven optimum from
+bounded search. The file-local CLI has one required witness per claim
+and only coalesces identical payloads.</p>
+<h2 id="isolated-managed-storage">Isolated managed storage<a class="hd" href="#isolated-managed-storage" aria-label="Link to Isolated managed storage">#</a></h2>
+<p>The default <code>--storage ephemeral</code> creates no evidence disk cache. Opt in to
+<code>--storage managed</code> to retain bounded, complete file-local syntax facts across
+processes in the shared dctx cache ledger. The local adapter is for one trusted
+user. Give separate security principals separate private cache directories.
+Choose an absolute cache parent outside the project, with neither directory
+containing the other.</p>
+<p>The example uses a sibling directory in the temporary project setup. The first
+call extracts the declaration. The second call can reuse its facts. Both
+authorize and reread the source and return full evidence.</p>
+<div class="hl" data-lang="shell"><pre><code><span class="t-v">DCTX_CACHE_DIR</span>=<span class="t-s">"$demo/cache"</span> <span class="t-f">dctx</span> evidence <span class="t-a">--place</span> . <span class="t-a">--storage</span> managed <span class="t-a">--cache-max-bytes</span> 1048576 <span class="t-a">--declaration</span> src/lib.rs <span class="t-s">'outer::b'</span> <span class="t-a">--explain</span>
+<span class="t-v">DCTX_CACHE_DIR</span>=<span class="t-s">"$demo/cache"</span> <span class="t-f">dctx</span> evidence <span class="t-a">--place</span> . <span class="t-a">--storage</span> managed <span class="t-a">--cache-max-bytes</span> 1048576 <span class="t-a">--declaration</span> src/lib.rs <span class="t-s">'outer::b'</span> <span class="t-a">--explain</span>
+<span class="t-v">DCTX_CACHE_DIR</span>=<span class="t-s">"$demo/cache"</span> <span class="t-f">dctx</span> cache status</code></pre></div>
+<p><code>--cache-max-bytes</code> can only lower the managed admission ceiling and is
+separate from <code>--max-bytes</code>. The managed partition accounts for retained
+facts under the shared quota. It does not retain source bodies, delivery
+receipts or provider state. A fact is eligible for reuse only after a fresh
+authorized read matches its file identity and compatible extraction settings.
+Managed storage problems surface as refusals. Select ephemeral mode explicitly
+when you want an independent read without that cache. To preview cleanup
+for one project, run <code>dctx cache purge --root . --dry-run</code> from that
+directory with the same cache setting. Confirm the scope before using
+<code>--yes</code>. A scoped purge covers both map and evidence for the selected root.</p>
+<p><code>--explain</code> is available for one-shot commands and reports source read
+count and bytes, parser extractions, fact hits, and final wire and expanded
+bytes on stderr. A declaration cache hit reduces extraction work. It does not
+remove the source validation read. For cache administration see
+<a href="/docs/map-mode/#index-cache-and-privacy">cache and privacy</a>.</p>
+<h2 id="privacy-and-verification">Privacy and verification<a class="hd" href="#privacy-and-verification" aria-label="Link to Privacy and verification">#</a></h2>
+<p>The directory CLI checks built-in exclusions and applicable ignore and
+omission rules before opening target content. It refuses protected names such
+as <code>.env</code>, the <code>.git</code> tree, metadata-only entries and symlinks. It opens the
+requested files with their scoped rule inputs and does not build a project
+index. Secret-shaped names are only one control. Inspect excerpts before
+sharing them because ordinary source can contain secrets. See the
+<a href="/docs/privacy/">privacy contract</a>.</p>
+<p>The <a href="https://github.com/Eris-Margeta/dctx/blob/main/docs/design/evidence-v1/ACCEPTANCE.md">acceptance plan</a> separates current exact
+file-local evidence from proposed incremental views, stronger source adapters
+and delivery integrations. See <a href="https://github.com/Eris-Margeta/dctx/blob/main/docs/TESTING.md#holy-trinity-testing">Holy Trinity Testing</a>
+for the evidence lifecycle models, executable predictions and Rust replay.</p><nav class="pager" aria-label="Previous and next"><a class="prev" href="/docs/modalities/" rel="prev"><span>Previous</span>Choosing how to use dctx</a><a class="next" href="/docs/context/" rel="next"><span>Next</span>Named context</a></nav></article><nav class="toc" aria-label="On this page"><p class="side-h">On this page</p><ul><li class="l2"><a href="#try-it-in-a-temporary-project">Try it in a temporary project</a></li><li class="l2"><a href="#build-a-packet-from-explicit-claims">Build a packet from explicit claims</a></li><li class="l2"><a href="#source-guarantees-and-budgets">Source guarantees and budgets</a></li><li class="l2"><a href="#repeated-requests-over-stdio">Repeated requests over stdio</a></li><li class="l2"><a href="#embedding-the-evidence-engine">Embedding the evidence engine</a></li><li class="l2"><a href="#isolated-managed-storage">Isolated managed storage</a></li><li class="l2"><a href="#privacy-and-verification">Privacy and verification</a></li></ul></nav></div>
+</main>
+<footer class="ftr">
+ <div class="wrap">
+  <div class="ftr-grid">
+   <div class="ftr-brand">
+    <a class="brand" href="/"><svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8" fill="#14101f"/><path d="M11.5 9H8.5v14h3M20.5 9h3v14h-3" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="square"/><circle cx="16" cy="16" r="2.6" fill="#8b5cf6"/></svg><span>dctx</span></a>
+    <p>Deterministic Evidence and Context Engine</p>
+    <p>Retrieve exact source and assemble bounded project context locally.</p>
+    <p class="mono small">dctx 1.3.2 &middot; Apache-2.0</p>
+    <p class="ftr-prefs"><button class="tbtn" id="motion-toggle" type="button" aria-pressed="true" hidden>Animations: on</button></p>
+   </div>
+   <nav aria-labelledby="f-product"><h2 id="f-product">Product</h2><ul><li><a href="/start/">Choose your path</a></li><li><a href="/docs/evidence/">Exact source evidence</a></li><li><a href="/docs/context/">Named context</a></li><li><a href="/docs/">Documentation</a></li><li><a href="/cli/">CLI reference</a></li><li><a href="/examples/">Examples</a></li><li><a href="/templates/">Templates</a></li><li><a href="/playground/">Playground</a></li><li><a href="/languages/">Languages</a></li><li><a href="/benchmarks/">Benchmarks</a></li></ul></nav>
+   <nav aria-labelledby="f-res"><h2 id="f-res">Resources</h2><ul><li><a href="/docs/spec/">Specification</a></li><li><a href="/changelog/">Changelog</a></li><li><a href="/news/">News</a></li><li><a href="/news/feed.xml">News feed (Atom)</a></li><li><a href="/changelog/feed.xml">Release feed (Atom)</a></li><li><a href="/for-ai-evaluators/">For AI evaluators</a></li><li><a href="/llms-small.txt">llms-small.txt</a></li><li><a href="/llms.txt">llms.txt</a></li><li><a href="/llms-full.txt">llms-full.txt</a></li><li><a href="/search/">Search</a></li></ul></nav>
+   <nav aria-labelledby="f-proj"><h2 id="f-proj">Project</h2><ul><li><a href="https://github.com/Eris-Margeta/dctx">Source code</a></li><li><a href="https://github.com/Eris-Margeta/dctx/issues">Issues</a></li><li><a href="/security/">Security policy</a></li><li><a href="/.well-known/security.txt">security.txt</a></li><li><a href="https://github.com/sponsors/Eris-Margeta">Sponsor</a></li><li><a href="/maintenance/">Maintenance</a></li><li><a href="/trademark/">Trademark</a></li><li><a href="https://github.com/Eris-Margeta/dctx/blob/main/LICENSE">License (Apache-2.0)</a></li><li><a href="mailto:info@tejl.com?subject=dctx">Contact</a></li></ul></nav>
+  </div>
+  <div class="ftr-bottom">
+   <div>
+    <p>© 2026 TEJL - tvornica elektroničkih jedinica i logike</p>
+    <p>dctx is open source under Apache-2.0.</p>
+    <p>&ldquo;dctx&rdquo; and its logo are trademarks of Eris Margeta (<a href="/trademark/">trademark policy</a>). This site uses no cookies, analytics or third-party requests.</p>
+   </div>
+   <div class="credit">
+    <p>Published by TEJL - tvornica elektroničkih jedinica i logike<br><a href="https://tejl.com/">TEJL.com</a> &middot; <a href="https://tejl.hr/">TEJL&#46;hr</a></p>
+    <a class="credit-logo" href="https://tejl.com/" aria-label="TEJL, publisher of dctx"><img src="/assets/tejl-logo-off-black.svg" width="818" height="422" alt="" loading="lazy" decoding="async"></a>
+   </div>
+  </div>
+ </div>
+</footer>
+</body>
+</html>

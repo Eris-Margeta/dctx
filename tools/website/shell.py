@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import json
 
-from common import (APP_ID, BLOB, CONTACT, ICON, LICENSE_URL, ORG_ID, ORIGIN, PERSON_ID, PUBLISHER, REPO, SITE_ID, VERSION, e)
+from common import (APP_ID, BLOB, CONTACT, ICON, LICENSE_URL, ORG_ID, ORIGIN, PERSON_ID, PRODUCT_NAME, PUBLISHER, REPO, SITE_ID, VERSION, e)
 from routes import NAV, Route
 
 
@@ -25,7 +25,8 @@ def base_graph() -> list:
                              "query-input": "required name=search_term_string"}},
         {"@type": "SoftwareApplication", "@id": APP_ID, "name": "dctx", "softwareVersion": VERSION,
          "applicationCategory": "DeveloperApplication", "operatingSystem": "Linux, macOS, Windows",
-         "description": "The context engine for AI-assisted software development: deterministic, bounded, offline code context.",
+         "alternateName": PRODUCT_NAME,
+         "description": "Retrieve source evidence and assemble bounded project context locally.",
          "url": ORIGIN + "/", "license": LICENSE_URL, "isAccessibleForFree": True, "codeRepository": REPO,
          "programmingLanguage": "Rust", "releaseNotes": ORIGIN + "/changelog/#v" + VERSION.replace(".", "-"),
          "softwareHelp": {"@type": "CreativeWork", "url": ORIGIN + "/docs/"},
@@ -56,12 +57,12 @@ def footer() -> str:
   <div class="ftr-grid">
    <div class="ftr-brand">
     <a class="brand" href="/">{ICON}<span>dctx</span></a>
-    <p>The context engine for AI-assisted software development. Bounded answers, stable prefixes, exact source.</p>
-    <p>An advanced tool with several ways to use it: <a href="/start/">start with the safe path</a>.</p>
+    <p>{PRODUCT_NAME}</p>
+    <p>Retrieve exact source and assemble bounded project context locally.</p>
     <p class="mono small">dctx {VERSION} &middot; Apache-2.0</p>
     <p class="ftr-prefs"><button class="tbtn" id="motion-toggle" type="button" aria-pressed="true" hidden>Animations: on</button></p>
    </div>
-   {col("f-product", "Product", [("/start/", "Choose your path"), ("/docs/", "Documentation"), ("/cli/", "CLI reference"), ("/examples/", "Examples"), ("/templates/", "Templates"), ("/playground/", "Playground"), ("/languages/", "Languages"), ("/benchmarks/", "Benchmarks")])}
+   {col("f-product", "Product", [("/start/", "Choose your path"), ("/docs/evidence/", "Exact source evidence"), ("/docs/context/", "Named context"), ("/docs/", "Documentation"), ("/cli/", "CLI reference"), ("/examples/", "Examples"), ("/templates/", "Templates"), ("/playground/", "Playground"), ("/languages/", "Languages"), ("/benchmarks/", "Benchmarks")])}
    {col("f-res", "Resources", [("/docs/spec/", "Specification"), ("/changelog/", "Changelog"), ("/news/", "News"), ("/news/feed.xml", "News feed (Atom)"), ("/changelog/feed.xml", "Release feed (Atom)"), ("/for-ai-evaluators/", "For AI evaluators"), ("/llms-small.txt", "llms-small.txt"), ("/llms.txt", "llms.txt"), ("/llms-full.txt", "llms-full.txt"), ("/search/", "Search")])}
    {col("f-proj", "Project", [(REPO, "Source code"), (REPO + "/issues", "Issues"), ("/security/", "Security policy"), ("/.well-known/security.txt", "security.txt"), ("https://github.com/sponsors/Eris-Margeta", "Sponsor"), ("/maintenance/", "Maintenance"), ("/trademark/", "Trademark"), (BLOB + "LICENSE", "License (Apache-2.0)"), (f"mailto:{CONTACT}?subject=dctx", "Contact")])}
   </div>
@@ -115,7 +116,7 @@ def page(route: Route, body: str, assets, *, graph: list | None = None, parents=
     webpage.update(webpage_extra or {})
     g.append(webpage)
     g += graph or []
-    title = "dctx: the context engine for AI-assisted development" if route.kind == "home" else f"{route.title} · dctx"
+    title = f"dctx · {route.title}" if route.kind == "home" else f"{route.title} · dctx"
     robots = "noindex, follow" if not route.indexable else "index, follow, max-image-preview:large"
     og, twitter = og_tags(route, assets)
     published, modified = article_times
