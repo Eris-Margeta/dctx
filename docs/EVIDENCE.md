@@ -14,6 +14,79 @@ evidence and Rust syntax support. The v1.3.2 release archives and wrappers
 using those binaries predate this command. Run `dctx evidence --help` against
 the binary you intend to use.
 
+## Find a Rust function by name
+
+When you know the function name and a directory, ask for the smallest
+answer that settles the question. For example, these commands run at the
+root of the memchr 2.8.3 crate.
+
+```sh
+dctx evidence --find-fn src memchr2
+dctx evidence --find-fn src memchr2 --signature
+dctx evidence --find-fn src memchr2 --facts
+printf 'memchr2\nmemchr2\n:reset\nmemchr2\n' | dctx evidence --find-stdio src --facts
+```
+
+The first command prints the relative file path and exact function from
+`pub` through the closing brace. The second stops before the parsed body,
+trimming trailing whitespace. Use the third to count arguments in code
+without sending any source to a model.
+
+| Output | Fields in a successful stream reply |
+|---|---|
+| Default | `path`, `start`, `body` |
+| `--signature` | `path`, `start`, `signature` |
+| `--facts` | `path`, `start`, `body_start`, `end`, `parameters`, `generics` |
+
+The one-shot `--facts` output is also one JSON object. Offsets are zero-based
+UTF-8 bytes from the start of the file. `body_start` points at the opening
+brace and `end` is exclusive. `parameters` counts syntactic inputs, so a
+tuple or function pointer is one input. `generics` counts explicit lifetimes,
+types and const parameters. These are source facts before cfg evaluation.
+They do not resolve bindings, macro expansion or compiler reachability.
+The parser tests at most eight candidate brace groups, including the body,
+so a very complex const-generic or macro header can produce a refusal.
+
+The finder considers authorized UTF-8 `.rs` files under one nonempty relative
+directory. It looks for the literal column-zero prefix `pub fn NAME` followed
+by optional whitespace then `(` or `<`. Names are ASCII identifiers up to
+128 bytes. It lexes whole candidate files, skips nested tokens, comments
+and literals, and parses the selected function. Other items need not parse.
+Attributes and doc comments are outside the returned span. Async functions,
+methods, re-exports, alternate spacing and generated code need another route.
+An ambiguous, refused, incomplete or unknown result establishes no absence.
+Use `--declaration` on a known file for a pinned evidence packet. A mutable
+tree walk cannot establish a single atomic project snapshot.
+
+For repeated requests, keep one `--find-stdio` child per project and authority.
+Write one name per LF and read one JSON line per request. Treat refusals,
+truncation, invalid framing and process loss as unavailable. `:reset` clears
+derived facts and replies with `{"status":"reset"}`. Close the child on a
+root or principal change. The Rust equivalents are `find_function` and
+`FunctionFinder::{line, signature_line, facts_line, reset}`. Library hosts
+must enforce authorization on their `FunctionSource` and advance the epoch
+when authority changes.
+
+Every request walks the tree, checks policy, reads eligible files and
+independently reauthorizes and rereads the unique match. Each directory
+gets a fresh authorization check including every ancestor before listing.
+The local CLI holds that decision for one directory batch. Changes during
+that batch cannot revoke a read already admitted. Use a host-controlled
+immutable view with a revocable grant when untrusted writers can change
+policy concurrently. The CLI alone cannot provide atomic revocation.
+Within the walk the host keeps one compiled policy for up to 64 KiB of
+combined rule text. The host rereads rule files for each directory and
+compares every layer before reuse. Larger policies compile transiently.
+Only file-local syntax results survive between requests, keyed by object
+identity and name.
+Up to 32 first-use results and 96 promoted results are retained. The
+cache has no delivery history, provider credits or persistent index.
+The default 8,192-byte cap must cover the whole match even for projections,
+and must also cover the encoded reply. Limits include 16 MiB of source
+including the recheck, 8 MiB per file, 50,000 work units, depth 128 and
+a cooperative two-second deadline. Narrow the directory for larger trees.
+See the [real-project comparisons](REAL-PROJECTS.md).
+
 ## Try it in a temporary project
 
 These shell examples use the same disposable project and leave the installed

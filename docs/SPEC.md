@@ -718,7 +718,12 @@ the batch variant for CI. Neither is a default; neither changes `FactKey`.
 
 The `dctx` binary exposes pack, map, named context, templates, cache and
 other documented commands. The source-build [evidence command](EVIDENCE.md)
-adds one-shot packet requests and a local stdio profile. Run the binary
+adds one-shot packet requests and a local stdio profile. The separate
+[Rust function finder](EVIDENCE.md#find-a-rust-function-by-name) in source
+builds exposes a restricted lexical lookup, signature and parsed counts.
+Only the selected bytes are reauthorized and checked for equality at release.
+The host MUST NOT treat this lookup as a compiler resolution, a proof of
+global uniqueness or a pinned project view. Run the binary
 without arguments in a terminal to open its interactive menu.
 
 ### 24.2 Library facade

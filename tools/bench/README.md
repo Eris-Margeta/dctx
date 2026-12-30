@@ -2,6 +2,94 @@
 <!-- SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali -->
 # Offline benchmarks
 
+## Function discovery, recovery and local inference
+
+Start with the `out`, `py` and `cases` setup in the next section. Use a
+fresh output directory for each run. These experiments never time Git,
+fixture setup, integrity checks or copying the tools between machines.
+Use the same ripgrep executable throughout one comparison.
+
+```sh
+rev=2d585c8e25179666dcd648a2560cd33540a131bf
+mkdir "$out/$rev"
+git archive "$rev" | tar -xf - -C "$out/$rev"
+(cd "$out/$rev" && DCTX_GIT_SHA="$rev" cargo build --locked --offline --release -p dctx-cli)
+bin="$out/$rev/target/release/dctx-cli"
+rg_bin=$(command -v rg)
+"$py" tools/bench/agent_cases.py "$out/cases" > "$out/extra.json"
+"$py" tools/bench/find_compare.py --dctx "$bin" --rg "$rg_bin" --cases "$out/cases" \
+  --manifest docs/research/real-v1/macos.json --stream --signature --single --output "$out/ten.json"
+"$py" tools/bench/find_compare.py --dctx "$bin" --rg "$rg_bin" --cases "$out/cases" \
+  --manifest "$out/extra.json" --stream --single --facts --blocks 3 --warm 3 --output "$out/thirty.json"
+"$py" tools/bench/peer_replay.py --binary "$bin"
+python3 -B -m unittest discover -s tools/bench/tests -p test_finder.py
+```
+
+`peer_replay.py` uses two temporary projects. For distinct machines append
+`--peer` and a trusted stdio command that runs the same script with
+`--binary PATH --serve` on the second host. Pin the remote executable and
+authenticate the transport first. Never substitute untrusted model text.
+The drop operation discards a completed reply and terminates the child. No
+host network settings are changed. This does not simulate a TCP partition.
+
+For the earlier runs, the release builds used revisions `5009c42b`,
+`9e6ce6f6`, `b0b79421` and `d895a176` in that order. Use the script at the
+matching revision for step samples. Each step adds one of `--stream`,
+`--signature` and `--single` to the initial two methods. For the first
+fleet comparison use `b0b79421` without `--single` for ten, then the
+`d895a176` harness for thirty. The first two fleet passes omit `--facts`.
+From `57094691` onward the same five methods run on each suite, with the
+signature method on the ten and facts on the thirty. Repeat with `667db404`
+for the directory policy checks, then `2d585c8e` for exact rule reuse.
+The same runner may have different load across
+passes. Inspect the raw before/after fields before drawing conclusions.
+
+### Optional local model experiment
+
+The [frozen plan](agent-plan.md) uses exactly one local model, independent
+of the general multi-model protocol. Use the `d895a176` binary for this
+trial. Check the [official weights](https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/tree/23749fefcc72300e3a2ad315e1317431b06b590a)
+against SHA-256 `9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031`.
+With llama.cpp build 11960 (`8642541b2`), start this local server on a
+private machine in a separate terminal. Stop it after the trial. The run
+used Metal on Apple Silicon. Keep the weights loaded between calls.
+
+```sh
+llama-server -m "$weights" --offline --alias Qwen3-0.6B-Q8_0 --host 127.0.0.1 \
+  --port 19279 --no-webui --reasoning off --cache-ram 0 -np 1 -ngl 99 -t 4 -c 4096
+```
+
+Set `weights` to the absolute path of `Qwen3-0.6B-Q8_0.gguf` and `agent_bin`
+to the earlier dctx build. The runner only addresses loopback. The server
+operator must enforce the command and model identity locally. The recorded
+server digest hashes the operator-supplied executable. The client also
+checks the serving model path, alias and slot count and records the runtime
+build string. These checks do not attest the identity of the listening process.
+
+```sh
+"$py" tools/bench/local_agent.py --weights "$weights" --server "$(command -v llama-server)" \
+  --rg "$rg_bin" --dctx "$agent_bin" --cases "$out/cases" --output "$out/agent.json"
+```
+
+The model copies an identifier, then answers with a relative Rust path and
+a single decimal digit. Grammar constraints bound the response format.
+Only the fixture's exact allowed name can trigger a read. Both generations
+are greedy with a 48-token ceiling. Timers include requests, model work,
+tool startup, verification and teardown on each attempt. Temporary home
+creation, model loading and bootstrap analysis are outside those timers.
+Unregistered toy prompts were used to check formatting before freezing the
+harness. The agent result includes only the 270 planned attempts. Each
+successful tool request receives a second model call in a fresh context
+with the first exchange repeated. No KV reuse is credited. The harness
+rejects unexpected cache use and retains a separate completed-attempt
+journal. Never splice a partial run into the published data.
+
+Report costs in integer billionths of a reference US dollar. Use nearest-rank
+percentiles for p95 and paired bootstrap intervals. A resample with zero
+accepted tasks makes the ratio interval unavailable. This check is stricter
+than dropping failed draws. Neither a low cost estimate nor public evidence
+alone approves a default change.
+
 ## Real-project source lookups
 
 The [source comparison](real_projects.py) runs two dctx executables against

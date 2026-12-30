@@ -11,6 +11,8 @@ from md import Linker, to_html
 RAW = "docs/research/bench-3way-20261030/"
 SAMPLES = {f"docs/research/real-v1/{name}.json": f"/benchmarks/samples/{name}.json"
            for name in ("macos", "linux", "discovery", "scale")}
+SAMPLES.update({f"docs/research/finder-v1/{name}.json": f"/benchmarks/samples/{name}.json"
+                for name in ("fleet", "stages", "agent", "validation", "policy", "rules")})
 
 
 def benchmarks() -> tuple[str, list]:
