@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import json
 
-from common import (APP_ID, BLOB, CONTACT, ICON, LICENSE_URL, ORG_ID, ORIGIN, PERSON_ID, PRODUCT_NAME, PUBLISHER, REPO, SITE_ID, VERSION, e)
+from common import (APP_ID, BLOB, CONTACT, COPYRIGHT_HOLDER, ICON, LICENSING_CONTACT, LICENSE_URL, ORG_ID, ORIGIN, PERSON_ID, PRODUCT_NAME, PUBLISHER, REPO, SITE_ID, SUPPORTED_PLATFORMS, VERSION, e)
 from routes import NAV, Route
 
 
@@ -17,20 +17,20 @@ def base_graph() -> list:
         {"@type": "Organization", "@id": ORG_ID, "name": "TEJL", "url": "https://tejl.com/",
          "logo": ORIGIN + "/assets/tejl-logo-off-black.svg", "email": CONTACT, "sameAs": ["https://tejl.hr/"],
          "founder": {"@id": PERSON_ID}},
-        {"@type": "Person", "@id": PERSON_ID, "name": "Eris Margeta", "url": "https://tejl.com/",
+        {"@type": "Person", "@id": PERSON_ID, "name": COPYRIGHT_HOLDER, "url": "https://tejl.com/",
          "sameAs": ["https://github.com/Eris-Margeta"], "jobTitle": "Founder", "worksFor": {"@id": ORG_ID}},
         {"@type": "WebSite", "@id": SITE_ID, "url": ORIGIN + "/", "name": "dctx", "inLanguage": "en",
          "publisher": {"@id": ORG_ID},
          "potentialAction": {"@type": "SearchAction", "target": ORIGIN + "/search/?q={search_term_string}",
                              "query-input": "required name=search_term_string"}},
         {"@type": "SoftwareApplication", "@id": APP_ID, "name": "dctx", "softwareVersion": VERSION,
-         "applicationCategory": "DeveloperApplication", "operatingSystem": "Linux, macOS, Windows",
+         "applicationCategory": "DeveloperApplication", "operatingSystem": SUPPORTED_PLATFORMS,
          "alternateName": PRODUCT_NAME,
          "description": "Retrieve source evidence and assemble bounded project context locally.",
          "url": ORIGIN + "/", "license": LICENSE_URL, "isAccessibleForFree": True, "codeRepository": REPO,
          "programmingLanguage": "Rust", "releaseNotes": ORIGIN + "/changelog/#v" + VERSION.replace(".", "-"),
          "softwareHelp": {"@type": "CreativeWork", "url": ORIGIN + "/docs/"},
-         "author": {"@id": PERSON_ID}, "publisher": {"@id": ORG_ID}},
+         "author": {"@id": PERSON_ID}, "copyrightHolder": {"@id": PERSON_ID}, "publisher": {"@id": ORG_ID}},
     ]
 
 
@@ -68,8 +68,8 @@ def footer() -> str:
   </div>
   <div class="ftr-bottom">
    <div>
-    <p>© 2026 {PUBLISHER}</p>
-    <p>dctx is open source under Apache-2.0.</p>
+    <p>© 2026 {COPYRIGHT_HOLDER}</p>
+    <p>dctx is open source under Apache-2.0. <a href="mailto:{LICENSING_CONTACT}">Licensing contact</a></p>
     <p>&ldquo;dctx&rdquo; and its logo are trademarks of Eris Margeta (<a href="/trademark/">trademark policy</a>). This site uses no cookies, analytics or third-party requests.</p>
    </div>
    <div class="credit">

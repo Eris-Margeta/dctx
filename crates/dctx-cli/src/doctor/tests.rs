@@ -33,18 +33,11 @@ fn executable(path: &Path) {
 fn discovery_deduplicates_paths_but_keeps_all_scopes_and_the_running_binary() {
     let dir = tempfile::tempdir().unwrap();
     let context = context(dir.path());
-    let name = if cfg!(windows) { "dctx.exe" } else { "dctx" };
+    let name = "dctx";
     let system = dir.path().join("system").join(name);
     let relative = dir.path().join("relative").join(name);
     let node = dir.path().join("node_modules/.bin").join(name);
-    let venv = dir
-        .path()
-        .join(if cfg!(windows) {
-            "venv/Scripts"
-        } else {
-            "venv/bin"
-        })
-        .join(name);
+    let venv = dir.path().join("venv/bin").join(name);
     for path in [&system, &relative, &node, &venv] {
         executable(path);
     }
@@ -224,7 +217,7 @@ fn probes_are_bounded_and_bad_candidates_do_not_hide_other_installations() {
 fn only_running_explicit_and_absolute_path_candidates_may_be_executed_by_default() {
     let dir = tempfile::tempdir().unwrap();
     let context = context(dir.path());
-    let name = if cfg!(windows) { "dctx.exe" } else { "dctx" };
+    let name = "dctx";
     assert!(context.trusted_to_execute(&dir.path().join("system").join(name)));
     assert!(context.trusted_to_execute(context.explicit.as_ref().unwrap()));
     assert!(context.trusted_to_execute(&context.running));

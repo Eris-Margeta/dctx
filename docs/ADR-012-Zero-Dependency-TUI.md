@@ -2,6 +2,8 @@
 <!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
 # ADR-012: Zero-Dependency Interactive TUI
 
+> Historical design record. See [current platform support](START.md) for maintained targets.
+
 **Date:** 2026-01-25
 **Status:** superseded — historical design and implementation record.
 

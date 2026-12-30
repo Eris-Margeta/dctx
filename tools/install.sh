@@ -11,6 +11,10 @@ set -e # Exit immediately if a command exits with a non-zero status.
 
 # --- 1. Detect Environment ---
 OS="$(uname -s)"
+case "$OS" in
+  Darwin|Linux) ;;
+  *) printf 'dctx installation supports macOS and Linux. Detected %s.\n' "$OS" >&2; exit 2 ;;
+esac
 ARCH="$(uname -m)"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"

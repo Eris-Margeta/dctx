@@ -2,6 +2,8 @@
 <!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
 # ADR-010: State Management Enhancements
 
+> Historical design record. See [current platform support](START.md) for maintained targets.
+
 **Date:** 2026-01-25
 **Status:** superseded — historical design and implementation record.
 

@@ -97,11 +97,10 @@ Binary discovery is entirely local:
    never searches `PATH`, falls back from an unusable override, or downloads.
 
 The cache layout matches the Python package:
-`<cache-root>/dctx/bin/1.3.2/<platform>/dctx` (`dctx.exe` on Windows).
-Cache roots are `$XDG_CACHE_HOME` or `~/.cache` on Linux, `~/Library/Caches` on
-macOS, and `%LOCALAPPDATA%` or `~/AppData/Local` on Windows. Platforms include
-`linux_x86_64`, `linux_aarch64`, `darwin_x86_64`, `darwin_aarch64`, and
-`windows_x86_64`. Other hosts can provide a matching engine explicitly.
+`<cache-root>/dctx/bin/1.3.2/<platform>/dctx`.
+Cache roots are `$XDG_CACHE_HOME` or `~/.cache` on Linux and `~/Library/Caches`
+on macOS. The wrapper runs on macOS and Linux. Releases provide
+`linux_x86_64`, `linux_aarch64`, `darwin_x86_64`, and `darwin_aarch64`.
 
 Download the engine explicitly from
 [v1.3.2 releases](https://github.com/Eris-Margeta/dctx/releases/tag/v1.3.2), verify
@@ -114,7 +113,6 @@ cargo install --locked --git https://github.com/Eris-Margeta/dctx --tag v1.3.2 d
 export DCTX_BIN="$HOME/.cargo/bin/dctx-cli"
 ```
 
-On Windows, set `$env:DCTX_BIN` to the installed `dctx-cli.exe` absolute path.
 There are no installation hooks, bundled executables or runtime downloads.
 
 Until a module tag exists, use a local replacement in the consuming module's
@@ -145,7 +143,7 @@ engine tests use the Rust RPC suite's corpus with twenty operation cases, includ
 bounded/no-path `Trace` and empty `Impact` results, plus error parity. A missing
 engine fails locally. Only CI jobs without a binary may skip with an explicit
 message; the Go workflow requires a binary and forbids
-that skip. Linux tests both Go 1.23 and stable; macOS and Windows test stable.
+that skip. Linux tests both Go 1.23 and stable. macOS tests stable.
 
 Release preparation consists of updating the engine version, regenerating and
 checking the API, and passing the gates. The module's eventual Git tag must be

@@ -67,8 +67,6 @@ fn output_flag_writes_only_the_requested_file() {
     let _ = std::fs::remove_dir_all(&path);
 }
 
-/// Windows pins an open session's root and its ancestors against renames, so `--output`
-/// (written by rename) must land after the session is gone, both in the project and beside it.
 #[test]
 fn json_and_page_output_replace_files_in_the_project_and_its_parent() {
     let path = project("replace");

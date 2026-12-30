@@ -160,10 +160,9 @@ fn exit_quietly_on_broken_pipe() {
     }));
 }
 
-/// True for the std panic text of a stdout write that hit a closed pipe (Unix EPIPE, Windows ERROR_NO_DATA).
+/// True for the std panic text of a stdout write that hit a closed pipe.
 fn is_broken_stdout(message: &str) -> bool {
-    message.starts_with("failed printing to stdout")
-        && (message.contains("Broken pipe") || message.contains("os error 232"))
+    message.starts_with("failed printing to stdout") && message.contains("Broken pipe")
 }
 
 /// Prints `failure` (message, then hint) on stderr and exits with its code.

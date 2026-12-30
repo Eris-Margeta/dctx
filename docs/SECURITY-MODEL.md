@@ -48,22 +48,11 @@ A swapped ancestor cannot redirect an already opened directory to a link target.
 A concurrent rename can leave an operation using the directory it already opened;
 this is not an atomic snapshot of the namespace or of concurrently edited content.
 
-Windows source access pins directory handles without write or delete sharing, checks
-reparse-point attributes, and opens final content with
-`FILE_FLAG_OPEN_REPARSE_POINT`. This is intended to refuse junctions and links
-and prevent directory replacement while an operation holds the handles. Windows
-regression tests are included, but were not executed by the Linux review run;
-Unix runtime results must not be interpreted as Windows verification. Other
-non-Unix/non-Windows targets have path checks, without the same handle guarantees.
-
 Rule-file reads through `StdFs` (`dctx-adapter-fs`) also use no-follow component
 resolution on Unix, regular-file checks, and bounded reads. Its metadata, directory
 listings, and link reads resolve every directory from its parent handle with
 `O_NOFOLLOW` too, so a directory swapped for a symlink fails the lookup instead of
-reporting names, sizes, or link targets from outside the root. On Windows these
-`StdFs` operations first pin each ancestor directory with list-directory access and
-without write or delete sharing, and refuse reparse points, as the engine walker does;
-this Windows code is compile-checked but was not executed by the Linux review run.
+reporting names, sizes, or link targets from outside the root.
 CLI nested rule listings use the engine source adapter. The CLI binary precheck uses an authorized engine source read after selection,
 including ancestor selection, and refuses linked or excluded content. Rule loading
 can fail closed on unsafe paths; global configuration
@@ -81,7 +70,6 @@ Evidence:
   characters, and backslash names while retaining a readable positive control.
 - `crates/dctx-cli/tests/security.rs` exercises CLI and RPC with outside
   file/directory symlinks and parent traversal, alongside an authorized read.
-  Windows-only tests cover directory pinning and junction refusal.
 - `dctx-adapter-fs` freshness tests inject a stat/read race and same-stamp byte edit;
   the former returns stale without content, and strict digest validation detects
   the latter. No filesystem-wide consistency guarantee follows from these tests.
@@ -147,8 +135,6 @@ Cache digests/checksums detect damage; they do not authenticate a malicious writ
 who already has the running account's authority. Cache operations assume trusted
 ancestors and ordinary local filesystem permission enforcement throughout their
 lifetime; they are not a sandbox against a privileged or same-account mutator.
-Windows cache privacy also depends on the ACLs supplied by the deployment; this
-review did not verify cross-account Windows cache isolation.
 
 Cache policy reads are bounded and refuse links and unsafe Unix ownership/write
 permissions. Policy staging uses exclusive
@@ -160,8 +146,7 @@ The segment store library (`dctx-adapter-store` `StdFs::open`) applies the same 
 rules on Unix: a symlinked or non-directory root is refused, a missing root is created
 with mode 0700, an existing root must be owned by the effective user and not writable
 by group or others, ancestors pass the checks above, and the root is tightened to 0700
-through a no-follow handle. Store subdirectories are created 0700. Windows store
-privacy depends on deployment ACLs.
+through a no-follow handle. Store subdirectories are created with mode 0700.
 
 Stdio RPC inherits the launching process's authorization and has no
 separate authentication layer.

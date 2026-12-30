@@ -89,7 +89,6 @@ The template experiment below covers static pack-style presentation only.
 | Short question | Tasks normally answerable in 2–7 tool operations; small and medium repos | Allow batching, bounded reads and early completion; count the final model call |
 | Long session over big files | Related questions over large source files, including a roughly 434 KB file and a roughly 30.7 KB file; a narrow function and broader dependencies | At least ten follow-ups in a continuous conversation, declared edits/diffs, rereads and history growth; score each checkpoint and whole session |
 | Huge tree and cap behavior | A mostly-Markdown tree above 1 GB; a size sweep around the effective source limit and cache cap; a separate owner-scale 200 GB folder | Distinguish total disk bytes, selected source bytes, file count, index/cache bytes, exclusions and returned coverage; keep failures in results |
-| Windows | Native Windows, not just Linux with Windows-looking paths; repeat short, long and cap cases | Record Windows build, filesystem, shell/grep, LF/CRLF, Unicode/spaces, long paths, permissions and case behavior; compare equivalent corpus bytes |
 
 The default cache policy in this checkout declares a 2 GiB hard cap, 1.5 GiB
 soft watermark and 1.2 GiB target in

@@ -55,10 +55,10 @@ function isolatedEngine(t) {
   });
   const env = { ...process.env, DCTX_AUTO_CLEAN: '0', NO_COLOR: '1',
     DCTX_CACHE_DIR: path.join(root, 'cache'), DCTX_MAP_CACHE: path.join(root, 'map-cache'),
-    HOME: path.join(root, 'home'), USERPROFILE: path.join(root, 'home'),
+    HOME: path.join(root, 'home'),
     XDG_CONFIG_HOME: path.join(root, 'config'), XDG_DATA_HOME: path.join(root, 'data'),
-    XDG_CACHE_HOME: path.join(root, 'xdg-cache'), LOCALAPPDATA: path.join(root, 'local'),
-    APPDATA: path.join(root, 'roaming'), };
+    XDG_CACHE_HOME: path.join(root, 'xdg-cache'),
+  };
   for (const dir of ['home', 'config', 'data', 'xdg-cache', 'local', 'roaming']) {
     fixtureIO('create isolated directory', () => mkdirSync(path.join(root, dir)));
   }

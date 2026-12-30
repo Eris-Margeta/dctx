@@ -9,7 +9,6 @@ import hashlib
 import io
 import json
 import os
-import shutil
 import stat
 import subprocess
 import sys
@@ -146,16 +145,13 @@ def check_install(root, wheels, version, member, archive_hash):
     decoys = root / "path"
     decoys.mkdir()
     decoy = decoys / PurePosixPath(member).name
-    if os.name == "nt":
-        shutil.copyfile(sys.executable, decoy)  # A real PE that cannot answer a dctx RPC.
-    else:
-        decoy.write_bytes(b"#!/bin/sh\nexit 1\n")
-        decoy.chmod(0o755)
+    decoy.write_bytes(b"#!/bin/sh\nexit 1\n")
+    decoy.chmod(0o755)
     env["PATH"] = str(decoys) + os.pathsep + env.get("PATH", "")
 
     venv = root / "venv"
     run_checked([sys.executable, "-I", "-B", "-m", "venv", str(venv)], root, env)
-    python = venv / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+    python = venv / "bin/python"
     isolated = [str(python), "-I", "-B", str(SCRIPT)]
     report = root / "install.json"
     wheelhouse = next(iter(wheels)).parent
@@ -199,9 +195,8 @@ def main():
     args = parser.parse_args()
     key, tags = TARGETS[args.target]
     module = "dctx_binary_" + key
-    windows = key.startswith("windows_")
-    member = module + ("/dctx.exe" if windows else "/dctx")
-    archive = args.archives / f"dctx-{args.target}.{'zip' if windows else 'tar.gz'}"
+    member = module + "/dctx"
+    archive = args.archives / f"dctx-{args.target}.tar.gz"
     version = (ROOT / "VERSION").read_text(encoding="ascii").strip()
     wrapper, native = upload_pair(args.wheelhouse.resolve(), module, tags, version)
     archive_hash = compare_engines(archive, native, member)

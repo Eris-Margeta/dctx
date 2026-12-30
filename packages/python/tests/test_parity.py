@@ -61,9 +61,9 @@ def isolated_environment(root: Path) -> dict[str, str]:
     env = os.environ.copy()
     env.pop("DCTX_BIN", None)
     for key, directory in (
-        ("HOME", "home"), ("USERPROFILE", "home"), ("XDG_CONFIG_HOME", "config"),
-        ("APPDATA", "config"), ("XDG_CACHE_HOME", "cache"), ("XDG_DATA_HOME", "data"),
-        ("LOCALAPPDATA", "local"), ("TMPDIR", "tmp"), ("TMP", "tmp"), ("TEMP", "tmp"),
+        ("HOME", "home"), ("XDG_CONFIG_HOME", "config"),
+        ("XDG_CACHE_HOME", "cache"), ("XDG_DATA_HOME", "data"),
+        ("TMPDIR", "tmp"), ("TMP", "tmp"), ("TEMP", "tmp"),
         ("DCTX_CACHE_DIR", "engine-cache"), ("DCTX_MAP_CACHE", "engine-map-cache"),
     ):
         folder = root / directory

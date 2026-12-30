@@ -13,8 +13,8 @@ Install [cosign 3.1.4](https://github.com/sigstore/cosign/releases/tag/v3.1.4)
 using Sigstore's published verification instructions (or the version/digest-pinned
 `tools/release/install-cosign.sh` on Linux x86_64) and a recent GitHub CLI with
 `gh attestation` support. The workflow pins that cosign version. Select a release
-tag and platform explicitly; the examples use Linux x86_64 musl. ARM64 Linux,
-Intel/Apple Silicon macOS and Windows x64 have corresponding assets.
+tag and platform explicitly; the examples use Linux x86_64 musl. ARM64 Linux and Intel and Apple Silicon macOS have corresponding assets.
+Older tags may contain historical assets for other platforms.
 
 ```sh
 set -eu
@@ -51,8 +51,6 @@ archives and provenance envelopes. Verify a `.cdx.json` or `-airgap.tar.gz` by
 setting `ASSET` to that filename and using the same command.
 
 On macOS use `shasum -a 256 -c selected.sha256` if `sha256sum` is unavailable.
-On Windows run the example in Git Bash with cosign and `sha256sum` on PATH, or
-compare `Get-FileHash -Algorithm SHA256` against the authenticated manifest.
 
 ## Verify GitHub build provenance
 
@@ -123,13 +121,10 @@ For other platforms, choose the corresponding release archive and npm suffix:
 | `linux-arm64` | `dctx-aarch64-unknown-linux-musl.tar.gz` | `dctx` |
 | `darwin-x64` | `dctx-x86_64-apple-darwin.tar.gz` | `dctx` |
 | `darwin-arm64` | `dctx-aarch64-apple-darwin.tar.gz` | `dctx` |
-| `win32-x64` | `dctx-x86_64-pc-windows-msvc.zip` | `dctx.exe` |
 
-On macOS substitute `shasum -a 256` for `sha256sum`. On Windows extract the release
-ZIP and npm tarball into separate directories, then compare the three executable
-hashes with `Get-FileHash -Algorithm SHA256` (or use Git Bash with `sha256sum` and
-`cmp`). This verifies native binary equality; it does not attest the npm package
-metadata or the `@tejl/dctx` JavaScript shim.
+On macOS substitute `shasum -a 256` for `sha256sum`. This check establishes
+native binary equality. npm package metadata and JavaScript shim provenance
+are outside its scope.
 
 ## Air-gap transfer and offline install
 
@@ -187,8 +182,6 @@ install -Dm755 dctx "$HOME/.local/bin/dctx"
 Add `$HOME/.local/bin` to PATH. No Cargo, registry, network service or installer is
 needed on the offline machine. On macOS use `mkdir -p "$HOME/.local/bin"` followed
 by `install -m755 dctx "$HOME/.local/bin/dctx"`; use `shasum -a 256 -c SHA256SUMS`.
-On Windows extract the verified tarball with `tar`, validate the signed internal
-manifest and its hashes, and copy `dctx.exe` to a directory on your user PATH.
 Do not run an executable until signature and checksum verification succeed. Never
 skip certificate identity, issuer, transparency or certificate verification to make
 an offline check pass.
@@ -206,13 +199,10 @@ is the tagged commit ID. Source, Cargo home and target paths are remapped to
 bundled SQLite and future native dependencies. Linux musl requires `musl-tools`
 for its C compiler/headers and uses Rust's self-contained CRT and
 `rust-lld`, with `-C link-self-contained=yes -C link-arg=--build-id=none`.
-Windows uses MSVC `/pathmap` for C paths and linker `/Brepro` to avoid wall-clock
-PE timestamps. These flags reduce variation without asserting Windows reproducibility.
 
 Tar entries are sorted, regular files with modes 0755/0644, uid/gid 0, empty owner
 names and commit-time mtimes. USTAR avoids platform-specific extended headers;
-gzip uses no filename and mtime 0. ZIP uses sorted entries, fixed DOS timestamps,
-Unix modes and no compression. CI pins archive Python to 3.12.8. Run the same recipe:
+gzip uses no filename and mtime 0. CI pins archive Python to 3.12.8. Run the same recipe:
 
 ```sh
 sudo apt-get install musl-tools # Linux: C compiler/headers for bundled SQLite
@@ -234,7 +224,7 @@ gh workflow run reproducible.yml --repo Eris-Margeta/dctx -f ref="$TAG"
 ```
 
 The gate covers the Linux x86_64 musl native archive only. Hosted runner images,
-musl headers/GCC and the native SQLite build, host linkers/SDKs on macOS and Windows, and zlib versions can change independently
+musl headers/GCC and the native SQLite build, host linkers and SDKs on macOS, and zlib versions can change independently
 of our Rust/Python pins; cross-image/cross-platform reproducibility is not promised.
 Future build scripts that embed time, entropy, absolute paths or native tool output
 can break it and must be investigated rather than waived. SBOMs may contain UUIDs

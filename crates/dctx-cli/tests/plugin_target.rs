@@ -25,7 +25,6 @@ fn every_supported_triple_maps_to_its_manifest_target() {
         ("macos", "x86_64", "", Target::AppleX64),
         ("linux", "x86_64", "gnu", Target::LinuxX64),
         ("linux", "aarch64", "gnu", Target::LinuxArm64),
-        ("windows", "x86_64", "msvc", Target::WindowsX64),
     ] {
         assert_eq!(target_for(os, arch, env), Ok(expected));
         assert_eq!(Target::parse(expected.as_str()), Ok(expected));
@@ -44,11 +43,22 @@ fn unsupported_operating_systems_have_supported_controls() {
 }
 
 #[test]
+fn windows_host_and_manifest_targets_are_rejected() {
+    for arch in ["x86_64", "aarch64"] {
+        assert_eq!(
+            target_for("windows", arch, "msvc"),
+            Err(UnsupportedTarget::Os(format!("windows-{arch}-msvc")))
+        );
+        assert!(Target::parse(&format!("{arch}-pc-windows-msvc")).is_err());
+    }
+    assert_eq!(target_for("linux", "x86_64", "gnu"), Ok(Target::LinuxX64));
+}
+
+#[test]
 fn unsupported_cpus_have_supported_controls() {
     for (os, env, control) in [
         ("macos", "", Target::AppleX64),
         ("linux", "gnu", Target::LinuxX64),
-        ("windows", "msvc", Target::WindowsX64),
     ] {
         for arch in ["arm", "riscv64", "powerpc64", "unknown", ""] {
             assert_eq!(
@@ -58,14 +68,6 @@ fn unsupported_cpus_have_supported_controls() {
             assert_eq!(target_for(os, "x86_64", env), Ok(control));
         }
     }
-    assert_eq!(
-        target_for("windows", "aarch64", "msvc"),
-        Err(UnsupportedTarget::Cpu("windows-aarch64-msvc".into()))
-    );
-    assert_eq!(
-        target_for("windows", "x86_64", "msvc"),
-        Ok(Target::WindowsX64)
-    );
 }
 
 #[test]
@@ -73,7 +75,6 @@ fn unsupported_libcs_and_abis_have_supported_controls() {
     for (os, arch, supported, control) in [
         ("linux", "x86_64", "gnu", Target::LinuxX64),
         ("linux", "aarch64", "gnu", Target::LinuxArm64),
-        ("windows", "x86_64", "msvc", Target::WindowsX64),
         ("macos", "x86_64", "", Target::AppleX64),
         ("macos", "aarch64", "", Target::AppleArm64),
     ] {
@@ -132,6 +133,7 @@ fn mutating_commands_refuse_all_unsupported_platform_kinds_before_store_access()
     assert!(!root.exists());
     for platform in [
         ("freebsd", "x86_64", "gnu"),
+        ("windows", "x86_64", "msvc"),
         ("linux", "riscv64", "gnu"),
         ("linux", "x86_64", "musl"),
     ] {

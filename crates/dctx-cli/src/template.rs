@@ -178,8 +178,7 @@ fn write_output(path: &Path, bytes: &[u8]) -> Result<(), Failure> {
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
         Err(error) => return Err(io_failure("write", path, error)),
     }
-    // Shared with `pack --output`: an exclusive sibling renamed into place, or on Windows copied
-    // in place through a no-follow handle when an open session pins the directory against renames.
+    // Shared with `pack --output`: an exclusive sibling renamed into place.
     crate::pack::output_file::write_with(path, |writer| writer.write_all(bytes))
         .map_err(|error| io_failure("write", path, error))
 }

@@ -16,9 +16,12 @@ test('npm packages are scoped under @tejl and pinned to one version', () => {
   assert.equal(wrapper.name, '@tejl/dctx');
   assert.deepEqual(wrapper.bin, { dctx: 'bin/dctx.js' });
   assert.equal(wrapper.publishConfig && wrapper.publishConfig.access, 'public');
-  const platforms = fs.readdirSync(npm).filter((d) => d.startsWith('cli-')).sort();
-  assert.equal(platforms.length, 5);
-  assert.equal(Object.keys(wrapper.optionalDependencies).length, 5);
+  const platforms = fs.readdirSync(npm)
+    .filter((name) => name.startsWith('cli-') && fs.existsSync(path.join(npm, name, 'package.json'))).sort();
+  assert.deepEqual(platforms, ['cli-darwin-arm64', 'cli-darwin-x64', 'cli-linux-arm64', 'cli-linux-x64']);
+  assert.deepEqual(Object.keys(wrapper.optionalDependencies).sort(),
+    platforms.map((name) => name.replace('cli-', '@tejl/dctx-')));
+  assert.deepEqual(wrapper.os, ['darwin', 'linux']);
   for (const dir of platforms) {
     const pkg = read(dir);
     assert.match(pkg.name, /^@tejl\/dctx-[a-z0-9]+-[a-z0-9]+$/, dir);

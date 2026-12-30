@@ -103,6 +103,7 @@ Usage: dctx <COMMAND> [OPTIONS]
        dctx git <status|protect>
 
 The Deterministic Evidence and Context Engine
+Supported on Linux and macOS.
 `dctx evidence` returns verified source and citations, or a typed reason the request could not be satisfied.
 `dctx languages` lists every supported language with its tier: full (symbols and call edges), outline (symbols only) or docs (sections).
 `dctx rpc` serves the versioned engine protocol for language packages (send hello first; docs/protocol/README.md).
@@ -227,6 +228,7 @@ mod tests {
         assert!(page.contains("--no-auto-clean"));
         assert!(page.contains("DCTX_AUTO_CLEAN=0"));
         assert!(page.contains("--yes"));
+        assert!(page.contains("Supported on Linux and macOS."));
         assert!(page.contains("does not create a project text file"));
         assert!(!page.contains("dctx ."));
         assert!(!page.contains("legacy"));

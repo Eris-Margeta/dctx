@@ -6,7 +6,7 @@ mod common;
 use std::{collections::BTreeMap, ffi::OsString, process::Command};
 
 #[test]
-fn isolated_directory_environment_includes_windows_config_cache_and_data() {
+fn isolated_directory_environment_sets_config_cache_data_home_and_temp() {
     let root = tempfile::tempdir().expect("fixture root");
     let mut command = Command::new("unused");
     command.env_clear();
@@ -17,10 +17,10 @@ fn isolated_directory_environment_includes_windows_config_cache_and_data() {
         .collect();
     for (key, folder) in [
         ("XDG_CONFIG_HOME", "config"),
-        ("APPDATA", "config"),
         ("XDG_CACHE_HOME", "cache"),
         ("XDG_DATA_HOME", "data"),
-        ("LOCALAPPDATA", "local-app-data"),
+        ("HOME", "home"),
+        ("TMPDIR", "tmp"),
     ] {
         let path = root.path().join(folder);
         assert_eq!(

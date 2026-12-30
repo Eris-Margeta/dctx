@@ -39,23 +39,22 @@ The separate [synthetic CI guard](PERF-CI.md) measures the actual dctx and catal
 binaries against a committed performance baseline, with an intentional refresh
 command. It does not invoke models or estimate whole-session savings.
 
-For informational Windows per-call latency (also runnable on Unix), build the
+For informational per-call latency on macOS and Linux, build the
 release CLI and run:
 
 ```sh
 cargo build --release --locked -p dctx-cli
-python3 tools/bench/map_find_latency.py --binary target/release/dctx-cli.exe \
+python3 tools/bench/map_find_latency.py --binary target/release/dctx-cli \
   --output target/map-find-latency.json
 ```
 
-On Unix, omit `.exe`. The script creates a fixed two-function Rust fixture and
+The script creates a fixed two-function Rust fixture and
 an isolated cache beside the report, warms the index once, then measures 50
 separate `dctx map find latency_probe` processes, including startup and index
 freshness checks. It prints p50/p95 milliseconds using nearest-rank percentiles
-(samples 25 and 48 of 50) and saves every sample as JSON. The Windows CI test
-job uploads that report per toolchain; measurement and upload are non-failing.
+(samples 25 and 48 of 50) and saves every sample as JSON.
 
-From the repo root (on Windows, use `python` if that is your interpreter name):
+From the repo root:
 
 ```sh
 python3 -m unittest discover -s tools/bench/tests -v
@@ -79,7 +78,7 @@ Scenarios are `short`, `long`, `huge`, and `windows`. Each question names explic
 UTF-8 files, optional inclusive `start_line` and `end_line`, and a withheld list
 of gold facts with unique IDs and plain-language `fact` text. IDs are portable,
 case-insensitively unique filename components. Paths always use root-relative
-forward slashes, including on Windows. Duplicate file selections, invalid spans,
+forward slashes. Duplicate file selections, invalid spans,
 non-UTF-8 input, NULs, paths outside the root and oversize files fail loudly.
 An empty file is allowed as distractor evidence; its range is 1–0. Multiple spans
 of one file must be combined into a single selection before building.

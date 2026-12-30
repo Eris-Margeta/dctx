@@ -1,8 +1,13 @@
 #!/bin/bash
-# Cross-platform verification script for dctx
+# macOS and Linux verification script for dctx
 # Tests installation, paths, and core functionality
 
 set -e
+
+case "$(uname -s)" in
+    Darwin|Linux) ;;
+    *) printf '%s\n' 'dctx verification supports macOS and Linux.' >&2; exit 2 ;;
+esac
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"

@@ -4,12 +4,14 @@
 //! Depends on Tauri, tokio and `dctx_desktop_api`. The TypeScript UI invokes these command names.
 //! `generate_snapshot` calls the seam inside `spawn_blocking`. No tree walk lives here.
 
-#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![forbid(unsafe_code)]
 #![deny(missing_docs)]
 #![cfg_attr(not(test), deny(clippy::unwrap_used))]
 #![cfg_attr(not(test), deny(clippy::expect_used))]
 #![cfg_attr(not(test), deny(clippy::panic))]
+
+#[cfg(not(any(target_os = "macos", target_os = "linux")))]
+compile_error!("dctx Desktop supports macOS and Linux.");
 
 mod config;
 mod plugin_commands;

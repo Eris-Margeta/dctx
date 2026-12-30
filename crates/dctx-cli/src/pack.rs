@@ -381,9 +381,6 @@ fn facade_summary(plan: &Plan) -> Result<PackOutcome, Failure> {
     let mut request = PackRequest::new();
     request.output_format = format;
     let mut sink = VecSink::new();
-    // The session pins the project root and its ancestors against renames until it is dropped
-    // (Windows directory guards deny write sharing), so it must be gone before `--output` is
-    // renamed into place: the output may sit in the project or in any of its ancestors.
     let report = {
         let mut session = if plan.also.is_empty() {
             host::open_dir(&plan.path)

@@ -2,6 +2,8 @@
 <!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
 # ADR-001: System Architecture, Configuration Hierarchy & State Management
 
+> Historical design record. See [current platform support](START.md) for maintained targets.
+
 **Status:** superseded — historical design and implementation record.
 
 Use the [current product contracts](design/PRODUCT-CONTRACTS.md), [README](../README.md) and [testing guide](TESTING.md) for release behavior.

@@ -63,7 +63,7 @@ the noisy fallback when Valgrind is unavailable; it cannot refresh the baseline.
 Valgrind failures or missing counters never silently downgrade to wall time.
 Valgrind/libc updates can affect startup counts: inspect raw samples and provenance
 before accepting a refresh. This small corpus catches broad regressions and does
-not replace the separate scale benchmarks or native Windows measurements.
+not replace the separate scale benchmarks or native platform measurements.
 
 To check or intentionally refresh, from the repository root:
 

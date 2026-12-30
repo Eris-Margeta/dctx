@@ -10,7 +10,6 @@ import sys
 import tarfile
 import tempfile
 import unittest
-import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -31,19 +30,17 @@ def write_archives(artifacts):
     artifacts.mkdir()
     binary = HANDSHAKE + b'printf "arg=<%s>\\n" "$@"\nexit 23\n'
     rows = []
-    for platform, target in prepare_npm.PLATFORMS.items():
-        windows = platform.startswith("win32")
-        archive = artifacts / f"dctx-{target}.{'zip' if windows else 'tar.gz'}"
-        if windows:
-            with zipfile.ZipFile(archive, "w") as package:
-                package.writestr("dctx.exe", binary)
-        else:
-            with tarfile.open(archive, "w:gz") as package:
-                entry = tarfile.TarInfo("dctx")
-                entry.size, entry.mode = len(binary), 0o755
-                package.addfile(entry, io.BytesIO(binary))
+    for target in prepare_npm.PLATFORMS.values():
+        archive = artifacts / f"dctx-{target}.tar.gz"
+        with tarfile.open(archive, "w:gz") as package:
+            entry = tarfile.TarInfo("dctx")
+            entry.size, entry.mode = len(binary), 0o755
+            package.addfile(entry, io.BytesIO(binary))
         digest = hashlib.sha256(archive.read_bytes()).hexdigest()
-        rows.append(f"{digest.upper()} *{archive.name}" if windows else f"{digest}  {archive.name}")
+        rows.append(f"{digest}  {archive.name}")
+    # GNU binary marker and uppercase digests are permitted input syntax.
+    digest, filename = rows[-1].split("  ")
+    rows[-1] = f"{digest.upper()} *{filename}"
     return rows
 
 
@@ -79,21 +76,34 @@ class Packaging(unittest.TestCase):
                                      {f"@tejl/dctx-{p}": "1.2.3" for p in prepare_npm.PLATFORMS})
                 result = subprocess.run(["npm", "pack", "--dry-run", "--json", "--ignore-scripts"],
                                         cwd=package, capture_output=True, text=True, check=True)
-                metadata = json.loads(result.stdout)[0]
+                payload = json.loads(result.stdout)
+                if isinstance(payload, dict):
+                    # npm 12 keys the report by package name.
+                    self.assertEqual(list(payload), [expected_name])
+                    metadata = payload[expected_name]
+                else:
+                    self.assertIsInstance(payload, list)
+                    self.assertEqual(len(payload), 1)
+                    metadata = payload[0]
                 self.assertEqual(metadata["name"], expected_name)
                 self.assertEqual(metadata["filename"], f"{expected_name.removeprefix('@').replace('/', '-')}-1.2.3.tgz")
                 contents = {f["path"] for f in metadata["files"]}
                 self.assertTrue({"LICENSE", "NOTICE", "README.md", "package.json"} <= contents)
-                executable = "dctx.js" if package.name == "dctx" else "dctx.exe" if "win32" in package.name else "dctx"
+                executable = "dctx.js" if package.name == "dctx" else "dctx"
                 self.assertIn(f"bin/{executable}", contents)
                 self.assertNotIn("scripts", manifest)
                 print(f"npm pack --dry-run: {manifest['name']!a} PASS")
 
             main = packages / "dctx"
-            native = packages / "cli-linux-x64"
+            current = subprocess.check_output(
+                ["node", "-p", "process.platform + '-' + process.arch"], text=True
+            ).strip()
+            self.assertIn(current, prepare_npm.PLATFORMS)
+            native = packages / f"cli-{current}"
+            native_package = f"dctx-{current}"
             modules = main / "node_modules/@tejl"
             modules.mkdir(parents=True)
-            (modules / "dctx-linux-x64").symlink_to(native, target_is_directory=True)
+            (modules / native_package).symlink_to(native, target_is_directory=True)
             command = ["node", str(main / "bin/dctx.js"), "with spaces", "--flag", "λ"]
             env = {**os.environ, "XDG_CACHE_HOME": str(directory / "cache"),
                    "HOME": str(directory / "home")}
@@ -105,10 +115,10 @@ class Packaging(unittest.TestCase):
             (native / "bin/dctx").write_bytes(HANDSHAKE + b"kill -TERM $$\n")
             result = subprocess.run(command, capture_output=True, text=True, env=env)
             self.assertEqual(result.returncode, -15)
-            (modules / "dctx-linux-x64").unlink()
+            (modules / native_package).unlink()
             result = subprocess.run(command, capture_output=True, text=True, env=env)
             self.assertEqual(result.returncode, 1)
-            self.assertIn("npm install @tejl/dctx-linux-x64@1.2.3", result.stderr)
+            self.assertIn(f"npm install @tejl/{native_package}@1.2.3", result.stderr)
             self.assertIn("npm install @tejl/dctx normally includes it as an optional dependency.", result.stderr)
 
     def test_invalid_inputs_preserve_output(self):
@@ -159,7 +169,7 @@ class Packaging(unittest.TestCase):
         npm = ROOT / "packaging/npm"
         wrapper = json.loads((npm / "dctx/package.json").read_text())
         platforms = sorted(npm.glob("cli-*/package.json"))
-        self.assertEqual(len(platforms), 5)
+        self.assertEqual({path.parent.name for path in platforms}, {f'cli-{name}' for name in prepare_npm.PLATFORMS})
         self.assertEqual(wrapper["name"], "@tejl/dctx")
         self.assertEqual(wrapper["bin"], {"dctx": "bin/dctx.js"})
         self.assertEqual(wrapper.get("publishConfig", {}).get("access"), "public")
@@ -169,7 +179,7 @@ class Packaging(unittest.TestCase):
             self.assertTrue(package["name"].startswith("@tejl/dctx-"), path)
             self.assertEqual(package["version"], wrapper["version"], path)
             self.assertEqual(pins.get(package["name"]), wrapper["version"], path)
-        self.assertEqual(len(pins), 5)
+        self.assertEqual(set(pins), {f'@tejl/dctx-{name}' for name in prepare_npm.PLATFORMS})
 
 if __name__ == "__main__":
     unittest.main()

@@ -20,23 +20,22 @@ first:
 
 1. **quality**: one Ubuntu/stable job with the format, lint, docs and release gates
    described below.
-2. **linux**, then **macos**, then **windows**: each calls the reusable
+2. **linux**, then **macos**: each calls the reusable
    [`tests.yml`](../.github/workflows/tests.yml) workflow for that stage's runners.
 3. **packages**: separate workflows that run on every push to `main` and every pull
    request, in parallel with CI, so each has its own badge and commit check:
    [`npm.yml`](../.github/workflows/npm.yml) (Node transport, CLI parity and tarball
-   contents on Ubuntu, macOS and Windows with Node 18 and 24; packs the client
+   contents on Ubuntu and macOS with Node 18 and 24; packs the client
    without publishing), [`go.yml`](../.github/workflows/go.yml) (generated API,
    race and every-verb CLI parity tests; Go 1.23 and stable on Linux, stable on
-   macOS and Windows), [`python-packages.yml`](../.github/workflows/python-packages.yml)
+   macOS), [`python-packages.yml`](../.github/workflows/python-packages.yml)
    (transport tests on Python 3.11 and 3.13, native platform wheels on their own
    hosts, and an offline install from a local wheelhouse),
    [`performance.yml`](../.github/workflows/performance.yml) (synthetic CLI and
    catalog benchmarks under an instruction counter, checked against the committed
    baseline) and [`fuzz-smoke.yml`](../.github/workflows/fuzz-smoke.yml) (bounded
-   parser property targets with a 180-second budget), plus
-   [`win-latency.yml`](../.github/workflows/win-latency.yml) (Windows `map find`
-   cold latency, A/B against the latest release on the same runner) and [`reproducible.yml`](../.github/workflows/reproducible.yml)
+   parser property targets with a 180-second budget) and
+   [`reproducible.yml`](../.github/workflows/reproducible.yml)
    (two clean Linux musl builds must match byte for byte).
 4. **Website deploy** is not a CI job. The maintainer's own host pulls the green `main`
    build and publishes the website; CI only builds and checks it.
@@ -62,7 +61,6 @@ minutes; the Ubuntu quality job allows 60 minutes.
 | `ubuntu-24.04` | x64 | stable, MSRV |
 | `macos-15` | ARM64 | stable, MSRV |
 | `macos-15-intel` | x64 | stable, MSRV |
-| `windows-2022` | x64 | stable, MSRV |
 
 The workflow reads `workspace.package.rust-version` (or root `package.rust-version`)
 from `Cargo.toml`. The workspace declares MSRV **1.91**.
@@ -94,8 +92,7 @@ saved only on `main`. Workflow permissions are `contents: read`; newer PR runs
 cancel older runs for the same PR.
 
 Run the same tests locally from the repository root with Rustup and Python 3.11+
-(CI uses Python 3.12). On Windows, use Git Bash for shell examples and `python`
-instead of `python3` if necessary:
+(CI uses Python 3.12).
 
 ```sh
 export PATH="$HOME/.cargo/bin:$PATH"
@@ -133,8 +130,7 @@ cargo +stable test --locked --manifest-path tools/playground/Cargo.toml
 scripts/release-check.sh --quick "$PWD/target/release/dctx-cli"
 ```
 
-On Windows the website venv interpreter is `tools/website/.venv/Scripts/python.exe`
-and the release binary ends in `.exe`. Use a full git history for website document
+Use a full git history for website document
 date checks. `DCTX_DENY_LIST` enables the separate publish deny-list check when its
 external policy file is available; it is not supplied by this workflow.
 

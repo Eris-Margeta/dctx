@@ -37,8 +37,8 @@ class Context:
 def isolated_env(root):
     # Do not inherit user configuration, cache, plugins or formatting overrides.
     env = {key: os.environ[key] for key in ("PATH", "SYSTEMROOT", "WINDIR") if key in os.environ}
-    for key in ("HOME", "USERPROFILE", "XDG_CONFIG_HOME", "APPDATA", "XDG_CACHE_HOME",
-                "XDG_DATA_HOME", "LOCALAPPDATA", "TMPDIR", "TMP", "TEMP", "DCTX_CACHE_DIR", "DCTX_MAP_CACHE"):
+    for key in ("HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME",
+                "XDG_DATA_HOME", "TMPDIR", "TMP", "TEMP", "DCTX_CACHE_DIR", "DCTX_MAP_CACHE"):
         directory = root / key.lower()
         directory.mkdir(parents=True, exist_ok=True)
         env[key] = str(directory)

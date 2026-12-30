@@ -71,7 +71,7 @@ test('handshake diagnostics escape engine newlines, controls and quotes', { time
 });
 
 test('spawn failure preserves native metadata and escapes the executable path', {
-  skip: process.platform === 'win32', timeout: 10000,
+  timeout: 10000,
 }, async (t) => {
   const { cwd } = fixture(t);
   const binaryPath = path.join(cwd, 'engine\n\u001b[31m"');
@@ -168,12 +168,25 @@ test('explicit executable overrides environment; invalid explicit choice never f
   assert.equal(resolveBinary({ cwd: path.dirname(process.execPath), binaryPath: path.basename(process.execPath) }), process.execPath);
 });
 
+test('unsupported hosts refuse cache lookup and executable overrides', () => {
+  const original = Object.getOwnPropertyDescriptor(process, 'platform');
+  try {
+    for (const host of ['win32', 'freebsd']) {
+      Object.defineProperty(process, 'platform', { ...original, value: host });
+      assert.throws(() => resolveBinary({ binaryPath: process.execPath }), /Supported hosts are macOS and Linux/);
+      assert.throws(() => cacheBinaryPath(), /Supported hosts are macOS and Linux/);
+    }
+  } finally {
+    Object.defineProperty(process, 'platform', original);
+  }
+});
+
 test('optional package precedes cache; missing binaries give registry and offline instructions', (t) => {
   const { cwd } = fixture(t);
   const packageDir = path.join(cwd, 'package');
   fs.cpSync(path.join(__dirname, '../dctx'), packageDir, { recursive: true, filter: (source) => !source.includes('node_modules') });
   const isolated = createRequire(path.join(packageDir, 'package.json'))('./src/index.js');
-  const env = { HOME: cwd, USERPROFILE: cwd, LOCALAPPDATA: cwd, XDG_CACHE_HOME: cwd };
+  const env = { HOME: cwd, XDG_CACHE_HOME: cwd };
   const cached = isolated.cacheBinaryPath({ env });
   assert.ok(cached.includes(version));
   assert.throws(() => isolated.resolveBinary({ env }), (error) => {
@@ -188,7 +201,7 @@ test('optional package precedes cache; missing binaries give registry and offlin
   fs.mkdirSync(path.dirname(cached), { recursive: true });
   fs.writeFileSync(cached, 'fixture', { mode: 0o755 });
   assert.equal(isolated.resolveBinary({ env }), cached);
-  const native = path.join(packageDir, 'node_modules/@tejl', `dctx-${process.platform}-${process.arch}`, 'bin', process.platform === 'win32' ? 'dctx.exe' : 'dctx');
+  const native = path.join(packageDir, 'node_modules/@tejl', `dctx-${process.platform}-${process.arch}`, 'bin', 'dctx');
   fs.mkdirSync(path.dirname(native), { recursive: true });
   fs.writeFileSync(native, 'fixture', { mode: 0o755 });
   // The optional package resolves through require.resolve, which returns the real path
@@ -205,10 +218,10 @@ test('a tarball without optional dependencies (CI pack) resolves explicit and ca
   delete manifest.optionalDependencies;
   fs.writeFileSync(manifestPath, JSON.stringify(manifest));
   const isolated = createRequire(manifestPath)('./src/index.js');
-  const env = { HOME: cwd, USERPROFILE: cwd, LOCALAPPDATA: cwd, XDG_CACHE_HOME: cwd };
+  const env = { HOME: cwd, XDG_CACHE_HOME: cwd };
   assert.equal(isolated.resolveBinary({ env: { ...env, DCTX_BIN: process.execPath } }), process.execPath);
   // A planted platform package is ignored when the manifest does not declare it.
-  const native = path.join(packageDir, 'node_modules/@tejl', `dctx-${process.platform}-${process.arch}`, 'bin', process.platform === 'win32' ? 'dctx.exe' : 'dctx');
+  const native = path.join(packageDir, 'node_modules/@tejl', `dctx-${process.platform}-${process.arch}`, 'bin', 'dctx');
   fs.mkdirSync(path.dirname(native), { recursive: true });
   fs.writeFileSync(native, 'fixture', { mode: 0o755 });
   assert.throws(() => isolated.resolveBinary({ env }), (error) => {
@@ -226,7 +239,7 @@ test('a tarball without optional dependencies (CI pack) resolves explicit and ca
 
 test('cache path honors absolute XDG base and is version/platform specific', () => {
   const base = path.resolve('cache-fixture');
-  const cached = cacheBinaryPath({ env: { HOME: base, USERPROFILE: base, LOCALAPPDATA: base, XDG_CACHE_HOME: base } });
+  const cached = cacheBinaryPath({ env: { HOME: base, XDG_CACHE_HOME: base } });
   assert.ok(path.isAbsolute(cached));
   assert.ok(cached.startsWith(base + path.sep));
   assert.ok(cached.includes(`${process.platform}-${process.arch}`));

@@ -9,13 +9,12 @@ import sys
 import tarfile
 import tempfile
 import unittest
-import zipfile
 from pathlib import Path
 
 COMMAND = Path(__file__).resolve().with_name("verify-offline-provenance.sh")
 TAG = "v1.3.2"
 LINUX = "x86_64-unknown-linux-musl"
-WINDOWS = "x86_64-pc-windows-msvc"
+DARWIN = "aarch64-apple-darwin"
 REPO = "Eris-Margeta/dctx"
 WORKFLOW = REPO + "/.github/workflows/release.yml"
 REF = "refs/tags/" + TAG
@@ -98,13 +97,8 @@ class OfflinePolicy(unittest.TestCase):
     def material(self, target):
         self.target = target
         self.outer = self.release / f"dctx-{target}-airgap.tar.gz"
-        if target == WINDOWS:
-            self.native = self.release / f"dctx-{target}.zip"
-            with zipfile.ZipFile(self.native, "w") as archive:
-                archive.writestr("dctx.exe", b"fixture")
-        else:
-            self.native = self.release / f"dctx-{target}.tar.gz"
-            tar_bytes(self.native, "dctx", b"fixture")
+        self.native = self.release / f"dctx-{target}.tar.gz"
+        tar_bytes(self.native, "dctx", b"fixture")
         tar_bytes(self.outer, self.native.name, self.native.read_bytes())
         self.calls = [["cosign", "verify-blob", "--help"], ["gh", "attestation", "verify", "--help"]]
         for blob, bundle in ((self.outer, "airgap-provenance.jsonl"),
@@ -142,8 +136,8 @@ class OfflinePolicy(unittest.TestCase):
     def test_native_tar(self):
         self.check_run(6, success=True)
 
-    def test_native_zip(self):
-        self.material(WINDOWS)
+    def test_darwin_native_tar(self):
+        self.material(DARWIN)
         self.check_run(6, success=True)
 
     def test_missing_inputs(self):
@@ -182,7 +176,7 @@ class OfflinePolicy(unittest.TestCase):
         self.check_run(6)
 
     def test_changed_payload(self):
-        self.material(WINDOWS)
+        self.material(DARWIN)
         for path, count in ((self.outer, 3), (self.native, 5)):
             with self.subTest(blob=path.name):
                 original = path.read_bytes()

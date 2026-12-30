@@ -56,6 +56,21 @@ chmod +x target/release/dctx-cli
 EOF
 chmod +x "$TEST_ROOT/bin/git" "$TEST_ROOT/bin/cargo"
 
+# An unsupported host fails before any build, sudo, config or installation work.
+mkdir "$TEST_ROOT/unsupported"
+cat > "$TEST_ROOT/unsupported/uname" <<'EOF'
+#!/bin/sh
+printf '%s\n' 'MINGW64_NT'
+EOF
+chmod +x "$TEST_ROOT/unsupported/uname"
+status=0
+PATH="$TEST_ROOT/unsupported:$TEST_ROOT/bin" /bin/sh "$PROJECT/tools/install.sh" > "$TEST_ROOT/unsupported.out" 2>&1 || status=$?
+test "$status" -eq 2
+grep -q 'supports macOS and Linux' "$TEST_ROOT/unsupported.out"
+test ! -e "$PROJECT/target"
+test ! -e "$DCTX_INSTALL_DIR"
+test ! -e "$XDG_CONFIG_HOME"
+
 # Run both fresh-config and existing-config installation paths without network/builds.
 PATH="$TEST_ROOT/bin" /bin/sh "$PROJECT/tools/install.sh"
 test -x "$DCTX_INSTALL_DIR/dctx"

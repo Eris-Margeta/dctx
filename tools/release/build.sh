@@ -9,28 +9,22 @@ export RUSTC_WRAPPER=
 source tools/release/toolchain.env
 target=${1:?usage: build.sh TARGET [OUTPUT_DIRECTORY]}
 output=${2:-dist}
+case "$target" in
+  x86_64-unknown-linux-musl|aarch64-unknown-linux-musl|x86_64-apple-darwin|aarch64-apple-darwin) ;;
+  *) printf 'Unsupported release target %q\n' "$target" >&2; exit 2 ;;
+esac
 export SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH:-$(git log -1 --format=%ct)}
 export DCTX_GIT_SHA=${DCTX_GIT_SHA:-$(git rev-parse HEAD)}
 export CARGO_INCREMENTAL=0
 export TZ=UTC LC_ALL=C
-# rustc paths use native separators on Windows. pwd -W supplies the corresponding prefix.
 source_root=$PWD
-if [[ "$target" == *-windows-* ]]; then source_root=$(pwd -W); fi
 cargo_root=${CARGO_HOME:-$HOME/.cargo}
-if [[ "$target" == *-windows-* ]]; then cargo_root=$(cygpath -m "$cargo_root"); fi
 build_root=${CARGO_TARGET_DIR:-$PWD/target}
-if [[ "$target" == *-windows-* ]]; then
-  build_root=$(cygpath -am "$build_root")
-elif [[ "$build_root" != /* ]]; then
+if [[ "$build_root" != /* ]]; then
   build_root="$PWD/$build_root"
 fi
 export RUSTFLAGS="--remap-path-prefix=$source_root=/dctx --remap-path-prefix=$cargo_root=/cargo --remap-path-prefix=$build_root=/target -C debuginfo=0"
-if [[ "$target" == *-windows-* ]]; then
-  export RUSTFLAGS="$RUSTFLAGS -C link-arg=/Brepro"
-  export CFLAGS="${CFLAGS:-} /pathmap:$source_root=/dctx /pathmap:$cargo_root=/cargo /pathmap:$build_root=/target"
-else
-  export CFLAGS="${CFLAGS:-} -ffile-prefix-map=$source_root=/dctx -fdebug-prefix-map=$source_root=/dctx -ffile-prefix-map=$cargo_root=/cargo -fdebug-prefix-map=$cargo_root=/cargo -ffile-prefix-map=$build_root=/target -fdebug-prefix-map=$build_root=/target"
-fi
+export CFLAGS="${CFLAGS:-} -ffile-prefix-map=$source_root=/dctx -fdebug-prefix-map=$source_root=/dctx -ffile-prefix-map=$cargo_root=/cargo -fdebug-prefix-map=$cargo_root=/cargo -ffile-prefix-map=$build_root=/target -fdebug-prefix-map=$build_root=/target"
 if [[ "$target" == *-linux-musl ]]; then
   # SQLite still needs native musl C headers/compiler; the final CRT/linker come from Rust.
   cc_variable="CC_${target//-/_}"
@@ -39,7 +33,6 @@ if [[ "$target" == *-linux-musl ]]; then
 fi
 cargo +"$DCTX_RELEASE_RUST" build --locked --release -p dctx-cli --bin dctx-cli --target "$target"
 binary="${CARGO_TARGET_DIR:-target}/$target/release/dctx-cli"
-if [[ "$target" == *-windows-* ]]; then binary+=.exe; fi
 # Compare bytes so extra records (including blank lines) and NULs survive capture.
 python3 - "$binary" <<'PYTHON'
 import os

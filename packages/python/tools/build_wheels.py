@@ -26,12 +26,13 @@ TARGETS = {
     "aarch64-unknown-linux-gnu": ("linux_aarch64", ("linux_aarch64",)),
     "x86_64-apple-darwin": ("darwin_x86_64", ("macosx_10_13_x86_64",)),
     "aarch64-apple-darwin": ("darwin_aarch64", ("macosx_11_0_arm64",)),
-    "x86_64-pc-windows-msvc": ("windows_x86_64", ("win_amd64",)),
 }
 
 
 def validate_binary(data: bytes, target: str) -> None:
     """Refuse a mislabeled architecture or dynamic Linux release payload."""
+    if target not in TARGETS:
+        raise ValueError(f"Unsupported wheel target: {target}")
     if "linux" in target:
         if data[:6] != b"\x7fELF\x02\x01":
             raise ValueError("Expected a little-endian ELF64 binary")
@@ -58,12 +59,6 @@ def validate_binary(data: bytes, target: str) -> None:
         cpu = struct.unpack_from("<I", data, 4)[0]
         if cpu != (0x0100000C if target.startswith("aarch64") else 0x01000007):
             raise ValueError("Binary architecture does not match target")
-    else:
-        if data[:2] != b"MZ":
-            raise ValueError("Expected a PE executable")
-        offset = struct.unpack_from("<I", data, 60)[0]
-        if data[offset:offset + 4] != b"PE\0\0" or struct.unpack_from("<H", data, offset + 4)[0] != 0x8664:
-            raise ValueError("Expected an x86_64 PE executable")
 
 
 def build(output: Path, binary: Path | None = None, target: str | None = None) -> list[Path]:
@@ -75,6 +70,8 @@ def build(output: Path, binary: Path | None = None, target: str | None = None) -
         raise ValueError("Python package, VERSION and engine manifest must match exactly")
     if (binary is None) != (target is None):
         raise ValueError("--binary and --target must be supplied together")
+    if target is not None and target not in TARGETS:
+        raise ValueError(f"Unsupported wheel target: {target}")
     payload = None
     if binary is not None:
         binary = binary.resolve(strict=True)
@@ -92,9 +89,8 @@ def build(output: Path, binary: Path | None = None, target: str | None = None) -
         key, tags = TARGETS[target]
         module = f"dctx_binary_{key}"
         distribution = module.replace("_", "-")
-        executable = "dctx.exe" if key.startswith("windows") else "dctx"
         files = {f"{module}/__init__.py": (b"# SPDX-License-Identifier: Apache-2.0\n", 0o644),
-                 f"{module}/{executable}": (payload, 0o755)}
+                 f"{module}/dctx": (payload, 0o755)}
         wheels.append(output / build_backend.write_wheel(
             output, distribution, version, tags, files,
             build_backend.metadata(distribution, version, f"dctx {version} engine for {key}"), pure=False))

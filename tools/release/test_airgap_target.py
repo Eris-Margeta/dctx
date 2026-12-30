@@ -18,7 +18,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 LINUX = "x86_64-unknown-linux-musl"
 ARM = "aarch64-unknown-linux-musl"
-WINDOWS = "x86_64-pc-windows-msvc"
+DARWIN = "x86_64-apple-darwin"
 TAG = "v3.2.1-rc.2"
 HOSTILE = 'outside\n\x1b"end'
 
@@ -71,10 +71,10 @@ class AirgapSelection(unittest.TestCase):
         self.manifest = self.directory / "SHA256SUMS"
         self.destination = self.directory / "verified-dctx"
         rows = []
-        for target in (LINUX, WINDOWS, ARM):
+        for target in (LINUX, DARWIN, ARM):
             blob = self.directory / outer(target)
             data = target.encode("ascii")
-            member = tarfile.TarInfo("dctx.exe" if target == WINDOWS else "dctx")
+            member = tarfile.TarInfo("dctx")
             member.size = len(data)
             with tarfile.open(blob, "w:gz") as archive:
                 archive.addfile(member, io.BytesIO(data))
@@ -120,8 +120,8 @@ class AirgapSelection(unittest.TestCase):
     def test_linux_x64(self):
         self.assert_accepted(LINUX, "dctx")
 
-    def test_windows_x64(self):
-        self.assert_accepted(WINDOWS, "dctx.exe")
+    def test_darwin_x64(self):
+        self.assert_accepted(DARWIN, "dctx")
 
     def test_same_tag_arm64_pair_renamed_x64(self):
         for suffix in ("", ".sigstore.json"):

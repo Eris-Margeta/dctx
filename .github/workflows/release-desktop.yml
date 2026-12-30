@@ -33,16 +33,13 @@ jobs:
       fail-fast: false
       matrix:
         platform:
-          - os: macos-latest
+          - os: macos-15
             target: aarch64-apple-darwin
             arch: arm64
-          - os: macos-latest
+          - os: macos-15-intel
             target: x86_64-apple-darwin
             arch: x64
-          - os: windows-latest
-            target: x86_64-pc-windows-msvc
-            arch: x64
-          - os: ubuntu-latest
+          - os: ubuntu-24.04
             target: x86_64-unknown-linux-gnu
             arch: x64
 
@@ -72,7 +69,7 @@ jobs:
           rustup default "$DCTX_RELEASE_RUST"
 
       - name: Install Linux dependencies
-        if: matrix.platform.os == 'ubuntu-latest'
+        if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev \
@@ -99,36 +96,20 @@ jobs:
         run: bun run tauri build -- --target ${{ matrix.platform.target }}
 
       - name: Prepare release artifacts (macOS)
-        if: matrix.platform.os == 'macos-latest'
+        if: runner.os == 'macOS'
         run: |
           mkdir -p dist-desktop
           cd "$BUNDLE"
-          if [ -d "dmg" ]; then
-            mv dmg/*.dmg "$GITHUB_WORKSPACE/dist-desktop/dctx-desktop-${{ matrix.platform.arch }}.dmg"
-          fi
-          if [ -d "macos" ]; then
-            (cd macos && tar -czf "$GITHUB_WORKSPACE/dist-desktop/dctx-desktop-${{ matrix.platform.arch }}.app.tar.gz" ./*.app)
-          fi
-
-      - name: Prepare release artifacts (Windows)
-        if: matrix.platform.os == 'windows-latest'
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force -Path dist-desktop | Out-Null
-          Get-ChildItem "$env:BUNDLE/msi/*.msi" | Select-Object -First 1 |
-            Copy-Item -Destination "dist-desktop/dctx-desktop-${{ matrix.platform.arch }}.msi"
+          mv dmg/*.dmg "$GITHUB_WORKSPACE/dist-desktop/dctx-desktop-${{ matrix.platform.arch }}.dmg"
+          (cd macos && tar -czf "$GITHUB_WORKSPACE/dist-desktop/dctx-desktop-${{ matrix.platform.arch }}.app.tar.gz" ./*.app)
 
       - name: Prepare release artifacts (Linux)
-        if: matrix.platform.os == 'ubuntu-latest'
+        if: runner.os == 'Linux'
         run: |
           mkdir -p dist-desktop
           cd "$BUNDLE"
-          if [ -d "deb" ]; then
-            mv deb/*.deb "$GITHUB_WORKSPACE/dist-desktop/dctx-desktop-${{ matrix.platform.arch }}.deb"
-          fi
-          if [ -d "appimage" ]; then
-            mv appimage/*.AppImage "$GITHUB_WORKSPACE/dist-desktop/dctx-desktop-${{ matrix.platform.arch }}.AppImage"
-          fi
+          mv deb/*.deb "$GITHUB_WORKSPACE/dist-desktop/dctx-desktop-${{ matrix.platform.arch }}.deb"
+          mv appimage/*.AppImage "$GITHUB_WORKSPACE/dist-desktop/dctx-desktop-${{ matrix.platform.arch }}.AppImage"
 
       - name: Keep the bundles for the publish job
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2 (GitHub API resolved)
@@ -183,13 +164,6 @@ jobs:
             **Architecture:**
             - Apple Silicon (M1/M2/M3): `arm64`
             - Intel: `x64`
-
-            ### Windows
-            You will see "Windows protected your PC":
-            1. Download the `.msi` file
-            2. Run the installer
-            3. Click "**More info**" → "**Run anyway**"
-            4. After first launch, no more warnings
 
             ### Linux
             No warnings! Install normally:

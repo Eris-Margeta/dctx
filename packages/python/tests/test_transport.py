@@ -55,9 +55,7 @@ class ResolutionTests(unittest.TestCase):
         self.executable = self.root / "engine with spaces"
         self.executable.write_bytes(b"engine")
         self.executable.chmod(0o755)
-        # Cleared, but with a home directory: Windows Path.home() raises
-        # RuntimeError without USERPROFILE, and the error message formats the cache path.
-        home = {"HOME": str(self.root), "USERPROFILE": str(self.root)}
+        home = {"HOME": str(self.root)}
         self.env = mock.patch.dict(os.environ, home, clear=True)
         self.env.start()
         self.addCleanup(self.env.stop)
@@ -76,7 +74,7 @@ class ResolutionTests(unittest.TestCase):
         module = self.root / "vendored" / "__init__.py"
         module.parent.mkdir()
         module.touch()
-        vendored = module.parent / _binary.executable_name()
+        vendored = module.parent / "dctx"
         vendored.write_bytes(b"engine")
         vendored.chmod(0o755)
         spec = importlib.util.spec_from_file_location("vendor", module)
@@ -103,7 +101,7 @@ class ResolutionTests(unittest.TestCase):
     def _plant_platform_module(self, directory):
         directory.mkdir(parents=True, exist_ok=True)
         (directory / f"dctx_binary_{_binary.platform_key()}.py").write_text("")
-        planted = directory / _binary.executable_name()
+        planted = directory / "dctx"
         planted.write_bytes(b"planted")
         planted.chmod(0o755)
         return planted
@@ -113,7 +111,7 @@ class ResolutionTests(unittest.TestCase):
         # the engine through the '' / cwd entries that `python -c`, `-m` and the REPL add.
         work = self.root / "checkout"
         self._plant_platform_module(work)
-        missing = self.root / "no-cache" / _binary.executable_name()
+        missing = self.root / "no-cache" / "dctx"
         previous = os.getcwd()
         os.chdir(work)
         self.addCleanup(os.chdir, previous)
@@ -128,7 +126,7 @@ class ResolutionTests(unittest.TestCase):
         package = site / f"dctx_binary_{_binary.platform_key()}"
         package.mkdir(parents=True)
         (package / "__init__.py").write_text("")
-        engine = package / _binary.executable_name()
+        engine = package / "dctx"
         engine.write_bytes(b"engine")
         engine.chmod(0o755)
         with mock.patch.object(_binary, "_install_roots", return_value=[self.root / "elsewhere", site]):
@@ -137,11 +135,10 @@ class ResolutionTests(unittest.TestCase):
         self.assertEqual(_binary._install_roots()[0], Path(_binary.__file__).resolve().parent.parent)
 
     def test_missing_home_directory_still_raises_binary_not_found(self):
-        # Windows without USERPROFILE/LOCALAPPDATA: Path.home() raises RuntimeError.
         with mock.patch.object(_binary, "_platform_spec", return_value=None), \
              mock.patch.object(_binary.Path, "home", side_effect=RuntimeError("no home")), \
-             mock.patch.object(_binary.sys, "platform", "win32"), \
-             mock.patch.dict(os.environ, {"LOCALAPPDATA": ""}):
+             mock.patch.object(_binary.sys, "platform", "linux"), \
+             mock.patch.dict(os.environ, {"XDG_CACHE_HOME": ""}):
             with self.assertRaises(RuntimeError):
                 _binary.cache_binary()
             with self.assertRaises(_binary.BinaryNotFoundError) as error:
@@ -151,26 +148,31 @@ class ResolutionTests(unittest.TestCase):
             with self.assertRaises(_binary.BinaryNotFoundError):
                 _binary.resolve_binary(self.root / "missing")
 
+    def test_unsupported_hosts_refuse_even_an_explicit_executable(self):
+        for system in ("win32", "freebsd"):
+            with self.subTest(system=system), mock.patch.object(_binary.sys, "platform", system):
+                with self.assertRaisesRegex(_binary.BinaryNotFoundError, "macOS and Linux"):
+                    _binary.resolve_binary(self.executable)
+                with self.assertRaisesRegex(_binary.BinaryNotFoundError, "macOS and Linux"):
+                    _binary.cache_binary()
+
     def test_platform_and_user_cache_locations(self):
         for system, machine, key, cache in (
             ("linux", "x86_64", "linux_x86_64", self.root / "xdg"),
             ("darwin", "arm64", "darwin_aarch64", self.root / "Library/Caches"),
-            ("win32", "AMD64", "windows_x86_64", self.root / "local"),
         ):
             with self.subTest(system=system), mock.patch.object(_binary.sys, "platform", system), \
                  mock.patch.object(_binary.platform, "machine", return_value=machine), \
                  mock.patch.object(_binary.Path, "home", return_value=self.root), \
-                 mock.patch.dict(os.environ, {"XDG_CACHE_HOME": str(self.root / "xdg"),
-                                              "LOCALAPPDATA": str(self.root / "local")}):
+                 mock.patch.dict(os.environ, {"XDG_CACHE_HOME": str(self.root / "xdg")}):
                 self.assertEqual(_binary.platform_key(), key)
-                filename = "dctx.exe" if system == "win32" else "dctx"
-                self.assertEqual(_binary.cache_binary(), cache / "dctx/bin" / __version__ / key / filename)
+                self.assertEqual(_binary.cache_binary(), cache / "dctx/bin" / __version__ / key / "dctx")
         # Empty directory variables must still use the per-user cache, never cwd.
-        for system, folder in (("linux", ".cache"), ("win32", "AppData/Local")):
+        for system, folder in (("linux", ".cache"), ("darwin", "Library/Caches")):
             with self.subTest(empty_cache_environment=system), \
                  mock.patch.object(_binary.sys, "platform", system), \
                  mock.patch.object(_binary.Path, "home", return_value=self.root), \
-                 mock.patch.dict(os.environ, {"XDG_CACHE_HOME": "", "LOCALAPPDATA": ""}):
+                 mock.patch.dict(os.environ, {"XDG_CACHE_HOME": ""}):
                 expected = self.root / folder / "dctx/bin" / __version__
                 self.assertTrue(_binary.cache_binary().is_relative_to(expected))
 

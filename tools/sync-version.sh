@@ -81,7 +81,7 @@ mentions = [
     ("tools/website/data/facts.json", RELEASE_LINK, 1),
     ("tools/website/data/facts.json", r'(tag = \\"v)' + V + r'(\\")', 1),
 ]
-for npm_platform in ("darwin-arm64", "darwin-x64", "linux-arm64", "linux-x64", "win32-x64"):
+for npm_platform in ("darwin-arm64", "darwin-x64", "linux-arm64", "linux-x64"):
     mentions.append((f"packaging/npm/cli-{npm_platform}/package.json", r'(?m)(^  "version": ")' + V + r'(")', 1))
 lock = []
 for manifest in sorted([*root.glob("crates/*/Cargo.toml"), *root.glob("plugins/*/Cargo.toml")]):

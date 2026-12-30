@@ -14,7 +14,6 @@ storage or ephemeral storage and never discover a home directory. Defaults:
 |---|---|
 | Linux | `${XDG_CACHE_HOME:-~/.cache}/dctx/v2/` |
 | macOS | `~/Library/Caches/dctx/v2/` |
-| Windows | `%LOCALAPPDATA%\dctx\Cache\v2\` |
 
 An explicit absolute override wins; legacy `DCTX_MAP_CACHE` is recognized with
 a deprecation/effective-path diagnostic. Confine generated paths under the

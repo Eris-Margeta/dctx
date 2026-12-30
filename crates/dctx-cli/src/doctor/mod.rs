@@ -11,7 +11,7 @@ use std::{env, path::PathBuf};
 use crate::{exit::Failure, host};
 use discover::Context;
 
-const HELP: &str = "Usage: dctx doctor [--json] [--probe-project]\n\nList dctx installations visible from this directory, their ownership scopes, versions,\nbuild commits, SHA-256 checksums and version-scoped cache sizes. No network or cache changes.\nSearches PATH, ./node_modules/.bin, VIRTUAL_ENV/bin (Scripts on Windows), and DCTX_BIN.\nThe running executable is always included. Unavailable fields are reported with errors.\n\nOnly the running executable, DCTX_BIN and files in absolute PATH entries are asked for\n`--version`. Candidates in ./node_modules/.bin, VIRTUAL_ENV or relative PATH entries may come\nfrom an untrusted checkout, so they are checksummed but never executed unless\n--probe-project is given.\n";
+const HELP: &str = "Usage: dctx doctor [--json] [--probe-project]\n\nList dctx installations visible from this directory, their ownership scopes, versions,\nbuild commits, SHA-256 checksums and version-scoped cache sizes. No network or cache changes.\nSearches PATH, ./node_modules/.bin, VIRTUAL_ENV/bin, and DCTX_BIN.\nThe running executable is always included. Unavailable fields are reported with errors.\n\nOnly the running executable, DCTX_BIN and files in absolute PATH entries are asked for\n`--version`. Candidates in ./node_modules/.bin, VIRTUAL_ENV or relative PATH entries may come\nfrom an untrusted checkout, so they are checksummed but never executed unless\n--probe-project is given.\n";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Scope {

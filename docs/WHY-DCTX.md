@@ -147,7 +147,7 @@ If the context is byte-identical, turn one pays 200 units and the next nine pay 
 - **Not exact token counting.** Budgets use an estimate, `ceil(2 × UTF-8 bytes / 7)`, not a model's tokenizer.
 - **Not vector search or RAG.** No embeddings in the core, and the engine never calls a model.
 - **Not a hosted service or a daemon.** One binary that runs when you call it. No telemetry, not even opt-out.
-- **Limits still matter.** Plain `dctx pack` sends the selected project without an output budget by default. A 100 GB tree needs scoping, and the cache has a 2 GiB hard cap. CI covers Linux, macOS and Windows; byte-stability measurements here ran on Linux only.
+- **Limits still matter.** Plain `dctx pack` sends the selected project without an output budget by default. A 100 GB tree needs scoping, and the cache has a 2 GiB hard cap. CI covers Linux and macOS. The byte-stability measurements here ran on Linux.
 
 ## Where to go next
 

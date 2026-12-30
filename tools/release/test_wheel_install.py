@@ -23,10 +23,10 @@ import check_wheel_install as check
 
 
 LINUX = "x86_64-unknown-linux-musl"
-WINDOWS = "x86_64-pc-windows-msvc"
+DARWIN = "aarch64-apple-darwin"
 FORMATS = (
     (LINUX, "tar.gz", "dctx_binary_linux_x86_64/dctx", "manylinux_2_17_x86_64.musllinux_1_2_x86_64"),
-    (WINDOWS, "zip", "dctx_binary_windows_x86_64/dctx.exe", "win_amd64"),
+    (DARWIN, "tar.gz", "dctx_binary_darwin_aarch64/dctx", "macosx_11_0_arm64"),
 )
 VERSION = (check.ROOT / "VERSION").read_text().strip()
 ENGINE = b"same version\x00payload"
@@ -73,7 +73,7 @@ class WheelInstallTests(unittest.TestCase):
             env=dict(os.environ, DCTX_BIN=str(self.root / "missing override")),
         )
 
-    def test_matching_and_changed_engine_bytes_in_both_formats(self):
+    def test_matching_and_changed_engine_bytes_in_both_platform_families(self):
         for target, suffix, member, tag in FORMATS:
             with self.subTest(target=target):
                 archive = self.root / f"dctx-{target}.{suffix}"
@@ -142,7 +142,7 @@ class WheelInstallTests(unittest.TestCase):
         wrapper, native = self.candidates(member, tag)
         wrapper.touch()
         write_members(native, [(member, ENGINE, stat.S_IFREG)])
-        write_members(archive, [(HOSTILE + "/dctx.exe", ENGINE, stat.S_IFREG)])
+        write_members(archive, [(HOSTILE + "/dctx", ENGINE, stat.S_IFREG)])
         result = self.checker(target)
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(result.stdout, b"")
@@ -183,15 +183,15 @@ class WheelInstallTests(unittest.TestCase):
         arch = {"amd64": "x86_64", "arm64": "aarch64"}.get(machine, machine)
         # The local Cargo CLI can be GNU-linked. Use the development Linux tag for this fixture.
         target = {"linux": f"{arch}-unknown-linux-gnu",
-                  "darwin": f"{arch}-apple-darwin", "win32": WINDOWS}[sys.platform]
+                  "darwin": f"{arch}-apple-darwin"}[sys.platform]
         build = subprocess.run(
             [sys.executable, "-B", str(check.ROOT / "packages/python/tools/build_wheels.py"),
              "--output", str(self.house), "--binary", str(binary), "--target", target],
             capture_output=True, timeout=120,
         )
         self.assertEqual(build.returncode, 0, ascii(build.stderr))
-        exe = "dctx.exe" if target == WINDOWS else "dctx"
-        archive = self.root / f"dctx-{target}.{'zip' if target == WINDOWS else 'tar.gz'}"
+        exe = "dctx"
+        archive = self.root / f"dctx-{target}.tar.gz"
         data = binary.read_bytes()
         write_members(archive, [(exe, data, stat.S_IFREG)])
         result = self.checker(target)

@@ -9,7 +9,6 @@ import subprocess
 import tarfile
 import tempfile
 import unittest
-import zipfile
 from pathlib import Path
 from unittest.mock import patch
 
@@ -24,7 +23,6 @@ NATIVE_FORMATS = {
     "aarch64-unknown-linux-musl": ("tar.gz", "dctx"),
     "x86_64-apple-darwin": ("tar.gz", "dctx"),
     "aarch64-apple-darwin": ("tar.gz", "dctx"),
-    "x86_64-pc-windows-msvc": ("zip", "dctx.exe"),
 }
 
 
@@ -43,6 +41,7 @@ class DisposableRelease(unittest.TestCase):
 
 class ReleasePayloads(DisposableRelease):
     def test_archives_ignore_host_mtime_mode_and_location(self):
+        self.assertCountEqual(supply.TARGETS, NATIVE_FORMATS)
         for target in supply.TARGETS:
             with self.subTest(target=target):
                 one = supply.archive(target, self.binary, self.root / "one", self.epoch)
@@ -50,20 +49,12 @@ class ReleasePayloads(DisposableRelease):
                 self.binary.chmod(0o600)
                 two = supply.archive(target, self.binary, self.root / "two", self.epoch)
                 self.assertEqual(one.read_bytes(), two.read_bytes())
-                expected = ["LICENSE", "NOTICE", supply.executable(target)]
-                if "windows" in target:
-                    with zipfile.ZipFile(one) as archive:
-                        self.assertEqual(archive.namelist(), sorted(expected))
-                        for member in archive.infolist():
-                            self.assertEqual(member.date_time, (1980, 1, 1, 0, 0, 0))
-                            self.assertEqual(member.create_system, 3)
-                else:
-                    with tarfile.open(one) as archive:
-                        self.assertEqual(archive.getnames(), sorted(expected))
-                        for member in archive.getmembers():
-                            self.assertEqual((member.uid, member.gid, member.mtime), (0, 0, self.epoch))
-                            self.assertEqual((member.uname, member.gname), ("", ""))
-                            self.assertEqual(member.mode, 0o755 if member.name == "dctx" else 0o644)
+                with tarfile.open(one) as archive:
+                    self.assertEqual(archive.getnames(), ["LICENSE", "NOTICE", "dctx"])
+                    for member in archive.getmembers():
+                        self.assertEqual((member.uid, member.gid, member.mtime), (0, 0, self.epoch))
+                        self.assertEqual((member.uname, member.gname), ("", ""))
+                        self.assertEqual(member.mode, 0o755 if member.name == "dctx" else 0o644)
 
     def test_sign_requires_identity_and_verifies_issuer(self):
         path = self.binary
@@ -136,18 +127,14 @@ class ReleaseInventories(DisposableRelease):
 
             self.assert_manifest(read_member("SHA256SUMS"), payloads, read_member)
             stream = io.BytesIO(read_member(native))
-            if extension == "zip":
-                with zipfile.ZipFile(stream) as archive:
-                    nested = archive.read(executable)
-            else:
-                with tarfile.open(fileobj=stream, mode="r:gz") as archive:
-                    nested = archive.extractfile(executable).read()
+            with tarfile.open(fileobj=stream, mode="r:gz") as archive:
+                nested = archive.extractfile(executable).read()
             loose = read_member(executable)
             self.assertEqual(nested, loose, "native and loose executables differ")
             self.assertEqual(loose, self.binary.read_bytes())
 
     def test_signed_release_inventories(self):
-        self.assertEqual(len(self.outer_names), 17)
+        self.assertEqual(len(self.outer_names), 14)
         self.assert_outer_manifest()
         signed_names = self.outer_names | {"SHA256SUMS"}
         self.assertCountEqual((p.name for p in self.artifacts.iterdir()),
@@ -182,7 +169,7 @@ class ReleaseInventories(DisposableRelease):
             self.assert_outer_manifest()
 
     def test_disagreeing_executable_copies_with_valid_checksums(self):
-        for target in ("x86_64-apple-darwin", "x86_64-pc-windows-msvc"):
+        for target in ("x86_64-apple-darwin", "aarch64-unknown-linux-musl"):
             with self.subTest(target=target):
                 stage = self.stage / target
                 manifest = stage / "SHA256SUMS"

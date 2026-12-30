@@ -26,7 +26,7 @@
               "type": "object", "additionalProperties": false,
               "required": ["target", "profile", "source_revision", "toolchain"],
               "properties": {
-                "target": {"enum": ["x86_64-unknown-linux-gnu", "aarch64-apple-darwin", "x86_64-apple-darwin", "aarch64-unknown-linux-gnu", "x86_64-pc-windows-msvc"]},
+                "target": {"enum": ["x86_64-unknown-linux-gnu", "aarch64-apple-darwin", "x86_64-apple-darwin", "aarch64-unknown-linux-gnu"]},
                 "profile": {"enum": ["default", "strict"]},
                 "source_revision": {"type": "string", "pattern": "^([0-9a-f]{40}|[0-9a-f]{64})$"},
                 "toolchain": {

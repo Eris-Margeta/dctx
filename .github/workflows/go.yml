@@ -27,32 +27,23 @@ jobs:
         include:
           - os: ubuntu-24.04
             go: '1.23.12'
-            exe: ''
             toolchain: local
           - os: ubuntu-24.04
             go: '1.26.10'
-            exe: ''
           - os: ubuntu-24.04
             go: stable
-            exe: ''
           - os: ubuntu-24.04-arm
             go: stable
-            exe: ''
           - os: macos-15
             go: stable
-            exe: ''
           - os: macos-15-intel
             go: stable
-            exe: ''
-          - os: windows-2022
-            go: stable
-            exe: .exe
     defaults:
       run:
         shell: bash
     env:
       CARGO_TERM_COLOR: always
-      DCTX_TEST_BIN: ${{ github.workspace }}/target/debug/dctx-cli${{ matrix.exe }}
+      DCTX_TEST_BIN: ${{ github.workspace }}/target/debug/dctx-cli
       DCTX_REQUIRE_ENGINE_TESTS: '1'
       GOTOOLCHAIN: ${{ matrix.toolchain || 'auto' }}
     steps:

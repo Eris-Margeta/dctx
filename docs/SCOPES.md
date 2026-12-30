@@ -21,7 +21,7 @@ dctx doctor --probe-project
 dctx --version --verbose
 ```
 
-`doctor` searches every PATH entry, `./node_modules/.bin`, the active `$VIRTUAL_ENV/bin` (`Scripts` on Windows), and `$DCTX_BIN`. Relative entries resolve from the current directory; duplicate visible paths appear once. The running executable is always included, even when it is absent from PATH. Symlink aliases remain visible as separate paths, and aliases of the running file are marked as running. Windows discovery includes `dctx.exe`, `.com`, `.cmd`, `.bat` and extensionless `dctx`. The Cargo package executable name `dctx-cli` is also discovered, with the same Windows extensions.
+`doctor` searches every PATH entry, `./node_modules/.bin`, the active `$VIRTUAL_ENV/bin`, and `$DCTX_BIN`. Relative entries resolve from the current directory; duplicate visible paths appear once. The running executable is always included, even when it is absent from PATH. Symlink aliases remain visible as separate paths, and aliases of the running file are marked as running. The Cargo package executable name `dctx-cli` is also discovered.
 
 Each row reports the visible path, resolved path (JSON), engine version, build commit, scope (`system`, `project`, `explicit`), whether it is the running file, version-scoped cache root, logical file bytes in that root, and the executable file's SHA-256. The checksum follows an executable symlink to the file that runs. Cache accounting skips symlinks and special files. Missing cache directories have size zero and are not created. Sizes are a point-in-time observation; concurrent engine activity can change them.
 
@@ -42,7 +42,6 @@ Set `DCTX_CACHE_DIR` to an absolute cache parent path. For example, with `DCTX_C
 | Linux / other Unix (`XDG_CACHE_HOME` set and nonempty) | `$XDG_CACHE_HOME/dctx/v2` | `$XDG_CACHE_HOME/dctx/v2/1.3` | `$XDG_CACHE_HOME/dctx/v2/1.3/ledger.v1` |
 | Linux / other Unix (`XDG_CACHE_HOME` unset or empty) | `$HOME/.cache/dctx/v2` | `$HOME/.cache/dctx/v2/1.3` | `$HOME/.cache/dctx/v2/1.3/ledger.v1` |
 | macOS | `$HOME/Library/Caches/dctx/v2` | `$HOME/Library/Caches/dctx/v2/1.3` | `$HOME/Library/Caches/dctx/v2/1.3/ledger.v1` |
-| Windows | `%LOCALAPPDATA%\dctx\Cache\v2` | `%LOCALAPPDATA%\dctx\Cache\v2\1.3` | `%LOCALAPPDATA%\dctx\Cache\v2\1.3\ledger.v1` |
 
 The `v2` parent is the existing cache-container name; the next directory selects the engine family. All normal CLI cache readers, writers, policy, ledger, auto-clean and cache commands use the selected namespace. Explicit Rust host APIs that accept a cache root continue to use the exact root supplied by that host; custom hosts must supply an isolated engine namespace themselves.
 

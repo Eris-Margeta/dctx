@@ -6,7 +6,6 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
-	"runtime"
 	"strings"
 	"testing"
 )
@@ -14,7 +13,7 @@ import (
 func isolateDiscovery(t *testing.T) string {
 	t.Helper()
 	root := t.TempDir()
-	for _, key := range []string{"HOME", "USERPROFILE", "XDG_CACHE_HOME", "LOCALAPPDATA"} {
+	for _, key := range []string{"HOME", "XDG_CACHE_HOME"} {
 		t.Setenv(key, root)
 	}
 	t.Setenv("DCTX_BIN", "")
@@ -40,12 +39,12 @@ func TestDiscoveryOrderAndHardFailure(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	wantSuffix := filepath.Join("dctx", "bin", Version, platformKey(), executableName())
+	wantSuffix := filepath.Join("dctx", "bin", Version, platformKey(), engineName)
 	if !strings.HasSuffix(cache, wantSuffix) || !strings.HasPrefix(cache, root) {
 		t.Fatal("incorrect cache layout:", cache)
 	}
 	// A PATH executable must never satisfy resolution or be downloaded implicitly.
-	pathBinary := filepath.Join(root, "path", executableName())
+	pathBinary := filepath.Join(root, "path", engineName)
 	fakeExecutable(t, pathBinary)
 	t.Setenv("PATH", filepath.Dir(pathBinary))
 	_, err = ResolveBinary("")
@@ -65,13 +64,13 @@ func TestDiscoveryOrderAndHardFailure(t *testing.T) {
 	if got, err := ResolveBinary(""); err != nil || got != cache {
 		t.Fatalf("cache resolution: %q %v", got, err)
 	}
-	envBinary := filepath.Join(root, "env", executableName())
+	envBinary := filepath.Join(root, "env", engineName)
 	fakeExecutable(t, envBinary)
 	t.Setenv("DCTX_BIN", envBinary)
 	if got, err := ResolveBinary(""); err != nil || got != envBinary {
 		t.Fatalf("environment resolution: %q %v", got, err)
 	}
-	explicit := filepath.Join(root, "explicit", executableName())
+	explicit := filepath.Join(root, "explicit", engineName)
 	fakeExecutable(t, explicit)
 	if got, err := ResolveBinary(explicit); err != nil || got != explicit {
 		t.Fatalf("explicit resolution: %q %v", got, err)
@@ -90,23 +89,18 @@ func TestDiscoveryOrderAndHardFailure(t *testing.T) {
 	if _, err := ResolveBinary(root); err == nil {
 		t.Fatal("directory accepted as executable")
 	}
-	if runtime.GOOS != "windows" {
-		if err := os.Chmod(explicit, 0o644); err != nil {
-			t.Fatal(err)
-		}
-		if _, err := ResolveBinary(explicit); err == nil {
-			t.Fatal("non-executable accepted")
-		}
+	if err := os.Chmod(explicit, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ResolveBinary(explicit); err == nil {
+		t.Fatal("non-executable accepted")
 	}
 }
 
 func TestRelativeOverrideUsesCallerDirectory(t *testing.T) {
 	root := isolateDiscovery(t)
-	binary := filepath.Join(root, executableName())
+	binary := filepath.Join(root, engineName)
 	fakeExecutable(t, binary)
-	// Work from a sibling directory on the same volume as the fixture: on
-	// Windows runners the temp dir (C:) and the checkout (D:) are different
-	// drives, so a relative path between them does not exist.
 	work := filepath.Join(root, "caller")
 	if err := os.MkdirAll(work, 0o755); err != nil {
 		t.Fatal(err)
@@ -123,7 +117,7 @@ func TestRelativeOverrideUsesCallerDirectory(t *testing.T) {
 			t.Fatal(err)
 		}
 	})
-	relative := filepath.Join("..", executableName())
+	relative := filepath.Join("..", engineName)
 	got, err := ResolveBinary(relative)
 	if err != nil {
 		t.Fatalf("relative resolution: %q %v", got, err)
@@ -138,5 +132,13 @@ func TestRelativeOverrideUsesCallerDirectory(t *testing.T) {
 	have, err := os.Stat(got)
 	if err != nil || !os.SameFile(want, have) {
 		t.Fatalf("relative resolution %q is not %q (%v)", got, binary, err)
+	}
+}
+
+func TestSupportedHosts(t *testing.T) {
+	for system, want := range map[string]bool{"darwin": true, "linux": true, "windows": false, "freebsd": false} {
+		if got := supportedHost(system); got != want {
+			t.Errorf("supportedHost(%q) = %t, want %t", system, got, want)
+		}
 	}
 }

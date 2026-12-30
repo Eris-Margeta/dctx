@@ -2,12 +2,12 @@
 # SPDX-License-Identifier: Apache-2.0
 """Measure 50 warm map-find subprocess calls, including process startup.
 
-    python tools/bench/map_find_latency.py --binary target/release/dctx-cli.exe \
+    python3 tools/bench/map_find_latency.py --binary target/release/dctx-cli \
         --output target/map-find-latency.json
 
 One unmeasured call builds the index. Each measured call verifies the unchanged
 fixture and queries that warm index. This is an informational latency sample,
-not a pass/fail performance threshold. Works on Windows and Unix; stdlib only.
+not a pass/fail performance threshold. Works on macOS and Linux; stdlib only.
 Use --scale-files 1551 for a deterministic four-level repository-scale fixture.
 """
 from __future__ import annotations

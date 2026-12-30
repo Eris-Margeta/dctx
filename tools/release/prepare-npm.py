@@ -6,7 +6,6 @@ import json
 import re
 import shutil
 import tarfile
-import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -15,7 +14,6 @@ PLATFORMS = {
     "linux-arm64": "aarch64-unknown-linux-musl",
     "darwin-x64": "x86_64-apple-darwin",
     "darwin-arm64": "aarch64-apple-darwin",
-    "win32-x64": "x86_64-pc-windows-msvc",
 }
 
 
@@ -42,29 +40,22 @@ def prepare(tag, artifacts, output):
     if not re.fullmatch(r"v(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?", tag):
         raise ValueError("tag must be vX.Y.Z or vX.Y.Z-prerelease")
     version = tag[1:]
-    filenames = {platform: f"dctx-{target}.{'zip' if platform.startswith('win32') else 'tar.gz'}"
-                 for platform, target in PLATFORMS.items()}
+    filenames = {platform: f"dctx-{target}.tar.gz" for platform, target in PLATFORMS.items()}
     checksums = read_checksums(artifacts / "SHA256SUMS", filenames.values())
     # Validate all archives and read just the executable, never extract arbitrary paths.
     binaries = {}
     for platform, filename in filenames.items():
-        windows = platform.startswith("win32")
-        executable = "dctx.exe" if windows else "dctx"
         archive = artifacts / filename
         if hashlib.sha256(archive.read_bytes()).hexdigest() != checksums[filename]:
             raise ValueError(f"checksum mismatch: {filename}")
-        if windows:
-            with zipfile.ZipFile(archive) as package:
-                binary = package.read(executable)
-        else:
-            with tarfile.open(archive, "r:gz") as package:
-                member = package.getmember(executable)
-                if not member.isfile():
-                    raise ValueError(f"{filename}: executable is not a regular file")
-                binary = package.extractfile(member).read()
+        with tarfile.open(archive, "r:gz") as package:
+            member = package.getmember("dctx")
+            if not member.isfile():
+                raise ValueError(f"{filename}: executable is not a regular file")
+            binary = package.extractfile(member).read()
         if not binary:
             raise ValueError(f"{filename}: empty executable")
-        binaries[platform] = (executable, binary)
+        binaries[platform] = binary
 
     for directory in ["dctx", *(f"cli-{p}" for p in PLATFORMS)]:
         source = ROOT / "packaging/npm" / directory
@@ -77,8 +68,8 @@ def prepare(tag, artifacts, output):
         if directory == "dctx":
             manifest["optionalDependencies"] = {f"@tejl/dctx-{p}": version for p in PLATFORMS}
         else:
-            executable, binary = binaries[directory.removeprefix("cli-")]
-            path = destination / "bin" / executable
+            binary = binaries[directory.removeprefix("cli-")]
+            path = destination / "bin" / "dctx"
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(binary)
             path.chmod(0o755)
@@ -91,10 +82,10 @@ def prepare(tag, artifacts, output):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("tag")
-    parser.add_argument("artifacts", type=Path, help="directory with five archives and SHA256SUMS")
+    parser.add_argument("artifacts", type=Path, help="directory with four archives and SHA256SUMS")
     parser.add_argument("--out-dir", type=Path, default=ROOT / "packaging/npm")
     args = parser.parse_args()
     try:
         prepare(args.tag, args.artifacts, args.out_dir)
-    except (ValueError, OSError, KeyError, tarfile.TarError, zipfile.BadZipFile) as error:
+    except (ValueError, OSError, KeyError, tarfile.TarError) as error:
         parser.exit(1, f"prepare-npm: {ascii(str(error))}\n")

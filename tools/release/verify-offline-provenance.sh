@@ -20,8 +20,6 @@ fi
 case $target in
     x86_64-unknown-linux-musl|aarch64-unknown-linux-musl|x86_64-apple-darwin|aarch64-apple-darwin)
         native="dctx-$target.tar.gz" ;;
-    x86_64-pc-windows-msvc)
-        native="dctx-$target.zip" ;;
     *)
         printf 'Unknown release target %q\n' "$target" >&2
         exit 2 ;;

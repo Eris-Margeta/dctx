@@ -28,7 +28,6 @@ const platformDirectories = {
   '@tejl/dctx-linux-arm64': 'cli-linux-arm64',
   '@tejl/dctx-darwin-x64': 'cli-darwin-x64',
   '@tejl/dctx-darwin-arm64': 'cli-darwin-arm64',
-  '@tejl/dctx-win32-x64': 'cli-win32-x64',
 };
 for (const [name, version] of Object.entries(manifest.optionalDependencies)) {
   const directory = platformDirectories[name];
@@ -40,12 +39,8 @@ for (const source of ['bin/dctx.js', 'src/index.js', 'src/resolve.js']) {
   run(process.execPath, ['--check', resolve(packageDir, source)]);
 }
 mkdirSync(outDir, { recursive: true });
-// On Windows npm is a .cmd shim. Use its JS entry point instead of a shell.
 const npmCli = process.env.npm_execpath;
-const command = npmCli ? process.execPath : process.platform === 'win32' ? 'npm.cmd' : 'npm';
-if (process.platform === 'win32' && !npmCli) {
-  throw new Error('On Windows run: npm exec -- node packaging/npm/scripts/build-pack.mjs [output-directory]');
-}
+const command = npmCli ? process.execPath : 'npm';
 // Local tarballs drop optionalDependencies so `npm install <tarball>` does not resolve
 // platform packages from the configured registry. They use DCTX_BIN, binaryPath or the
 // cache path. tools/release/prepare-npm.py restores the pinned @tejl/dctx-* dependencies

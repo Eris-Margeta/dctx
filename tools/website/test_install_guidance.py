@@ -17,7 +17,7 @@ from routes import DOCS, doc_path
 
 
 SHIM = "packaging/npm/dctx"
-PLATFORMS = ("linux-x64", "linux-arm64", "darwin-x64", "darwin-arm64", "win32-x64")
+PLATFORMS = ("linux-x64", "linux-arm64", "darwin-x64", "darwin-arm64")
 ROUND_TWO = (
     "70.91% median strict citation recall versus 19.34%",
     "$0.195418 versus $0.179670",
@@ -25,7 +25,7 @@ ROUND_TWO = (
     "missed the prespecified target of at least 15% lower cost per question",
 )
 WRAPPERS = ("checkout", "replacement", "matching", "executable", "CI wheel artifacts",
-            "npm install @tejl/dctx", "five pinned optional native packages")
+            "npm install @tejl/dctx", "pinned optional native packages")
 
 
 def visible(markup):
@@ -55,7 +55,7 @@ class InstallGuidance(unittest.TestCase):
         install = readme.split("## Installation\n", 1)[1].split("<!-- output:begin -->", 1)[0]
         self.contains(install, "checkout and a local `go.mod` replacement", "`DCTX_BIN`",
                       "matching release executable", "CI wheel artifacts", "npm install @tejl/dctx",
-                      "five optional native")
+                      "optional native packages for Linux and macOS")
         generated = readme.split("<!-- bench:begin -->", 1)[1].split("<!-- bench:end -->", 1)[0]
         report = read("docs/BENCHMARK-20261111.md")
         for text in (generated, report):
@@ -77,23 +77,19 @@ class InstallGuidance(unittest.TestCase):
                       "version-matched executable", "CI wheel artifacts", "npm install @tejl/dctx",
                       "optional native packages at its own version")
         self.contains(index, "Go from a checkout with a local module replacement",
-                      "Python from CI wheel artifacts", "five pinned optional native packages")
+                      "Python from CI wheel artifacts", "pinned optional native packages")
         for text in (start, modalities, index):
             self.excludes_old_guidance(text)
 
     def test_rendered_home(self):
         markup = home.body()
         hero = visible(markup.split('<section class="hero"', 1)[1].split("</section>", 1)[0])
-        self.contains(hero, "As a heuristic", "under about 200 files", "agents can reuse one index",
-                      "Measure the payoff on your own workload", *WRAPPERS)
+        self.contains(hero, "Deterministic Evidence and Context Engine", "Read source evidence")
         self.contains(visible(markup), *ROUND_TWO, "Go checkout, Python wheels, Node on npm")
-        # The generated facts also appear on home. Check the owned tour and
-        # animation copy without requiring any revision to those facts.
-        library_tour = visible(tour.tour())
-        scopes = visible(animations.two_scopes())
-        for text in (hero, library_tour, scopes):
-            self.contains(text, *WRAPPERS)
-            self.excludes_old_guidance(text)
+        self.contains(visible(tour.tour()), "Go, Python and Node", "RPC transport")
+        self.contains(visible(animations.two_scopes()), "npm install @tejl/dctx",
+                      "pinned Linux and macOS native packages")
+        self.excludes_old_guidance(visible(markup))
 
     def test_packaged_shim_readme(self):
         try:
@@ -116,9 +112,10 @@ class InstallGuidance(unittest.TestCase):
         except (OSError, subprocess.TimeoutExpired, tarfile.TarError, KeyError, UnicodeError) as exc:
             self.fail(f"Could not check the packed npm README: {json.dumps(str(exc))}")
         self.assertTrue(shipped == read(f"{SHIM}/README.md"), "packed README differs from shim source")
-        self.contains(shipped, "npm install @tejl/dctx", "pins five optional native packages at its own version",
+        self.contains(shipped, "npm install @tejl/dctx", "optional native packages at its own version",
                       "matching native platform package by default",
                       *(f"`@tejl/dctx-{platform}`" for platform in PLATFORMS))
+        self.assertNotIn("`@tejl/dctx-win32-x64`", shipped)
         self.excludes_old_guidance(shipped)
 
     def test_packaging_guide_and_release_history(self):

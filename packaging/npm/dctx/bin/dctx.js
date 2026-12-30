@@ -10,7 +10,7 @@ async function main() {
   const binaryPath = resolveBinary();
   const client = await connect({ binaryPath });
   await client.close();
-  const result = spawnSync(binaryPath, process.argv.slice(2), { stdio: 'inherit', windowsHide: true, shell: false });
+  const result = spawnSync(binaryPath, process.argv.slice(2), { stdio: 'inherit', shell: false });
   if (result.error) throw result.error;
   if (result.signal) process.kill(process.pid, result.signal);
   else process.exitCode = result.status ?? 1;

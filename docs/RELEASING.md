@@ -36,11 +36,11 @@ its commit/tag/push prompts. Publication starts when a maintainer pushes a `v*` 
    `git tag -a "v$(cat VERSION)" -m "dctx $(cat VERSION)"` and
    `git push origin "v$(cat VERSION)"`. Never move an existing published tag.
 4. **Observe:** preflight verifies VERSION, all crate versions/requirements and the
-   matching changelog section. Five native builds use the Rust pin in
+   matching changelog section. Four native builds use the Rust pin in
    `tools/release/toolchain.env` and `tools/release/build.sh` to produce Linux
-   x64/ARM64 **musl**, macOS x64/ARM64 and Windows x64 archives, plus target-specific
+   x64/ARM64 **musl** and macOS x64/ARM64 archives, plus target-specific
    CycloneDX JSON SBOMs (`cargo-cyclonedx` 0.5.10, Cargo metadata, default CLI features).
-   Each native archive contains `dctx` (`dctx.exe` on Windows), LICENSE and NOTICE.
+   Each native archive contains `dctx`, LICENSE and NOTICE.
    Two additional fresh-runner Linux x86_64 musl builds must produce identical
    SHA-256 digests and bytes before signing. This gate can also be run manually via
    `reproducible.yml` without publishing. See [verification and reproducibility](VERIFYING.md).
@@ -54,7 +54,7 @@ its commit/tag/push prompts. Publication starts when a maintainer pushes a `v*` 
    dispatch, select the release tag as the workflow ref **and** supply that tag as
    the input (`gh workflow run release.yml --ref vX.Y.Z -f tag=vX.Y.Z`); preflight
    rejects a different ref so certificate identities always bind the release tag.
-   Afterward `npm-publish` checksums the released assets and publishes five
+   Afterward `npm-publish` checksums the released assets and publishes four
    `@tejl/dctx-*` packages before `@tejl/dctx`. It uses the npm token without an OIDC grant;
    npm provenance is not emitted because OIDC is restricted to `sign`. The GitHub
    archives retain the documented cosign and GitHub attestation evidence.
@@ -82,7 +82,7 @@ tokens as repository secrets, the `DCTX_SITE_*` secrets in the `dctx-site` envir
 
 | Secret | Required credentials |
 | --- | --- |
-| `NPM_TOKEN` | npm granular publish token with write access to `@tejl/dctx` and all five `@tejl/dctx-*` packages; allow CI publication with the account's 2FA policy. Verify access to the `tejl` npm organization before tagging. |
+| `NPM_TOKEN` | npm granular publish token with write access to `@tejl/dctx` and all four supported `@tejl/dctx-*` packages; allow CI publication with the account's 2FA policy. Verify access to the `tejl` npm organization before tagging. |
 | `CARGO_REGISTRY_TOKEN` | crates.io API token permitted to create/publish all 36 names printed by `tools/release/publish-crates.sh --list`. Check availability beyond just `dctx` and `dctx-cli`. |
 | `DCTX_SITE_SSH_KEY` | Dedicated OpenSSH private deploy key, no passphrase. The deploy administrator installs the public key with `restrict,command="rrsync -wo /srv/sites/dctx"`; that directory must be writable by the deploy account. |
 | `DCTX_SITE_HOST` | SSH destination `deploy-user@hostname` (port 22), without a path. |

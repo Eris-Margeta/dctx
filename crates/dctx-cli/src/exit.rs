@@ -259,12 +259,10 @@ impl CommandOutput {
     }
 }
 
-/// Maps output failures uniformly, including Windows closed-pipe errors.
+/// Maps output failures uniformly.
 /// A closed transport has code zero so CLI entry points can finish quietly.
 pub fn write_failure(error: std::io::Error) -> Failure {
-    if error.kind() == std::io::ErrorKind::BrokenPipe
-        || cfg!(windows) && matches!(error.raw_os_error(), Some(109 | 232))
-    {
+    if error.kind() == std::io::ErrorKind::BrokenPipe {
         Failure::new(0, "stream closed", "")
     } else {
         Failure::index(error.to_string(), "check the output destination")

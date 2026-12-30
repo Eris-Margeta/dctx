@@ -47,7 +47,7 @@ def two_scopes() -> str:
          f"The system <code>dctx</code> on <code>PATH</code> (version {VERSION}) belongs to you and your agents; you decide when to upgrade it.",
          "A project pins its own <code>dctx</code> and decides when to upgrade. Use Go from a checkout with a local "
          "<code>go.mod</code> replacement and a matching executable. Python uses CI wheel artifacts in a virtualenv. "
-         "<code>npm install @tejl/dctx</code> uses the matching one of five pinned optional native packages.",
+         "<code>npm install @tejl/dctx</code> uses the matching one of the pinned Linux and macOS native packages.",
          "Both are the same engine at different versions.",
          "Interactive agents call the system binary; application code and CI call the project binary. "
          "A library never falls back to <code>PATH</code> silently.",

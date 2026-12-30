@@ -80,8 +80,8 @@ Binary resolution is entirely local, in this order:
 1. `Client(project, binary="/path/to/dctx")`, otherwise `DCTX_BIN`. An override is
    authoritative; a missing, non-executable or mismatched override fails. Relative
    override paths resolve in the caller's directory, before starting the engine.
-2. The installed `dctx_binary_<platform>` module's adjacent `dctx` (`dctx.exe` on
-   Windows), provided by the matching platform wheel. The module is accepted
+2. The installed `dctx_binary_<platform>` module's adjacent `dctx`, provided by
+   the matching platform wheel. The module is accepted
    only from the install directory that holds the imported `dctx` package (and
    its purelib/platlib sibling); `sys.path`, including the working-directory
    entry added by `python -c`, `-m` or the REPL, is not searched. A broken wheel
@@ -92,13 +92,10 @@ Binary resolution is entirely local, in this order:
 4. A hard error. The wrapper never searches `PATH` or downloads anything.
 
 Cache layout: `<cache-root>/dctx/bin/1.3.2/<platform>/dctx`, where cache root is
-`$XDG_CACHE_HOME` or `~/.cache` on Linux, `~/Library/Caches` on macOS, and
-`%LOCALAPPDATA%` or `~/AppData/Local` on Windows. Windows uses `dctx.exe`.
-When no home directory can be determined (for example Windows without
-`USERPROFILE` and `LOCALAPPDATA`), the cache step is skipped and the error names
-`DCTX_BIN` instead.
-Platforms are `linux_x86_64`, `linux_aarch64`, `darwin_x86_64`, `darwin_aarch64`
-and `windows_x86_64`. Unsupported hosts can supply a matching engine explicitly.
+`$XDG_CACHE_HOME` or `~/.cache` on Linux and `~/Library/Caches` on macOS.
+When no home directory can be determined, the cache step is skipped and the
+error names `DCTX_BIN` instead. The wrapper runs on macOS and Linux. Platform
+wheels cover `linux_x86_64`, `linux_aarch64`, `darwin_x86_64`, and `darwin_aarch64`.
 
 Build artifacts locally, without publishing:
 
@@ -119,14 +116,13 @@ only a module marker, the native engine, and package metadata. The builder
 checks VERSION, Cargo and Python versions, then runs an RPC handshake and checks
 the executable architecture. It never compiles, downloads or publishes anything.
 
-The `Python packages` workflow builds five native artifacts on their respective
+The `Python packages` workflow builds four native artifacts on their respective
 hosts, exercises CLI parity and installs the extra from a local wheelhouse with
 network access rejected by a Python audit hook. Its Linux release binaries use
 static musl: compressed platform tags admit both manylinux 2.17+ and musllinux
 1.2+ hosts. The builder rejects PT_INTERP/DT_NEEDED dependencies for those wheels.
 GNU development binaries use honest `linux_*` tags. macOS builds target 10.13
-(x86_64) or 11.0 (arm64); Windows uses `win_amd64`. No PyPI credentials or publishing
-step are configured.
+(x86_64) or 11.0 (arm64). No PyPI credentials or publishing step are configured.
 
 Run all package checks against a real engine:
 

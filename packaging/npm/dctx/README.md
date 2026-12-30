@@ -20,9 +20,9 @@ npx @tejl/dctx --version
 
 For a global install, run `npm install -g @tejl/dctx`, then `dctx --version`.
 
-The `@tejl/dctx` package pins five optional native packages at its own version:
+The `@tejl/dctx` package runs on macOS and Linux and pins four optional native packages at its own version.
 `@tejl/dctx-linux-x64`, `@tejl/dctx-linux-arm64`, `@tejl/dctx-darwin-x64`,
-`@tejl/dctx-darwin-arm64` and `@tejl/dctx-win32-x64`. npm installs the
+and `@tejl/dctx-darwin-arm64`. npm installs the
 matching native platform package by default. If optional dependencies were
 omitted, install the package for your platform at the same version, for example
 `npm install "@tejl/dctx-linux-x64@<version>"`. Replace `<version>` in these
@@ -110,22 +110,20 @@ available source:
    against `cwd`. An invalid explicit choice fails immediately. The npm command
    shim itself is refused to prevent recursive process startup.
 2. The pinned optional package `@tejl/dctx-<os>-<arch>`, containing `bin/dctx`
-   (`bin/dctx.exe` on Windows), only when this package's manifest declares it
-   (registry builds; the CI tarball does not). Linux x64/arm64, macOS x64/arm64
-   and Windows x64 are packaged. An installed binary that cannot be executed
-   fails immediately.
+   when declared by the wrapper manifest. Registry builds include these
+   dependencies. Linux and macOS both have x64 and arm64 packages. An installed
+   binary that cannot be executed fails immediately.
 3. A binary placed manually in the per-user cache. `cacheBinaryPath({ env? })`
-   returns the exact path: `<cache>/dctx/npm/<version>/<os>-<arch>/dctx`, with
-   `.exe` on Windows. `<cache>` is absolute `XDG_CACHE_HOME` or `~/.cache` on
-   Linux, `~/Library/Caches` on macOS, and `LOCALAPPDATA` or
-   `~/AppData/Local` on Windows.
+   returns `<cache>/dctx/npm/<version>/<os>-<arch>/dctx`.
+   `<cache>` is absolute `XDG_CACHE_HOME` or `~/.cache` on Linux, and
+   `~/Library/Caches` on macOS.
 4. An error with the release URL, checksum verification instruction and cache
    destination, plus, when the platform package is declared, the
    `npm install @tejl/dctx-<os>-<arch>@<version>` command. The transport never
    downloads a binary itself.
 
 To use your own engine, obtain the matching release, verify `SHA256SUMS`, and
-set `DCTX_BIN` to its executable path (or use `binaryPath`). On Unix, give a
+set `DCTX_BIN` to its executable path (or use `binaryPath`). Give a
 manually placed binary executable permission with `chmod 755`. PATH lookup is
 intentionally absent. Every connection verifies the selected binary's version.
 TypeScript declarations are generated from and checked against the committed

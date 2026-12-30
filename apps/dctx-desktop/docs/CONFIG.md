@@ -142,10 +142,6 @@ When the settings panel is added (v0.2.0), it will:
 - Config: `~/.config/dctx-desktop/`
 - Cache: `~/.cache/dctx-desktop/`
 
-### Windows
-- Config: `%APPDATA%\dctx-desktop\`
-- Cache: `%LOCALAPPDATA%\dctx-desktop\`
-
 ## Implementation
 
 See:

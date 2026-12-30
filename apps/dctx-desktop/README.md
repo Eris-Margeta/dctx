@@ -6,7 +6,7 @@
 
 **License**: Apache-2.0 · free, forever
 **Status**: 0.11.0 Tauri preview; GPUI rebuild planned
-**Platform**: macOS, Windows, Linux
+**Platform**: macOS and Linux
 
 ---
 
@@ -77,7 +77,6 @@ bun run tauri:build
 
 **Output locations:**
 - **macOS**: `src-tauri/target/release/bundle/macos/dctx Desktop.app`
-- **Windows**: `src-tauri/target/release/bundle/msi/dctx-desktop_0.11.0_x64_en-US.msi`
 - **Linux**: `src-tauri/target/release/bundle/deb/dctx-desktop_0.11.0_amd64.deb`
 
 ---
@@ -333,7 +332,7 @@ notes for implemented behavior. The next UI direction is GPUI.
 
 ### Release engineering
 
-- [ ] Code signing (macOS + Windows)
+- [ ] Code signing and notarization (macOS)
 - [ ] Auto-updater
 - [ ] Production release (downloads on https://www.dctx.internet.technology)
 
@@ -343,7 +342,7 @@ notes for implemented behavior. The next UI direction is GPUI.
 
 ### Minimum
 
-- **OS**: macOS 10.15+, Windows 10+, or Linux (glibc 2.27+)
+- **OS**: macOS 10.15+ or Linux (glibc 2.27+)
 - **RAM**: 512 MB
 - **Disk**: 50 MB
 - **CPU**: Any modern 64-bit processor

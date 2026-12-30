@@ -123,8 +123,8 @@ plugin invocation; management errors have typed JSON and nonzero exit status.
 None of search/list/info/verify/help creates project `.dctx` or starts Git.
 
 Locations are exactly PLUGINS.md §5.4: Linux XDG data/config dctx roots, macOS
-Application Support dctx plugins/plugin-config, Windows LOCALAPPDATA Plugins
-and APPDATA registry. Validate/encode ID components; private permissions/ACLs.
+Application Support dctx plugins/plugin-config. Validate and encode ID components
+and use private permissions.
 Staging shares the data filesystem for atomic publish. Consent, trust, versions
 and state are not disposable map cache. Explicit portable roots are allowed;
 libraries receive roots/host explicitly. No project auto-discovery, global PATH

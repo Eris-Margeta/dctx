@@ -43,11 +43,7 @@ impl Context {
             .iter()
             .map(|path| absolute(&self.cwd, path))
             .chain(std::iter::once(self.cwd.join("node_modules/.bin")))
-            .chain(
-                self.virtual_env
-                    .iter()
-                    .map(|root| root.join(if cfg!(windows) { "Scripts" } else { "bin" })),
-            );
+            .chain(self.virtual_env.iter().map(|root| root.join("bin")));
         for directory in directories {
             for name in executable_names() {
                 let path = directory.join(name);
@@ -144,22 +140,7 @@ fn project_path(path: &Path, virtual_env: Option<&Path>) -> bool {
 }
 
 fn executable_names() -> &'static [&'static str] {
-    if cfg!(windows) {
-        &[
-            "dctx.exe",
-            "dctx.com",
-            "dctx.cmd",
-            "dctx.bat",
-            "dctx",
-            "dctx-cli.exe",
-            "dctx-cli.com",
-            "dctx-cli.cmd",
-            "dctx-cli.bat",
-            "dctx-cli",
-        ]
-    } else {
-        &["dctx", "dctx-cli"]
-    }
+    &["dctx", "dctx-cli"]
 }
 
 fn executable(path: &Path) -> bool {
@@ -169,15 +150,8 @@ fn executable(path: &Path) -> bool {
     if !metadata.is_file() {
         return false;
     }
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        metadata.permissions().mode() & 0o111 != 0
-    }
-    #[cfg(not(unix))]
-    {
-        true
-    }
+    use std::os::unix::fs::PermissionsExt;
+    metadata.permissions().mode() & 0o111 != 0
 }
 
 /// Normalizes relative PATH entries lexically, preserving the visible symlink path.

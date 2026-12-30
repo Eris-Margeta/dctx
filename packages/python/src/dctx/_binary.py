@@ -18,27 +18,23 @@ class BinaryNotFoundError(FileNotFoundError):
 
 
 def platform_key() -> str:
+    if sys.platform not in ("darwin", "linux"):
+        raise BinaryNotFoundError(
+            f"Unsupported dctx host {sys.platform}. Supported hosts are macOS and Linux."
+        )
     machine = platform.machine().lower()
     arch = {"amd64": "x86_64", "arm64": "aarch64"}.get(machine, machine)
-    system = {"linux": "linux", "darwin": "darwin", "win32": "windows"}.get(
-        sys.platform, sys.platform
-    )
-    return f"{system}_{arch}"
+    return f"{sys.platform}_{arch}"
 
 
 def cache_binary() -> Path:
     """The documented, versioned user cache location; never created by this package."""
-    if sys.platform == "win32":
-        root = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local")
-    elif sys.platform == "darwin":
+    key = platform_key()
+    if sys.platform == "darwin":
         root = Path.home() / "Library" / "Caches"
     else:
         root = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache")
-    return root / "dctx" / "bin" / __version__ / platform_key() / executable_name()
-
-
-def executable_name() -> str:
-    return "dctx.exe" if sys.platform == "win32" else "dctx"
+    return root / "dctx" / "bin" / __version__ / key / "dctx"
 
 
 def _cache_binary_or_none() -> Path | None:
@@ -46,7 +42,6 @@ def _cache_binary_or_none() -> Path | None:
     try:
         return cache_binary()
     except RuntimeError:
-        # Path.home() raises RuntimeError, e.g. on Windows without USERPROFILE/LOCALAPPDATA.
         return None
 
 
@@ -105,16 +100,17 @@ def resolve_binary(explicit: str | os.PathLike[str] | None = None) -> Path:
     An explicit path overrides DCTX_BIN; otherwise DCTX_BIN is authoritative.
     Relative override paths resolve in the caller's working directory.
     """
+    key = platform_key()
     override = explicit if explicit is not None else os.environ.get("DCTX_BIN")
     if override is not None:
         return _require_executable(Path(override))
-    module = f"dctx_binary_{platform_key()}"
+    module = f"dctx_binary_{key}"
     spec = _platform_spec(module)
     if spec is not None:
         if spec.origin is None:
             raise BinaryNotFoundError(f"Installed platform package {module} has no file location. {install_instructions()}")
-        return _require_executable(Path(spec.origin).parent / executable_name())
+        return _require_executable(Path(spec.origin).parent / "dctx")
     candidate = _cache_binary_or_none()
     if candidate is not None and candidate.is_file():
         return _require_executable(candidate)
-    raise BinaryNotFoundError(f"No dctx {__version__} engine for {platform_key()}. {install_instructions()}")
+    raise BinaryNotFoundError(f"No dctx {__version__} engine for {key}. {install_instructions()}")

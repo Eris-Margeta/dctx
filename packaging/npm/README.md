@@ -28,15 +28,13 @@ DCTX_TEST_BIN="$PWD/target/debug/dctx-cli" node --test packaging/npm/test/*.test
 node packaging/npm/scripts/build-pack.mjs
 ```
 
-On Windows, use `dctx-cli.exe` and run pack/tests through `npm exec -- node ...`
-to supply npm's JavaScript entry point without invoking a command shell.
 The default pack destination is `packaging/npm/artifacts`; pass another directory
 as the first script argument. No build or test command publishes anything.
 The local packed tarball omits `optionalDependencies` so `npm install <tarball>`
 does not resolve platform packages from the configured registry.
 Users of that tarball set `DCTX_BIN` (see
 [the package API](dctx/README.md)).
-CI checks Node 18 and 24 on Linux, macOS and Windows, every RPC verb against CLI
+CI checks Node 18 and 24 on Linux and macOS, every RPC verb against CLI
 stdout/status, transport lifecycle/refusals, TypeScript consumers and actual
 packed contents. The package suite also rejects `preinstall`, `install`,
 `postinstall` and `prepare` scripts in every npm package manifest.

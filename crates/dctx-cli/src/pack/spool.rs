@@ -18,7 +18,6 @@ pub(super) struct Spool {
     position: u64,
     hidden: Option<RelativePath>,
     frozen_parent: Option<(RelativePath, EntryMeta)>,
-    // Declared last so Windows closes the delete-on-close file before removing its directory.
     directory: tempfile::TempDir,
 }
 
@@ -26,7 +25,7 @@ impl Spool {
     pub(super) fn new(root: &Path) -> io::Result<Self> {
         let temp_root = std::fs::canonicalize(std::env::temp_dir())?;
         let source_root = std::fs::canonicalize(root).ok();
-        // On Windows an anonymous tempfile still has a name until its handle closes.
+        // Create the spool under an isolated temporary directory.
         // Keep it in one known directory, excluding that directory from the source view.
         // Freeze the original parent's facts so our temporary entry cannot alter MOD stamps.
         let frozen_parent = source_root.as_ref().and_then(|source_root| {
@@ -100,11 +99,5 @@ fn relative_to(root: &Path, path: &Path) -> Option<RelativePath> {
     if suffix.as_os_str().is_empty() {
         return Some(RelativePath::root());
     }
-    let text = suffix.to_str()?;
-    let text = if cfg!(windows) {
-        text.replace('\\', "/")
-    } else {
-        text.to_string()
-    };
-    RelativePath::parse(&text).ok()
+    RelativePath::parse(suffix.to_str()?).ok()
 }

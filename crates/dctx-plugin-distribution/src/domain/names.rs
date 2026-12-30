@@ -226,17 +226,14 @@ pub enum Target {
     LinuxX64,
     /// Linux aarch64 glibc.
     LinuxArm64,
-    /// Windows `x86_64` MSVC.
-    WindowsX64,
 }
 
 impl Target {
-    const ALL: [(Self, &'static str); 5] = [
+    const ALL: [(Self, &'static str); 4] = [
         (Self::AppleArm64, "aarch64-apple-darwin"),
         (Self::AppleX64, "x86_64-apple-darwin"),
         (Self::LinuxX64, "x86_64-unknown-linux-gnu"),
         (Self::LinuxArm64, "aarch64-unknown-linux-gnu"),
-        (Self::WindowsX64, "x86_64-pc-windows-msvc"),
     ];
 
     /// Parses a Rust target triple from the closed set.

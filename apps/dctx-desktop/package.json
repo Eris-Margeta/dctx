@@ -5,6 +5,7 @@
   "private": true,
   "description": "dctx Desktop - Cross-platform GUI for directory context generation",
   "type": "module",
+  "os": ["darwin", "linux"],
   "scripts": {
     "test": "bun test ./tests",
     "e2e": "node e2e/runner.mjs",

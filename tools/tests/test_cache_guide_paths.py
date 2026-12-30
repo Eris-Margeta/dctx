@@ -8,7 +8,7 @@ old_and_other_engine_caches_survive_new_indexing_and_purge in tests/doctor.rs.
 """
 
 import json
-from pathlib import Path, PurePosixPath, PureWindowsPath
+from pathlib import Path, PurePosixPath
 import re
 import unittest
 from xml.etree import ElementTree
@@ -23,7 +23,6 @@ PARENTS = (
     ("Linux / other Unix (XDG_CACHE_HOME set and nonempty)", PurePosixPath("$XDG_CACHE_HOME/dctx/v2")),
     ("Linux / other Unix (XDG_CACHE_HOME unset or empty)", PurePosixPath("$HOME/.cache/dctx/v2")),
     ("macOS", PurePosixPath("$HOME/Library/Caches/dctx/v2")),
-    ("Windows", PureWindowsPath(r"%LOCALAPPDATA%\dctx\Cache\v2")),
 )
 OVERRIDE = PurePosixPath("/path/to/dctx-cache")
 

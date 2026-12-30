@@ -14,8 +14,6 @@ use std::{
 pub(crate) fn tool_names() -> &'static [&'static str] {
     if cfg!(target_os = "macos") {
         &["pbcopy"]
-    } else if cfg!(windows) {
-        &["clip.exe"]
     } else if cfg!(target_os = "linux") {
         &["wl-copy", "xclip", "xsel"]
     } else {
@@ -92,15 +90,8 @@ fn executable(path: &Path) -> bool {
     if !meta.is_file() {
         return false;
     }
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        meta.permissions().mode() & 0o111 != 0
-    }
-    #[cfg(not(unix))]
-    {
-        true
-    }
+    use std::os::unix::fs::PermissionsExt;
+    meta.permissions().mode() & 0o111 != 0
 }
 
 #[cfg(test)]

@@ -38,6 +38,7 @@ from urllib.parse import unquote, urljoin, urlsplit
 ROOT = Path(__file__).resolve().parents[2]
 HERE = ROOT / "tools/website"
 sys.path.insert(0, str(HERE))
+from common import COPYRIGHT_HOLDER, LICENSING_CONTACT, SUPPORTED_PLATFORMS
 from llms import LLMS_LIMIT
 from glyphs import FORBIDDEN, plain as plain_glyphs
 
@@ -123,8 +124,10 @@ def publisher_credits(site: Path, errors: list[str]) -> None:
             errors.append(f"{label}: missing complete final footer")
             continue
         footer = doc.footers[-1]
-        if f"© 2026 {PUBLISHER}" not in "".join(footer["text"]):
-            errors.append(f"{label}: final footer lacks the exact publisher copyright")
+        if f"© 2026 {COPYRIGHT_HOLDER}" not in "".join(footer["text"]):
+            errors.append(f"{label}: final footer lacks the exact personal copyright")
+        if (f"mailto:{LICENSING_CONTACT}", "Licensing contact") not in footer["links"]:
+            errors.append(f"{label}: final footer lacks the personal licensing contact")
         for href, name in (("https://tejl.com/", "TEJL.com"), ("https://tejl.hr/", "TEJL.hr")):
             links = footer["links"]
             if links.count((href, name)) != 1 or sum(text == name for _, text in links) != 1:
@@ -466,7 +469,8 @@ REQUIRED = {
 }
 BINDING = {
     "Organization": {"name": "TEJL", "url": "https://tejl.com/", "sameAs": ["https://tejl.hr/"]},
-    "Person": {"name": "Eris Margeta", "url": "https://tejl.com/", "sameAs": ["https://github.com/Eris-Margeta"], "jobTitle": "Founder"},
+    "SoftwareApplication": {"operatingSystem": SUPPORTED_PLATFORMS},
+    "Person": {"name": COPYRIGHT_HOLDER, "url": "https://tejl.com/", "sameAs": ["https://github.com/Eris-Margeta"], "jobTitle": "Founder"},
 }
 
 
@@ -512,6 +516,8 @@ def check_ld(label: str, data, version: str, errors: list[str]) -> None:
                 errors.append(f"{label}: softwareVersion {node.get('softwareVersion')} != VERSION {version}")
             if node.get("author") != {"@id": ORIGIN + "/#author"}:
                 errors.append(f"{label}: SoftwareApplication.author must be the Person")
+            if node.get("copyrightHolder") != {"@id": ORIGIN + "/#author"}:
+                errors.append(f"{label}: SoftwareApplication.copyrightHolder must be the Person")
             if "downloadUrl" in node:
                 errors.append(f"{label}: SoftwareApplication has downloadUrl, but there are no binaries")
         for t in refs({k: v for k, v in node.items() if k != "@id"}):

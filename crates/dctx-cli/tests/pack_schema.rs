@@ -78,7 +78,7 @@ fn quoted_output(bytes: &[u8]) -> String {
 }
 
 fn validate(bytes: &[u8], valid: bool) {
-    let python = if cfg!(windows) { "python" } else { "python3" };
+    let python = "python3";
     let mut child = Command::new(python)
         .arg(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../scripts/validate_pack_schema.py"))
         .stdin(Stdio::piped())

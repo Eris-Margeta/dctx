@@ -123,26 +123,10 @@ fn create_output(path: &Path) -> std::io::Result<std::fs::File> {
         use std::os::unix::fs::OpenOptionsExt;
         options.custom_flags(no_follow());
     }
-    #[cfg(windows)]
-    {
-        use std::os::windows::fs::OpenOptionsExt;
-        options.custom_flags(0x0020_0000); // FILE_FLAG_OPEN_REPARSE_POINT
-    }
     let file = options.open(path)?;
     let metadata = file.metadata()?;
     if !metadata.is_file() {
         return Err(Error::new(ErrorKind::InvalidInput, "not a regular file"));
-    }
-    #[cfg(windows)]
-    {
-        use std::os::windows::fs::MetadataExt;
-        // FILE_ATTRIBUTE_REPARSE_POINT: a link swapped in after the check above.
-        if metadata.file_attributes() & 0x400 != 0 {
-            return Err(Error::new(
-                ErrorKind::InvalidInput,
-                "refusing to write through a symbolic link",
-            ));
-        }
     }
     file.set_len(0)?;
     Ok(file)

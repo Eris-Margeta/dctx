@@ -15,12 +15,6 @@ use crate::ports::{self, FsCapabilities, StoreFs, read_ceiling};
 
 #[cfg(unix)]
 mod dir_sync;
-#[cfg(windows)]
-#[allow(
-    unsafe_code,
-    reason = "MoveFileExW has no write-through equivalent in std; the private wrapper validates and owns both UTF-16 paths."
-)]
-mod windows;
 
 /// A real directory of immutable segments and generation pointers.
 pub struct StdFs {
@@ -109,10 +103,8 @@ impl StdFs {
 impl StoreFs for StdFs {
     fn capabilities(&self) -> FsCapabilities {
         FsCapabilities {
-            // Windows pairs file flushes with synchronous write-through renames;
-            // it does not try to fsync a POSIX directory handle.
-            sync: cfg!(any(unix, windows)),
-            atomic_replace: cfg!(any(unix, windows)),
+            sync: cfg!(unix),
+            atomic_replace: cfg!(unix),
             os_lock: true,
         }
     }
@@ -200,7 +192,6 @@ impl StoreFs for StdFs {
 
     fn sync_file(&self, path: &str) -> Result<(), StoreError> {
         let file = self.open_file(path, true, false)?;
-        // std calls FlushFileBuffers on Windows, with a writable file handle.
         file.sync_all().map_err(ports::io_err)?;
         #[cfg(unix)]
         if matches!(
@@ -216,13 +207,7 @@ impl StoreFs for StdFs {
     fn sync_dir(&self) -> Result<(), StoreError> {
         #[cfg(unix)]
         return self.dir_sync.sync(&self.root, &[]);
-        #[cfg(windows)]
-        {
-            // Every publication rename already used MOVEFILE_WRITE_THROUGH.
-            // There is no separate POSIX-style directory flush on Windows.
-            Ok(())
-        }
-        #[cfg(not(any(unix, windows)))]
+        #[cfg(not(unix))]
         {
             Err(StoreError::UnsupportedDurability { capability: "sync" })
         }
@@ -235,8 +220,6 @@ impl StoreFs for StdFs {
         if fs::symlink_metadata(&to).is_ok() {
             return Err(StoreError::io("exists"));
         }
-        #[cfg(windows)]
-        return windows::rename(&from, &to, false).map_err(ports::io_err);
         #[cfg(any(target_os = "linux", target_os = "android", target_vendor = "apple"))]
         {
             use rustix::fs::{CWD, RenameFlags, renameat_with};
@@ -245,12 +228,7 @@ impl StoreFs for StdFs {
             renameat_with(CWD, &from, CWD, &to, RenameFlags::NOREPLACE)
                 .map_err(|error| ports::io_err(error.into()))?;
         }
-        #[cfg(not(any(
-            windows,
-            target_os = "linux",
-            target_os = "android",
-            target_vendor = "apple"
-        )))]
+        #[cfg(not(any(target_os = "linux", target_os = "android", target_vendor = "apple")))]
         {
             // Regular immutable files can be installed without replacing a name
             // even on platforms without an exclusive rename operation.
@@ -261,27 +239,19 @@ impl StoreFs for StdFs {
                 return Err(ports::io_err(err));
             }
         }
-        #[cfg(not(windows))]
-        {
-            #[cfg(unix)]
-            self.dir_sync.record_rename(&from, &to);
-            Ok(())
-        }
+        #[cfg(unix)]
+        self.dir_sync.record_rename(&from, &to);
+        Ok(())
     }
 
     fn rename_replace(&self, from: &str, to: &str) -> Result<(), StoreError> {
         let from = self.confine(from)?;
         let to = self.confine(to)?;
         self.parent_of(&to)?;
-        #[cfg(windows)]
-        return windows::rename(&from, &to, true).map_err(ports::io_err);
-        #[cfg(not(windows))]
-        {
-            fs::rename(&from, &to).map_err(ports::io_err)?;
-            #[cfg(unix)]
-            self.dir_sync.record_rename(&from, &to);
-            Ok(())
-        }
+        fs::rename(&from, &to).map_err(ports::io_err)?;
+        #[cfg(unix)]
+        self.dir_sync.record_rename(&from, &to);
+        Ok(())
     }
 
     fn read(&self, path: &str) -> Result<Vec<u8>, StoreError> {
@@ -339,7 +309,7 @@ impl StoreFs for StdFs {
     }
 }
 
-#[cfg(all(test, any(unix, windows)))]
+#[cfg(all(test, unix))]
 mod tests {
     use super::*;
 

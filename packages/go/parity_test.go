@@ -12,7 +12,6 @@ import (
 	"os/exec"
 	"path/filepath"
 	"reflect"
-	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -27,9 +26,6 @@ func parityBinary(t *testing.T) string {
 	}
 	if binary == "" {
 		binary = filepath.Join("..", "..", "target", "debug", "dctx-cli")
-		if runtime.GOOS == "windows" {
-			binary += ".exe"
-		}
 	}
 	abs, err := filepath.Abs(binary)
 	if err != nil {
@@ -43,7 +39,7 @@ func parityBinary(t *testing.T) string {
 		}
 		t.Fatalf("%s: %q", message, err)
 	}
-	if !info.Mode().IsRegular() || (runtime.GOOS != "windows" && info.Mode()&0o111 == 0) {
+	if !info.Mode().IsRegular() || info.Mode()&0o111 == 0 {
 		t.Fatalf("DCTX_TEST_BIN is not executable: %q", abs)
 	}
 	return abs
@@ -60,8 +56,8 @@ func parityEnvironment(t *testing.T) []string {
 		}
 	}
 	for key, dir := range map[string]string{
-		"HOME": "home", "USERPROFILE": "home", "XDG_CONFIG_HOME": "config", "APPDATA": "config",
-		"XDG_CACHE_HOME": "cache", "XDG_DATA_HOME": "data", "LOCALAPPDATA": "local",
+		"HOME": "home", "XDG_CONFIG_HOME": "config",
+		"XDG_CACHE_HOME": "cache", "XDG_DATA_HOME": "data",
 		"TMPDIR": "tmp", "TMP": "tmp", "TEMP": "tmp", "DCTX_CACHE_DIR": "engine-cache", "DCTX_MAP_CACHE": "engine-map-cache",
 	} {
 		path := filepath.Join(root, dir)

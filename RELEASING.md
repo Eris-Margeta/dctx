@@ -5,6 +5,8 @@
 The current CLI packaging, registry publication, website deployment, secret setup
 and rollback runbook is [docs/RELEASING.md](docs/RELEASING.md).
 
+Current releases target Linux and macOS. Historical releases retain their original assets.
+
 The desktop app retains its separate `desktop-v*` release workflow.
 
 ## Offline release preflight
@@ -32,11 +34,10 @@ provenance against that archive's bytes.
 
 | Provision independently of the release payloads | Transfer from the selected release |
 | --- | --- |
-| Bash, an authenticated copy of the consumer command, [cosign 3.1.4](https://github.com/sigstore/cosign/releases/tag/v3.1.4) and [GitHub CLI with offline attestation verification](https://cli.github.com/manual/gh_attestation_verify) on a trusted PATH | The native `dctx-TARGET.tar.gz` (Windows uses `dctx-TARGET.zip`), its `.sigstore.json` sidecar and `archive-provenance.jsonl` |
+| Bash, an authenticated copy of the consumer command, [cosign 3.1.4](https://github.com/sigstore/cosign/releases/tag/v3.1.4) and [GitHub CLI with offline attestation verification](https://cli.github.com/manual/gh_attestation_verify) on a trusted PATH | The native `dctx-TARGET.tar.gz`, its `.sigstore.json` sidecar and `archive-provenance.jsonl` |
 | An authenticated Sigstore `trusted_root.json` for cosign and the independently authenticated [trusted root material for gh](https://cli.github.com/manual/gh_attestation_trusted-root) appropriate to the signing infrastructure | `dctx-TARGET-airgap.tar.gz`, its `.sigstore.json` sidecar and the external `airgap-provenance.jsonl` |
 
-MAIN can replay the following from the transfer directory with networking
-disabled. In this example, `../consumer` holds the trusted script and `../trust`
+Run the following from the transfer directory with networking disabled. In this example, `../consumer` holds the trusted script and `../trust`
 holds the two preprovisioned root files. Set `TAG` and `TARGET` from the
 independently recorded release selection. Use a directory under your control
 and retain the same verified bytes through installation.
@@ -49,8 +50,7 @@ bash ../consumer/verify-offline-provenance.sh "$TAG" "$TARGET" \
   ../trust/trusted_root.json ../trust/gh-trusted-root.jsonl
 ```
 
-Repeat with `TARGET=x86_64-pc-windows-msvc` and the corresponding genuine
-assets to cover ZIP. A zero exit requires both verifiers to accept both archives.
+A zero exit requires both verifiers to accept both archives.
 The cosign certificate must name the release workflow at the exact tag with the
 GitHub Actions OIDC issuer. The GitHub attestation must match
 `Eris-Margeta/dctx`, `.github/workflows/release.yml` and `refs/tags/$TAG`,

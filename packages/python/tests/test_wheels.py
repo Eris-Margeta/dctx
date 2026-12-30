@@ -48,7 +48,7 @@ class WheelTests(unittest.TestCase):
                         self.assertEqual(digest, "sha256=" + expected_hash)
                         self.assertEqual(int(size), len(data))
                 metadata = archive.read(next(path for path in archive.namelist() if path.endswith("/METADATA"))).decode()
-                self.assertEqual(metadata.count("Requires-Dist:"), 5)
+                self.assertEqual(metadata.count("Requires-Dist:"), 4)
                 self.assertIn('extra == "binary"', metadata)
                 self.assertIn("License-Expression: Apache-2.0", metadata)
             sdist = root / build_backend.build_sdist(str(root))
@@ -95,13 +95,12 @@ class WheelTests(unittest.TestCase):
             target = os.environ.get("DCTX_WHEEL_TARGET") or {
                 "linux": f"{arch}-unknown-linux-gnu",
                 "darwin": f"{arch}-apple-darwin",
-                "win32": "x86_64-pc-windows-msvc",
             }[sys.platform]
             wheelhouse = root / "wheelhouse"
             wheels = build_wheels.build(wheelhouse, binary, target)
             native = next(path for path in wheels if "binary" in path.name)
             with zipfile.ZipFile(native) as archive:
-                executable = next(path for path in archive.namelist() if Path(path).name in ("dctx", "dctx.exe"))
+                executable = next(path for path in archive.namelist() if Path(path).name == "dctx")
                 self.assertEqual(archive.read(executable), binary.read_bytes())
                 self.assertEqual((archive.getinfo(executable).external_attr >> 16) & 0o777, 0o755)
             env = isolated_environment(root)
@@ -111,7 +110,7 @@ class WheelTests(unittest.TestCase):
                        PIP_NO_CACHE_DIR="1", HTTP_PROXY="http://127.0.0.1:9", HTTPS_PROXY="http://127.0.0.1:9")
             environment = root / "isolated-venv"
             venv.EnvBuilder(with_pip=True).create(environment)
-            python = environment / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+            python = environment / "bin/python"
             # An audit hook rejects socket use even if pip were to ignore --no-index.
             offline_pip = '''import runpy, sys
  def audit(event, args):

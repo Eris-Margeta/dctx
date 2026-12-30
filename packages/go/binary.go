@@ -33,38 +33,38 @@ func platformKey() string {
 	return system + "_" + arch
 }
 
-func executableName() string {
-	if runtime.GOOS == "windows" {
-		return "dctx.exe"
-	}
-	return "dctx"
+const engineName = "dctx"
+
+func supportedHost(system string) bool {
+	return system == "darwin" || system == "linux"
 }
 
 // CacheBinary returns the versioned per-user engine location. It creates nothing.
 func CacheBinary() (string, error) {
-	root, err := os.UserCacheDir()
-	if err != nil && runtime.GOOS == "windows" {
-		if home, homeErr := os.UserHomeDir(); homeErr == nil {
-			root, err = filepath.Join(home, "AppData", "Local"), nil
-		}
+	if !supportedHost(runtime.GOOS) {
+		return "", fmt.Errorf("unsupported dctx host %q", runtime.GOOS)
 	}
+	root, err := os.UserCacheDir()
 	if err != nil {
 		return "", err
 	}
 	if !filepath.IsAbs(root) {
 		return "", fmt.Errorf("user cache directory must be absolute")
 	}
-	return filepath.Join(root, "dctx", "bin", Version, platformKey(), executableName()), nil
+	return filepath.Join(root, "dctx", "bin", Version, platformKey(), engineName), nil
 }
 
 // InstallInstructions describes explicit installation; this package never downloads.
 func InstallInstructions() string {
+	if !supportedHost(runtime.GOOS) {
+		return "Supported hosts are macOS and Linux."
+	}
 	cache, err := CacheBinary()
 	if err != nil {
-		cache = "<user-cache>/dctx/bin/" + Version + "/" + platformKey() + "/" + executableName()
+		cache = "<user-cache>/dctx/bin/" + Version + "/" + platformKey() + "/" + engineName
 	}
 	return "Download engine " + Version + " from https://github.com/Eris-Margeta/dctx/releases/tag/v" + Version +
-		", verify the archive against SHA256SUMS, extract it, then set DCTX_BIN to the absolute path of " + executableName() +
+		", verify the archive against SHA256SUMS, extract it, then set DCTX_BIN to the absolute path of " + engineName +
 		" or place that executable at " + cache + ". For a tagged source install, run: cargo install --locked --git https://github.com/Eris-Margeta/dctx --tag v" + Version +
 		" dctx-cli; then set DCTX_BIN to the absolute path of the installed dctx-cli executable. No automatic download is performed."
 }
@@ -73,6 +73,9 @@ func InstallInstructions() string {
 // Overrides are authoritative. Relative overrides resolve in the caller's current
 // directory. PATH is never searched and discovery never installs an engine.
 func ResolveBinary(explicit string) (string, error) {
+	if !supportedHost(runtime.GOOS) {
+		return "", &BinaryNotFoundError{Cause: fmt.Errorf("unsupported dctx host %q", runtime.GOOS)}
+	}
 	candidate := explicit
 	if candidate == "" {
 		var configured bool
@@ -93,7 +96,7 @@ func ResolveBinary(explicit string) (string, error) {
 		return "", &BinaryNotFoundError{Path: candidate, Cause: err}
 	}
 	info, err := os.Stat(abs)
-	if err == nil && (!info.Mode().IsRegular() || (runtime.GOOS != "windows" && info.Mode().Perm()&0o111 == 0)) {
+	if err == nil && (!info.Mode().IsRegular() || info.Mode().Perm()&0o111 == 0) {
 		err = fmt.Errorf("not a regular executable file")
 	}
 	if err != nil {

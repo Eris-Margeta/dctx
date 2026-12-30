@@ -28,12 +28,6 @@ curl -fsSL https://bun.sh/install | bash
 xcode-select --install
 ```
 
-### Windows
-
-**Visual Studio Build Tools**
-1. Download from: https://visualstudio.microsoft.com/downloads/
-2. Install "Desktop development with C++" workload
-
 ### Linux (Debian/Ubuntu)
 
 **Ubuntu 24.04+ / Debian 13+**
@@ -150,18 +144,6 @@ open "src-tauri/target/release/bundle/dmg/dctx Desktop_*.dmg"
 # Drag app to Applications folder
 ```
 
-### Windows
-
-**MSI Installer:**
-```
-src-tauri/target/release/bundle/msi/dctx-desktop_*.msi
-```
-
-**To install:**
-```powershell
-.\src-tauri\target\release\bundle\msi\dctx-desktop_*.msi
-```
-
 ### Linux
 
 **Debian Package (.deb):**
@@ -223,10 +205,6 @@ sudo xcode-select --reset
 sudo apt-get install libwebkit2gtk-4.0-dev
 ```
 
-### Windows: "LINK : fatal error LNK1181"
-
-**Solution:** Install Visual Studio Build Tools with C++ workload
-
 ### Build fails with "out of disk space"
 
 **Solution:** Need at least 5GB free disk space for build artifacts
@@ -268,7 +246,6 @@ bun run tauri build
 |----------|-------------|------------|
 | macOS (M1/M2) | 5-7 min | 2-3 min |
 | macOS (Intel) | 8-10 min | 3-4 min |
-| Windows | 10-15 min | 4-5 min |
 | Linux | 8-12 min | 3-4 min |
 
 *Times are for production builds. Debug builds are ~50% faster.*
@@ -282,11 +259,6 @@ After building, verify the app works:
 **macOS:**
 ```bash
 open "src-tauri/target/release/bundle/macos/dctx Desktop.app"
-```
-
-**Windows:**
-```powershell
-.\src-tauri\target\release\dctx-desktop.exe
 ```
 
 **Linux:**
@@ -303,7 +275,6 @@ Expected sizes for production builds:
 | Platform | Size |
 |----------|------|
 | macOS | 5-8 MB |
-| Windows | 6-9 MB |
 | Linux | 6-9 MB |
 
 If your binary is much larger (>20 MB), you may be using a debug build.

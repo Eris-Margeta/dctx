@@ -82,7 +82,8 @@ fn with_ops<T>(
     let clock = SystemClock;
     // Matches CLI product wiring: bundled metadata needs no downloaded publisher pin.
     let trust = TrustStore::new();
-    let policy = InstallPolicy::new(host_target());
+    let target = host_target().map_err(|reason| DesktopError::from(reason).command_string())?;
+    let policy = InstallPolicy::new(target);
     let network = Offline;
     let ops = PluginOps::new(&network, &store, &clock, &trust, &policy);
     operation(&ops).map_err(|error| error.command_string())

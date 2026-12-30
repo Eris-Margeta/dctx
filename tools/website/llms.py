@@ -12,7 +12,7 @@ import re
 import sys
 
 import md
-from common import BLOB, CONTACT, ORIGIN, PRODUCT_NAME, PUBLISHER, ROOT, TREE, VERSION, date_of, demo, e, read, rec
+from common import BLOB, CONTACT, COPYRIGHT_HOLDER, LICENSING_CONTACT, ORIGIN, PRODUCT_NAME, PUBLISHER, ROOT, TREE, VERSION, date_of, demo, e, read, rec
 from components import command
 from pages.news_content import NEWS
 
@@ -128,6 +128,7 @@ def about(name: str) -> str:
     others = ", ".join(f"{ORIGIN}/{n}" for n in TIER_LINE if n != name)
     cmds = "; ".join("`" + " ".join(c) + "`" for c in t["commands"])
     out = ["## About this file", "",
+           f"- Copyright © 2026 {COPYRIGHT_HOLDER}. Apache-2.0. Licensing contact <{LICENSING_CONTACT}>.",
            f"- Publisher: {PUBLISHER}. TEJL.com: https://tejl.com/; TEJL.hr: https://tejl.hr/.",
            f"- This is {name}: {TIER_LINE[name]}. The other entry points: {others}.",
            f"- Engine: dctx {cap['version']}. Document captures are the unedited output of the dctx binary on a copy of "
@@ -243,7 +244,7 @@ def atom(title: str, self_path: str, page_path: str, entries: list[tuple[str, st
         for t, u, d, s, c in entries)
     return (f'<?xml version="1.0" encoding="utf-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom"><title>{e(title)}</title>'
             f'<link href="{ORIGIN}{page_path}"/><link rel="self" href="{ORIGIN}{self_path}"/><id>{ORIGIN}{page_path}</id>'
-            f"<updated>{updated}T00:00:00Z</updated><author><name>Eris Margeta</name><uri>https://tejl.com/</uri></author>\n{items}</feed>\n")
+            f"<updated>{updated}T00:00:00Z</updated><author><name>{COPYRIGHT_HOLDER}</name><uri>https://tejl.com/</uri></author>\n{items}</feed>\n")
 
 
 def news_feed() -> str:
@@ -284,11 +285,14 @@ def security_txt() -> str:
 
 def humans_txt(updated: str) -> str:
     return f"""/* TEAM */
-Founder: Eris Margeta
+Founder: {COPYRIGHT_HOLDER}
 Organisation: {PUBLISHER}
 Site: https://tejl.com/ and https://tejl.hr/
 
 /* SITE */
+Copyright: © 2026 {COPYRIGHT_HOLDER}
+License: Apache-2.0
+Licensing contact: {LICENSING_CONTACT}
 Last update: {updated}
 Language: English
 Standards: HTML, CSS, schema.org JSON-LD, Atom, Open Graph, llms.txt, OpenAPI 3.1

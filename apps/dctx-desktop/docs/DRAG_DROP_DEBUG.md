@@ -29,7 +29,7 @@ bun run tauri:dev
 
 **In the app window:**
 - Right-click → Inspect Element
-- OR Press: `Cmd+Option+I` (macOS) / `Ctrl+Shift+I` (Windows/Linux)
+- OR Press: `Cmd+Option+I` (macOS) / `Ctrl+Shift+I` (Linux)
 - Go to **Console** tab
 
 ### Step 2: Watch Console While Testing
@@ -94,7 +94,7 @@ Drop event fired on DOM
 ```bash
 # Hard refresh
 Cmd+Shift+R (macOS)
-Ctrl+Shift+R (Windows/Linux)
+Ctrl+Shift+R (Linux)
 ```
 
 ### Issue 2: Drop Does Nothing

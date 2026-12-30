@@ -24,7 +24,7 @@ The first step is to get the project running on your local machine.
 **Prerequisites:**
 *   **Rust:** Ensure you have the latest stable Rust toolchain installed (`rustup update`).
 *   **Git:** Version control.
-*   **Unix-like Env (Optional):** While Windows is supported, the `install.sh` script currently targets Bash environments (Linux/macOS/WSL).
+*   **Shell:** The `install.sh` script uses Bash on Linux and macOS.
 
 **Installation:**
 ```bash
@@ -182,13 +182,11 @@ We strictly adhere to OS standards for storing configuration and state. We do NO
 
 1.  **Configuration (Text files):**
     *   *Linux/macOS:* `~/.config/dctx/` (XDG_CONFIG_HOME)
-    *   *Windows:* `%APPDATA%\dctx\`
     *   *Key Files:* `config.toml`, `ignore`, `templates/`.
 
 2.  **Cache & State (Binary .dctx files):**
     *   *Linux:* `~/.cache/dctx/` (XDG_CACHE_HOME)
     *   *macOS:* `~/Library/Caches/dctx/`
-    *   *Windows:* `%LOCALAPPDATA%\dctx\`
     *   *Role:* This is the **Single Source of Truth** for the project history.
 
 3.  **The Registry (`projects.db`):**

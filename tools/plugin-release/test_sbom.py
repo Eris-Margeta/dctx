@@ -133,7 +133,7 @@ class SbomTests(unittest.TestCase):
         self.metadata['resolve']['nodes'][0]['deps'][1]['dep_kinds'][0]['kind'] = 'dev'
         self.assertNotIn(build_ref, {c['bom-ref'] for c in self.generate()['components']})
         self.metadata['resolve']['nodes'][0]['deps'][1]['dep_kinds'][0]['kind'] = 'build'
-        self.target = 'x86_64-pc-windows-msvc'
+        self.target = 'x86_64-unknown-linux-gnu'
         self.metadata['metadata']['dctx_release']['target'] = self.target
         self.assertNotIn(build_ref, {c['bom-ref'] for c in self.generate()['components']})
 
@@ -156,8 +156,9 @@ class SbomTests(unittest.TestCase):
                 change(self.metadata)
                 with self.assertRaises((sbom.Refusal, KeyError)):
                     self.generate()
-        with self.assertRaisesRegex(sbom.Refusal, 'unknown-target'):
-            sbom.cargo_metadata_to_cyclonedx(fixture(), 'dctx-cli', 'unknown-target')
+        for target in ('unknown-target', 'x86_64-pc-windows-msvc'):
+            with self.subTest(target=target), self.assertRaisesRegex(sbom.Refusal, 'unknown-target'):
+                sbom.cargo_metadata_to_cyclonedx(fixture(), 'dctx-cli', target)
 
     def test_strict_profile(self):
         self.metadata['metadata']['dctx_release']['profile'] = 'strict'

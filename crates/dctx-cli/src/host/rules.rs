@@ -183,7 +183,7 @@ fn index_ignored() -> bool {
 }
 
 pub(super) fn canonical_config_dir() -> Result<Option<PathBuf>, String> {
-    let Some(dir) = config_dir_from_env(cfg!(windows), |key| std::env::var_os(key))? else {
+    let Some(dir) = config_dir_from_env(|key| std::env::var_os(key)) else {
         return Ok(None);
     };
     // Resolve the global configuration boundary, never the rule file itself.
@@ -194,22 +194,16 @@ pub(super) fn canonical_config_dir() -> Result<Option<PathBuf>, String> {
     }
 }
 
-/// Pure resolver so Windows mappings can be checked on every test platform.
-fn config_dir_from_env(
-    windows: bool,
-    env: impl Fn(&str) -> Option<std::ffi::OsString>,
-) -> Result<Option<PathBuf>, String> {
+/// Resolves the config path from the supported hosts' environment.
+fn config_dir_from_env(env: impl Fn(&str) -> Option<std::ffi::OsString>) -> Option<PathBuf> {
     let nonempty = |key| {
         env(key)
             .filter(|value| !value.is_empty())
             .map(PathBuf::from)
     };
-    let base = if windows {
-        Some(nonempty("APPDATA").ok_or_else(|| "APPDATA is not set or is empty".to_string())?)
-    } else {
-        nonempty("XDG_CONFIG_HOME").or_else(|| nonempty("HOME").map(|home| home.join(".config")))
-    };
-    Ok(base.map(|path| path.join(APP_NAME)))
+    nonempty("XDG_CONFIG_HOME")
+        .or_else(|| nonempty("HOME").map(|home| home.join(".config")))
+        .map(|path| path.join(APP_NAME))
 }
 
 pub(super) fn required_ignore(path: Option<PathBuf>) -> Result<Option<String>, String> {
@@ -447,12 +441,12 @@ mod tests {
     use super::*;
     use std::{collections::BTreeMap, ffi::OsString};
 
-    fn resolve(windows: bool, values: &[(&str, &str)]) -> Result<Option<PathBuf>, String> {
+    fn resolve(values: &[(&str, &str)]) -> Option<PathBuf> {
         let env: BTreeMap<_, _> = values
             .iter()
             .map(|(key, value)| (*key, OsString::from(value)))
             .collect();
-        config_dir_from_env(windows, |key| env.get(key).cloned())
+        config_dir_from_env(|key| env.get(key).cloned())
     }
 
     #[test]
@@ -497,42 +491,6 @@ mod tests {
     }
 
     #[test]
-    fn windows_config_uses_appdata_instead_of_xdg_or_localappdata() {
-        let values = [
-            ("APPDATA", "config"),
-            ("XDG_CONFIG_HOME", "other-config"),
-            ("LOCALAPPDATA", "local-app-data"),
-            ("HOME", "home"),
-        ];
-        assert_eq!(
-            resolve(true, &values),
-            Ok(Some(PathBuf::from("config").join(APP_NAME)))
-        );
-    }
-
-    #[test]
-    fn windows_config_refuses_missing_or_empty_appdata_without_falling_back() {
-        for values in [
-            vec![],
-            vec![
-                ("XDG_CONFIG_HOME", "config"),
-                ("LOCALAPPDATA", "local-app-data"),
-                ("HOME", "home"),
-            ],
-            vec![
-                ("APPDATA", ""),
-                ("XDG_CONFIG_HOME", "config"),
-                ("HOME", "home"),
-            ],
-        ] {
-            assert_eq!(
-                resolve(true, &values),
-                Err("APPDATA is not set or is empty".to_string())
-            );
-        }
-    }
-
-    #[test]
     fn unix_config_uses_xdg_then_home_and_ignores_appdata() {
         let values = [
             ("XDG_CONFIG_HOME", "config"),
@@ -540,19 +498,19 @@ mod tests {
             ("APPDATA", "other-config"),
         ];
         assert_eq!(
-            resolve(false, &values),
-            Ok(Some(PathBuf::from("config").join(APP_NAME)))
+            resolve(&values),
+            Some(PathBuf::from("config").join(APP_NAME))
         );
         for values in [
             vec![("HOME", "home")],
             vec![("XDG_CONFIG_HOME", ""), ("HOME", "home")],
         ] {
             assert_eq!(
-                resolve(false, &values),
-                Ok(Some(PathBuf::from("home").join(".config").join(APP_NAME)))
+                resolve(&values),
+                Some(PathBuf::from("home").join(".config").join(APP_NAME))
             );
         }
-        assert_eq!(resolve(false, &[("APPDATA", "config")]), Ok(None));
+        assert_eq!(resolve(&[("APPDATA", "config")]), None);
     }
     #[test]
     fn scoped_rules_inherit_ancestors_and_match_full_policy() {

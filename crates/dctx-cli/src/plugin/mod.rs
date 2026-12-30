@@ -147,19 +147,6 @@ fn no_root(args: &[String], request: &parse::Request, reason: &str) -> Outcome {
     Outcome { code: 1, body }
 }
 
-/// Commands that write the plugin store: refused up front where the store is read-only, so they
-/// never surface as a store failure.
-fn changes_store(action: &Action) -> bool {
-    match action {
-        Action::Install(_)
-        | Action::Enable { .. }
-        | Action::Disable { .. }
-        | Action::Remove { .. } => true,
-        Action::Update { check, .. } => !check,
-        _ => false,
-    }
-}
-
 fn command_name(args: &[String]) -> &str {
     if args.get(1).is_some_and(|arg| arg == "plugin") {
         args.get(2).map_or("plugin", String::as_str)
@@ -227,12 +214,6 @@ pub(crate) fn outcome_at(
             return Ok((request.json, Outcome { code: 1, body }));
         }
     };
-    if !disk::STORE_WRITABLE && changes_store(&request.action) {
-        return Ok((
-            request.json,
-            ops_output::read_only_store(command_name(args), request.json),
-        ));
-    }
     let store = disk::FsStore::new(root);
     let clock = disk::SystemClock;
     let trust = TrustStore::new();
@@ -384,44 +365,7 @@ mod tests {
     }
 
     #[test]
-    fn store_changes_are_classified_and_a_read_only_store_refuses_them_by_name() {
-        let action = |words: &[&str]| {
-            let args: Vec<String> = words.iter().map(|word| (*word).to_owned()).collect();
-            parse::parse_argv(&args).expect("parse").action
-        };
-        for words in [
-            &["dctx", "plugin", "enable", "dctx/git", "--approve"][..],
-            &["dctx", "plugin", "disable", "dctx/git"],
-            &["dctx", "plugin", "remove", "dctx/git"],
-            &["dctx", "plugin", "update"],
-        ] {
-            assert!(changes_store(&action(words)), "{words:?}");
-        }
-        for words in [
-            &["dctx", "plugin", "update", "--check"][..],
-            &["dctx", "plugin", "info", "dctx/git"],
-            &["dctx", "plugin", "verify"],
-            &["dctx", "plugin", "search", "git"],
-            &["dctx", "git", "status"],
-        ] {
-            assert!(!changes_store(&action(words)), "{words:?}");
-        }
-        let text = ops_output::read_only_store("enable", false);
-        assert_eq!(text.code, 1);
-        assert!(text
-            .body
-            .starts_with("❌ Error: enable: the plugin store is read-only on "));
-        assert!(
-            text.body.contains("(ReadOnlyStore)\nhint: "),
-            "{}",
-            text.body
-        );
-        let json = ops_output::read_only_store("enable", true);
-        assert!(
-            json.body.contains("\"error\":\"ReadOnlyStore\""),
-            "{}",
-            json.body
-        );
+    fn consent_hint_names_the_approval_command() {
         assert!(ops_output::consent_step("dctx/git", "them")
             .contains("`dctx plugin enable dctx/git --approve`"));
     }

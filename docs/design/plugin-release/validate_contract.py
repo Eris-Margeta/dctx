@@ -380,6 +380,8 @@ def self_test(contract):
         ('path traversal', release, ('artifacts', 'cli', 'file'), '../dctx'),
         ('device name', release, ('artifacts', 'cli', 'file'), 'NUL.exe'),
         ('empty reason', release, ('qualification', 'reason'), ' '),
+        ('unsupported release target', release, ('target',), 'x86_64-pc-windows-msvc'),
+        ('unsupported provenance target', provenance, ('predicate', 'buildDefinition', 'externalParameters', 'target'), 'x86_64-pc-windows-msvc'),
         ('wrong provenance subject', provenance, ('subject', 0, 'digest', 'sha256'), 'b' * 64),
         ('missing provenance digest', provenance, ('subject', 0, 'digest', 'sha256'), None),
         ('missing builder', provenance, ('predicate', 'runDetails', 'builder'), None),
@@ -396,7 +398,7 @@ def self_test(contract):
         ('dangling dependency', sbom, ('dependencies', 0, 'dependsOn'), ['absent']),
         ('missing feature closure', sbom, ('components', 0, 'properties'), [{'name': 'dctx:role', 'value': 'cli'}, {'name': 'dctx:license-source', 'value': 'cargo-metadata'}])
     ]
-    for target in ('x86_64-apple-darwin', 'aarch64-unknown-linux-gnu', 'x86_64-pc-windows-msvc', 'x86_64-unknown-linux-musl'):
+    for target in ('x86_64-apple-darwin', 'aarch64-unknown-linux-gnu', 'x86_64-unknown-linux-musl'):
         cases.append(('unsupported target promoted', promoted, ('target',), target))
     for label, original, path, value in cases:
         changed = copy.deepcopy(original)

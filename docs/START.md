@@ -2,8 +2,8 @@
 <!-- SPDX-FileCopyrightText: 2026 Eris Margeta -->
 # What dctx is
 
-dctx is the Deterministic Evidence and Context Engine. It reads local project
-files and returns material you can check. A [source build](EVIDENCE.md) can
+dctx is the Deterministic Evidence and Context Engine for Linux and macOS.
+It reads local project files and returns material you can check. A [source build](EVIDENCE.md) can
 verify exact byte ranges, Rust declarations and direct containment with
 citations. Use the released pack and map commands for exploration.
 
@@ -81,7 +81,7 @@ CI builds and tests the wrappers over `dctx rpc`.
 - For [Python](../packages/python/README.md), install the wrapper and matching
   platform wheels from CI wheel artifacts.
 - For [Node](../packaging/npm/dctx/README.md), run `npm install @tejl/dctx`. The shim
-  declares five pinned optional native packages, and npm selects the matching one.
+  declares pinned optional native packages for Linux and macOS, and npm selects the matching one.
 
 Alternatively, pin the [Rust facade](MODALITIES.md#rust-library-embed-the-facade) from tagged Git
 or invoke the installed CLI as a subprocess. The first runnable Rust example is
@@ -125,7 +125,7 @@ organization policy bundles and audit journals are planned.
 Choose the release tag and target triple from your deployment plan before
 transfer. Take the selected `dctx-TARGET-airgap.tar.gz` and its
 `.sigstore.json` sidecar, **plus the release-level `SHA256SUMS` and
-`SHA256SUMS.sigstore.json`**. Windows x64 also uses an outer tarball.
+`SHA256SUMS.sigstore.json`**.
 Provision Python 3.11 or later, the [standalone verifier](../tools/release/verify-airgap-target.py)
 from a trusted checkout, cosign 3.1.4 on PATH, and an independently
 authenticated Sigstore root. Keep the transferred files in a private directory
@@ -160,11 +160,10 @@ Verify [build provenance](VERIFYING.md#verify-github-build-provenance) for the
 outer and native archives, carrying `airgap-provenance.jsonl` for the outer
 archive and using the enclosed `archive-provenance.jsonl` for the native one.
 In `verified-dctx`, authenticate the **inner** `SHA256SUMS` with its own
-sidecar and check its hashes before installing `dctx` or `dctx.exe`. Follow
+sidecar and check its hashes before installing `dctx`. Follow
 the [platform-specific offline install steps](VERIFYING.md#air-gap-transfer-and-offline-install).
 
-The Linux and Windows x64 fixtures test the checksum decision and record the
-cosign arguments. Signature evidence for a release comes from successful
+The checksum fixtures record the verifier decision and cosign arguments. Signature evidence for a release comes from successful
 cosign verification of the actual blobs and bundles with your trusted root.
 
 ## Safe path in ten minutes
@@ -174,13 +173,12 @@ cosign verification of the actual blobs and bundles with your trusted root.
 Download the archive for your OS and architecture and `SHA256SUMS` from
 [GitHub Releases](https://github.com/Eris-Margeta/dctx/releases/tag/v1.3.2).
 Compare the archive's SHA-256 with its matching entry before extracting it.
-On Linux use `sha256sum ARCHIVE`, on macOS `shasum -a 256 ARCHIVE`, or on Windows
-PowerShell `Get-FileHash ARCHIVE -Algorithm SHA256`, replacing `ARCHIVE` with the
-downloaded filename. This checks integrity against the release checksums.
+Use `sha256sum ARCHIVE` on Linux or `shasum -a 256 ARCHIVE` on macOS,
+replacing `ARCHIVE` with the downloaded filename. This checks integrity against the release checksums.
 Use the [verification guide](VERIFYING.md) to authenticate the archive and checksum manifest.
 
-Extract the archive and put `dctx` (`dctx.exe` on Windows) on your user `PATH`.
-Archives cover Linux x64/ARM64, macOS x64/ARM64 and Windows x64.
+Extract the archive and put `dctx` on your user `PATH`. The maintained
+platforms are Linux and macOS on x64 and ARM64.
 
 ```sh runnable
 dctx --version

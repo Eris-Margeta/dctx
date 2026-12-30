@@ -47,12 +47,6 @@ def macho(cpu):
     return struct.pack("<8I", 0xFEEDFACF, cpu, 0, 2, 0, 0, 0, 0)
 
 
-def pe(machine):
-    data = bytearray(64 + 4 + 20)
-    data[:2] = b"MZ"
-    struct.pack_into("<I4sH", data, 60, 64, b"PE\0\0", machine)
-    return bytes(data)
-
 
 # These are packaging expectations, independent of the builder and manifest.
 # Each tuple specifies the expanded platform tags, sole executable and input.
@@ -63,7 +57,6 @@ TARGETS = {
         ("manylinux_2_17_aarch64", "musllinux_1_2_aarch64"), "dctx_binary_linux_aarch64/dctx", elf(183)),
     "x86_64-apple-darwin": (("macosx_10_13_x86_64",), "dctx_binary_darwin_x86_64/dctx", macho(0x01000007)),
     "aarch64-apple-darwin": (("macosx_11_0_arm64",), "dctx_binary_darwin_aarch64/dctx", macho(0x0100000C)),
-    "x86_64-pc-windows-msvc": (("win_amd64",), "dctx_binary_windows_x86_64/dctx.exe", pe(0x8664)),
     "x86_64-unknown-linux-gnu": (("linux_x86_64",), "dctx_binary_linux_x86_64/dctx", elf(62, needed=True)),
     "aarch64-unknown-linux-gnu": (("linux_aarch64",), "dctx_binary_linux_aarch64/dctx", elf(183, needed=True)),
 }
@@ -75,7 +68,6 @@ BINARY_REQUIREMENTS = sorted(
         ("dctx-binary-linux-aarch64", "linux", "aarch64"),
         ("dctx-binary-darwin-x86-64", "darwin", "x86_64"),
         ("dctx-binary-darwin-aarch64", "darwin", "arm64"),
-        ("dctx-binary-windows-x86-64", "win32", "AMD64"),
     )
 )
 
@@ -173,9 +165,11 @@ class WheelInventoryTests(unittest.TestCase):
             self.assertEqual(sorted(metadata.get_all("Requires-Dist", [])),
                              BINARY_REQUIREMENTS if executable is None else [])
             candidates = [i.filename for i in archive.infolist()
-                          if (i.external_attr >> 16) & 0o111 or i.filename.rsplit("/", 1)[-1] in ("dctx", "dctx.exe")]
+                          if (i.external_attr >> 16) & 0o111 or i.filename.rsplit("/", 1)[-1] == "dctx"]
             self.assertEqual(candidates, [executable] if executable else [])
             if executable:
+                members = [name for name in archive.namelist() if name.startswith(f"{module}/")]
+                self.assertCountEqual(members, [f"{module}/__init__.py", executable])
                 self.assertEqual(archive.getinfo(executable).external_attr >> 16, 0o100755)
                 self.assertEqual(archive.read(executable), payload)
 
@@ -187,7 +181,7 @@ class WheelInventoryTests(unittest.TestCase):
                 self.check_wheel(native, executable.split("/")[0], platforms, executable, payload)
 
     def test_missing_duplicate_and_nonblank_record_rows(self):
-        for wheel in self.wheels["x86_64-pc-windows-msvc"]:
+        for wheel in self.wheels["x86_64-unknown-linux-musl"]:
             with zipfile.ZipFile(wheel) as archive:
                 record, = (n for n in archive.namelist() if n.endswith(".dist-info/RECORD"))
                 rows = list(csv.reader(io.StringIO(archive.read(record).decode(), newline="")))
@@ -234,7 +228,7 @@ class WheelInventoryTests(unittest.TestCase):
                 self.check_wheel_headers(archive, dist_info, platforms, "false")
 
     def test_hostile_member_in_missing_row_diagnostic(self):
-        wheel, _ = self.wheels["x86_64-pc-windows-msvc"]
+        wheel, _ = self.wheels["x86_64-unknown-linux-musl"]
         name = 'extra/line\n\x1b"member'
         with zipfile.ZipFile(rewrite_member(wheel, name, b"x")) as archive:
             with self.assertRaises(AssertionError) as caught:
@@ -245,7 +239,7 @@ class WheelInventoryTests(unittest.TestCase):
         for target, payload, reason in (
             ("aarch64-apple-darwin", macho(0x01000007), "architecture"),
             ("x86_64-apple-darwin", macho(0x0100000C), "architecture"),
-            ("x86_64-pc-windows-msvc", pe(0xAA64), "x86_64 PE"),
+            ("x86_64-pc-windows-msvc", b"MZ", "Unsupported wheel target"),
             ("x86_64-unknown-linux-musl", elf(62, needed=True), "DT_NEEDED"),
         ):
             with self.subTest(target=target), tempfile.TemporaryDirectory(dir=self.root) as directory:

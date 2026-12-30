@@ -372,7 +372,7 @@ Two formats: the **text page** (default; one record per line; ids first) and **J
 
 **Gates.** (P0) ≥ 95 % of text answers byte-identical after an unrelated edit (0 of 63
 today; comparison tool 59 of 70); JSON identical over 5 runs. (P1) The map page for a
-pinned tree is byte-identical on Linux, macOS and Windows and across thread counts.
+pinned tree is byte-identical across the supported Linux and macOS platforms and across thread counts.
 
 ## 12. Tiers, deltas, deduplication and compression levels
 
@@ -548,7 +548,6 @@ witness: removing the intersection makes the property fail.
 |---|---|---|---|
 | Linux | `/etc/dctx/policy.d/*.dts` | `${XDG_CONFIG_HOME:-~/.config}/dctx/policy.dts` | `/etc/dctx/org/*.dctxpol` |
 | macOS | `/Library/Application Support/dctx/policy.d/` | `~/Library/Application Support/dctx/policy.dts` | `/Library/Application Support/dctx/org/` (MDM-deployable) |
-| Windows | `%ProgramData%\dctx\policy.d\` | `%APPDATA%\dctx\policy.dts` | `%ProgramData%\dctx\org\` |
 | Project | `.dctx/policy.dts` | | |
 
 `$DCTX_ORG_POLICY` MAY point at a bundle. The library never discovers locations

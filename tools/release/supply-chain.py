@@ -10,7 +10,6 @@ import os
 import shutil
 import subprocess
 import tarfile
-import zipfile
 from pathlib import Path
 
 TARGETS = (
@@ -18,7 +17,6 @@ TARGETS = (
     "aarch64-unknown-linux-musl",
     "x86_64-apple-darwin",
     "aarch64-apple-darwin",
-    "x86_64-pc-windows-msvc",
 )
 ROOT = Path(__file__).resolve().parents[2]
 ISSUER = "https://token.actions.githubusercontent.com"
@@ -38,11 +36,7 @@ def checksums(directory, names, filename="SHA256SUMS"):
 
 
 def archive_name(target):
-    return f"dctx-{target}.{'zip' if 'windows' in target else 'tar.gz'}"
-
-
-def executable(target):
-    return "dctx.exe" if "windows" in target else "dctx"
+    return f"dctx-{target}.tar.gz"
 
 
 def tar_gz(destination, files, epoch):
@@ -60,19 +54,10 @@ def tar_gz(destination, files, epoch):
 
 def archive(target, binary, output, epoch):
     files = {name: ((ROOT / name).read_bytes(), 0o644) for name in ("LICENSE", "NOTICE")}
-    files[executable(target)] = (binary.read_bytes(), 0o755)
+    files["dctx"] = (binary.read_bytes(), 0o755)
     output.mkdir(parents=True, exist_ok=True)
     destination = output / archive_name(target)
-    if "windows" in target:
-        # Stored ZIP avoids host zlib and local-time differences; metadata is explicit.
-        with zipfile.ZipFile(destination, "w", compression=zipfile.ZIP_STORED) as package:
-            for name, (data, mode) in sorted(files.items()):
-                info = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
-                info.create_system = 3
-                info.external_attr = (0o100000 | mode) << 16
-                package.writestr(info, data)
-    else:
-        tar_gz(destination, files, epoch)
+    tar_gz(destination, files, epoch)
     return destination
 
 
@@ -99,17 +84,13 @@ def stage_airgap(artifacts, stage, target):
     for filename in (name, name + ".sigstore.json", sbom, sbom + ".sigstore.json",
                      "archive-provenance.jsonl"):
         shutil.copyfile(artifacts / filename, directory / filename)
-    if "windows" in target:
-        with zipfile.ZipFile(artifacts / name) as package:
-            contents = {n: package.read(n) for n in (executable(target), "LICENSE", "NOTICE")}
-    else:
-        with tarfile.open(artifacts / name, "r:gz") as package:
-            contents = {}
-            for n in (executable(target), "LICENSE", "NOTICE"):
-                member = package.getmember(n)
-                if not member.isfile():
-                    raise ValueError(f"not a regular release member: {n}")
-                contents[n] = package.extractfile(member).read()
+    with tarfile.open(artifacts / name, "r:gz") as package:
+        contents = {}
+        for n in ("dctx", "LICENSE", "NOTICE"):
+            member = package.getmember(n)
+            if not member.isfile():
+                raise ValueError(f"not a regular release member: {n}")
+            contents[n] = package.extractfile(member).read()
     for filename, data in contents.items():
         (directory / filename).write_bytes(data)
     shutil.copyfile(ROOT / "docs/VERIFYING.md", directory / "VERIFYING.md")
@@ -119,7 +100,7 @@ def stage_airgap(artifacts, stage, target):
 
 
 def pack_airgap(directory, artifacts, target, epoch):
-    files = {p.name: (p.read_bytes(), 0o755 if p.name == executable(target) else 0o644)
+    files = {p.name: (p.read_bytes(), 0o755 if p.name == "dctx" else 0o644)
              for p in directory.iterdir() if p.is_file()}
     destination = artifacts / f"dctx-{target}-airgap.tar.gz"
     tar_gz(destination, files, epoch)

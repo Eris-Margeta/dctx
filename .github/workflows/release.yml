@@ -85,19 +85,12 @@ jobs:
         include:
           - target: x86_64-unknown-linux-musl
             os: ubuntu-24.04
-            extension: tar.gz
           - target: aarch64-unknown-linux-musl
             os: ubuntu-24.04-arm
-            extension: tar.gz
           - target: x86_64-apple-darwin
             os: macos-15-intel
-            extension: tar.gz
           - target: aarch64-apple-darwin
             os: macos-15
-            extension: tar.gz
-          - target: x86_64-pc-windows-msvc
-            os: windows-2022
-            extension: zip
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1 (GitHub API resolved)
@@ -143,7 +136,7 @@ jobs:
         with:
           name: dctx-${{ matrix.target }}
           path: |
-            dist/dctx-${{ matrix.target }}.${{ matrix.extension }}
+            dist/dctx-${{ matrix.target }}.tar.gz
             dist/dctx-${{ matrix.target }}.cdx.json
           if-no-files-found: error
 
@@ -185,7 +178,6 @@ jobs:
         with:
           subject-path: |
             artifacts/dctx-*.tar.gz
-            artifacts/dctx-*.zip
       - name: Sign native archives, SBOMs and air-gap payloads
         shell: bash
         env:

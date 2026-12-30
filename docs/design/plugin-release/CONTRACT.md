@@ -82,7 +82,7 @@ Signature fields are outside the hash graph; no document contains its own final 
 
 ## 4. Targets and native profile gate
 
-Existing triples come from `crates/dctx-plugin-distribution/src/domain/names.rs:161`, `:178`.
+The macOS and Linux triples follow the target enum in `crates/dctx-plugin-distribution/src/domain/names.rs`.
 
 | Label | Triple | Promotion policy / present blocker |
 |---|---|---|
@@ -90,7 +90,6 @@ Existing triples come from `crates/dctx-plugin-distribution/src/domain/names.rs:
 | macos-arm64 | `aarch64-apple-darwin` | Initially eligible; exact native SDK/linker/OS floors and accepted evidence still required |
 | macos-x64 | `x86_64-apple-darwin` | Blocked: outside initial set; no qualified native Intel Mac inputs/evidence |
 | linux-arm64 | `aarch64-unknown-linux-gnu` | Blocked: outside initial set; no qualified native aarch64 inputs/evidence |
-| windows-x64 | `x86_64-pc-windows-msvc` | Blocked: outside initial set; no qualified native MSVC/SDK inputs/evidence |
 | every other target | including musl / unknown CPU or ABI | Blocked: outside the closed manifest set; refuse unknown triples, never fall back |
 
 Both default and strict require their own native evidence; a successful cross-build, fake provider or another profile cannot substitute.

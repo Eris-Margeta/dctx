@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-//! Transport parity and closed-reader behavior, portable across Unix and Windows pipes.
+//! Transport parity and closed-reader behavior, over Unix pipes.
 use std::io::Read;
 use std::process::{Command, Stdio};
 

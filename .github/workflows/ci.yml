@@ -1,6 +1,6 @@
 name: CI
 
-# One chain, cheapest first: Linux quality gates -> Linux tests -> macOS -> Windows -> packages.
+# One chain, cheapest first: Linux quality gates -> Linux tests -> macOS tests.
 # A stage starts only when every earlier stage passed, and a failing step stops its job, so a red
 # commit never pays for the expensive hosts. workflow_dispatch can start at one stage and pass a
 # test-name filter to iterate on a single platform failure without rerunning the whole chain.
@@ -13,13 +13,13 @@ on:
       start:
         description: First stage to run (later stages follow when it passes)
         type: choice
-        options: [quality, linux, macos, windows, packages]
+        options: [quality, linux, macos]
         default: quality
       until:
         description: Last stage to run
         type: choice
-        options: [quality, linux, macos, windows, packages]
-        default: packages
+        options: [quality, linux, macos]
+        default: macos
       filter:
         description: Optional cargo test name filter for the test stages
         type: string
@@ -243,7 +243,7 @@ jobs:
   linux:
     name: Linux tests
     needs: quality
-    if: ${{ !failure() && !cancelled() && contains(fromJSON('["quality","linux"]'), inputs.start || 'quality') && contains(fromJSON('["linux","macos","windows","packages"]'), inputs.until || 'packages') }}
+    if: ${{ !failure() && !cancelled() && contains(fromJSON('["quality","linux"]'), inputs.start || 'quality') && contains(fromJSON('["linux","macos"]'), inputs.until || 'macos') }}
     uses: ./.github/workflows/tests.yml
     with:
       os: '["ubuntu-24.04"]'
@@ -252,18 +252,9 @@ jobs:
   macos:
     name: macOS tests
     needs: linux
-    if: ${{ !failure() && !cancelled() && contains(fromJSON('["quality","linux","macos"]'), inputs.start || 'quality') && contains(fromJSON('["macos","windows","packages"]'), inputs.until || 'packages') }}
+    if: ${{ !failure() && !cancelled() && contains(fromJSON('["quality","linux","macos"]'), inputs.start || 'quality') && (inputs.until || 'macos') == 'macos' }}
     uses: ./.github/workflows/tests.yml
     with:
       os: '["macos-15", "macos-15-intel"]'
       timeout-minutes: 45
-      filter: ${{ inputs.filter }}
-
-  windows:
-    name: Windows tests
-    needs: macos
-    if: ${{ !failure() && !cancelled() && contains(fromJSON('["quality","linux","macos","windows"]'), inputs.start || 'quality') && contains(fromJSON('["windows","packages"]'), inputs.until || 'packages') }}
-    uses: ./.github/workflows/tests.yml
-    with:
-      os: '["windows-2022"]'
       filter: ${{ inputs.filter }}

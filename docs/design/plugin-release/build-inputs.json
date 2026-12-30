@@ -35,10 +35,6 @@
     "linux-arm64": {
       "triple": "aarch64-unknown-linux-gnu", "policy": "blocked", "native_inputs": "blocked",
       "reason": "Outside initial promotion set; native aarch64 runner/tool pins and qualification evidence absent."
-    },
-    "windows-x64": {
-      "triple": "x86_64-pc-windows-msvc", "policy": "blocked", "native_inputs": "blocked",
-      "reason": "Outside initial promotion set; native MSVC/SDK/runner pins and qualification evidence absent."
     }
   },
   "unknown_target": {"policy": "blocked", "reason": "Not in closed manifest target set; includes musl and other CPU/ABI triples. Unspecified OS/libc floors also block promotion."},

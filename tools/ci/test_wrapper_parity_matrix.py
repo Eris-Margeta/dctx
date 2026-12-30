@@ -13,7 +13,13 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 NATIVE_RUNNERS = ("ubuntu-24.04-arm", "macos-15-intel")
-ORIGINAL_RUNNERS = ("ubuntu-24.04", "macos-15", "windows-2022")
+ORIGINAL_RUNNERS = ("ubuntu-24.04", "macos-15")
+NATIVE_RELEASES = {
+    "x86_64-unknown-linux-musl": "ubuntu-24.04",
+    "aarch64-unknown-linux-musl": "ubuntu-24.04-arm",
+    "x86_64-apple-darwin": "macos-15-intel",
+    "aarch64-apple-darwin": "macos-15",
+}
 ENGINE = "target/debug/dctx-cli"
 SOURCE_RUST = "source tools/release/toolchain.env"
 BUILD = f'{SOURCE_RUST}\ncargo +"$DCTX_CI_RUST" build --locked -p dctx-cli'
@@ -131,12 +137,11 @@ class WrapperParityMatrix(unittest.TestCase):
         ] + [("ubuntu-24.04", "1.26.10"), ("ubuntu-24.04", "1.23.12")]))
         self.same(fields(job, 4).get("runs-on"), "${{ matrix.os }}")
         env = fields(block(job, 4, "env"), 6)
-        self.same(env.get("DCTX_TEST_BIN"), f"${{{{ github.workspace }}}}/{ENGINE}${{{{ matrix.exe }}}}")
+        self.same(env.get("DCTX_TEST_BIN"), f"${{{{ github.workspace }}}}/{ENGINE}")
         self.same(env.get("DCTX_REQUIRE_ENGINE_TESTS"), "'1'")
         self.same(env.get("GOTOOLCHAIN"), "${{ matrix.toolchain || 'auto' }}")
         for row in rows:
             with self.subTest(row=ascii(row)):
-                self.same(row.get("exe"), ".exe" if row["os"] == "windows-2022" else "")
                 self.same(row.get("toolchain"), "local" if row["go"] == "1.23.12" else None)
         setup, setup_step = self.step(
             steps, "actions/setup-go@4dc6199c7b1a012772edbd06daecab0f50c9053c # v6.1.0", key="uses",
@@ -177,7 +182,6 @@ class WrapperParityMatrix(unittest.TestCase):
         self.same(script(parity_step), "\n".join([
             "node packaging/npm/scripts/generate-types.mjs --check",
             f'export DCTX_TEST_BIN="$GITHUB_WORKSPACE/{ENGINE}"',
-            'if [[ "$RUNNER_OS" == Windows ]]; then export DCTX_TEST_BIN="$DCTX_TEST_BIN.exe"; fi',
             GUARD,
             f"npm exec -- node --test {tests}",
         ]))
@@ -203,6 +207,54 @@ class WrapperParityMatrix(unittest.TestCase):
         parity, parity_step = self.step(steps, "Schema and transport checks")
         self.same(script(parity_step), "python -W error::ResourceWarning -m unittest discover -s packages/python/tests -v")
         self.ordered(setup, install, build, parity)
+
+    def test_native_wheels_use_release_targets_and_verify_offline_install(self):
+        job, steps = self.job("python-packages.yml", "wheels")
+        self.same(
+            sorted((row["target"], row["os"]) for row in matrix_rows(job)),
+            sorted(NATIVE_RELEASES.items()),
+        )
+        self.same(fields(job, 4).get("runs-on"), "${{ matrix.os }}")
+        env = fields(block(job, 4, "env"), 6)
+        self.same(env.get("DCTX_REQUIRE_ENGINE_TESTS"), "'1'")
+        self.same(env.get("DCTX_WHEEL_TARGET"), "${{ matrix.target }}")
+        build, build_step = self.step(steps, "Build engine with the release recipe")
+        self.same(script(build_step), "bash tools/release/build.sh '${{ matrix.target }}' target/python-native")
+        test, test_step = self.step(
+            steps, "Build wheels and run parity plus offline install", env={"TARGET": "${{ matrix.target }}"},
+        )
+        self.same(script(test_step), dedent(r"""
+            binary="$PWD/target/$TARGET/release/dctx-cli"
+            export DCTX_TEST_BIN="$binary"
+            python packages/python/tools/generate_api.py --check
+            python packages/python/tools/build_wheels.py --output wheelhouse \
+              --binary "$binary" --target "$TARGET"
+            python -W error::ResourceWarning -m unittest discover -s packages/python/tests -v
+        """).strip())
+        verify, verify_step = self.step(steps, "Verify the release archive and install the upload candidates offline")
+        self.same(script(verify_step), dedent(r"""
+            python -B tools/release/check_wheel_install.py --target "$DCTX_WHEEL_TARGET" \
+              --archives target/python-native --wheelhouse wheelhouse
+        """).strip())
+        upload, upload_step = self.step(
+            steps, "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2", key="uses",
+        )
+        self.same(fields(block(upload_step, 8, "with"), 10).get("if-no-files-found"), "error")
+        self.ordered(build, test, verify, upload)
+
+    def test_release_archive_matrix_matches_native_build_runners(self):
+        workflow = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
+        workflow = "".join(line + "\n" for line in workflow.splitlines()
+                           if line.strip() and not line.lstrip().startswith("#"))
+        job = block(workflow, 2, "build")
+        self.same(
+            sorted((row["target"], row["os"]) for row in matrix_rows(job)),
+            sorted(NATIVE_RELEASES.items()),
+        )
+        self.same(fields(job, 4).get("runs-on"), "${{ matrix.os }}")
+        self.assertIn("run: bash tools/release/build.sh '${{ matrix.target }}' dist", job)
+        self.assertIn("dist/dctx-${{ matrix.target }}.tar.gz", job)
+        self.assertIn("if-no-files-found: error", job)
 
     def bash(self, source, **env):
         try:

@@ -356,12 +356,6 @@ fn platform_cache_dir_from_env(
     os: &str,
     env: impl Fn(&str) -> Option<std::ffi::OsString>,
 ) -> Result<PathBuf, String> {
-    if os == "windows" {
-        let base = env("LOCALAPPDATA")
-            .filter(|value| !value.is_empty())
-            .ok_or_else(|| "LOCALAPPDATA is not set or is empty".to_string())?;
-        return Ok(PathBuf::from(base).join("dctx").join("Cache").join("v2"));
-    }
     if os == "macos" {
         let home = env("HOME").ok_or_else(|| "HOME is not set".to_string())?;
         return Ok(PathBuf::from(home)
@@ -393,20 +387,13 @@ fn absolute_root(root: &Path) -> Result<(), String> {
 }
 
 fn create_private_dir(root: &Path) -> Result<(), String> {
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::DirBuilderExt;
-        let mut builder = fs::DirBuilder::new();
-        builder.recursive(true);
-        builder.mode(0o700);
-        builder
-            .create(root)
-            .map_err(|_| "failed to create the cache root".to_string())
-    }
-    #[cfg(not(unix))]
-    {
-        fs::create_dir_all(root).map_err(|_| "failed to create the cache root".to_string())
-    }
+    use std::os::unix::fs::DirBuilderExt;
+    let mut builder = fs::DirBuilder::new();
+    builder.recursive(true);
+    builder.mode(0o700);
+    builder
+        .create(root)
+        .map_err(|_| "failed to create the cache root".to_string())
 }
 
 #[cfg(test)]
@@ -462,31 +449,22 @@ mod tests {
     }
 
     #[test]
-    fn windows_cache_uses_localappdata_and_refuses_missing_or_empty_values() {
-        let mut env = BTreeMap::from([
-            ("APPDATA", OsString::from("config")),
-            ("XDG_CACHE_HOME", OsString::from("cache")),
-            ("HOME", OsString::from("home")),
-        ]);
-        let resolve = |env: &BTreeMap<_, _>| {
-            platform_cache_dir_from_env("windows", |key| env.get(key).cloned())
-        };
+    fn supported_platforms_resolve_their_cache_directory() {
+        let home = OsString::from("home");
+        let xdg = OsString::from("cache");
+        let env = BTreeMap::from([("HOME", home), ("XDG_CACHE_HOME", xdg)]);
         assert_eq!(
-            resolve(&env),
-            Err("LOCALAPPDATA is not set or is empty".to_string())
+            platform_cache_dir_from_env("linux", |key| env.get(key).cloned()),
+            Ok(PathBuf::from("cache/dctx/v2"))
         );
-        env.insert("LOCALAPPDATA", OsString::new());
         assert_eq!(
-            resolve(&env),
-            Err("LOCALAPPDATA is not set or is empty".to_string())
+            platform_cache_dir_from_env("macos", |key| env.get(key).cloned()),
+            Ok(PathBuf::from("home/Library/Caches/dctx/v2"))
         );
-        env.insert("LOCALAPPDATA", OsString::from("local-app-data"));
         assert_eq!(
-            resolve(&env),
-            Ok(PathBuf::from("local-app-data")
-                .join("dctx")
-                .join("Cache")
-                .join("v2"))
+            platform_cache_dir_from_env("linux", |key| (key == "HOME")
+                .then(|| env["HOME"].clone())),
+            Ok(PathBuf::from("home/.cache/dctx/v2"))
         );
     }
 }

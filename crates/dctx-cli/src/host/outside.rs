@@ -551,9 +551,8 @@ fn invocation_relative(path: &Path) -> Option<String> {
 }
 
 // Compare lexical components without canonicalizing the target: outside probes
-// must still refuse symlinks. Windows canonicalize adds a verbatim prefix that
-// current_dir need not have; neither that prefix nor native separators belong
-// in a repository-relative path or an --also hint.
+// must still refuse symlinks. Portable path spellings are normalized here for
+// repository-relative hints. The caller still authorizes actual source paths.
 fn relative_path(from: &Path, to: &Path) -> Option<String> {
     let components = |path: &Path| {
         let portable = path.to_str()?.replace('\\', "/");

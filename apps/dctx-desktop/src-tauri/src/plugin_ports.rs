@@ -38,14 +38,13 @@ impl Network for Offline {
 }
 
 /// Compile-time host target, matching the CLI install policy.
-pub fn host_target() -> Target {
+pub fn host_target() -> Result<Target, DistributionError> {
     match (std::env::consts::OS, std::env::consts::ARCH) {
-        ("macos", "aarch64") => Target::AppleArm64,
-        ("macos", "x86_64") => Target::AppleX64,
-        ("linux", "x86_64") => Target::LinuxX64,
-        ("linux", "aarch64") => Target::LinuxArm64,
-        ("windows", "x86_64") => Target::WindowsX64,
-        _ => Target::AppleArm64,
+        ("macos", "aarch64") => Ok(Target::AppleArm64),
+        ("macos", "x86_64") => Ok(Target::AppleX64),
+        ("linux", "x86_64") => Ok(Target::LinuxX64),
+        ("linux", "aarch64") => Ok(Target::LinuxArm64),
+        _ => Err(DistributionError::UnsupportedTarget),
     }
 }
 

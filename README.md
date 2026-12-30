@@ -75,14 +75,13 @@ Every workflow below runs on every push to `main` and on every pull request, so 
 
 | Workflow | Status on `main` |
 | --- | --- |
-| CI (format, lint, docs, release gates; Linux, macOS and Windows tests) | [![CI (format, lint, docs, release gates; Linux, macOS and Windows tests)](https://github.com/Eris-Margeta/dctx/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Eris-Margeta/dctx/actions/workflows/ci.yml?query=branch%3Amain) |
+| CI (format, lint, docs, release gates and Linux/macOS tests) | [![CI (format, lint, docs, release gates and Linux/macOS tests)](https://github.com/Eris-Margeta/dctx/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Eris-Margeta/dctx/actions/workflows/ci.yml?query=branch%3Amain) |
 | Holy Trinity Testing (TLA+, Lean 4 and Bend 2) | [![Holy Trinity Testing](https://github.com/Eris-Margeta/dctx/actions/workflows/holy-trinity.yml/badge.svg?branch=main)](https://github.com/Eris-Margeta/dctx/actions/workflows/holy-trinity.yml?query=branch%3Amain) |
 | Go package | [![Go package](https://github.com/Eris-Margeta/dctx/actions/workflows/go.yml/badge.svg?branch=main)](https://github.com/Eris-Margeta/dctx/actions/workflows/go.yml?query=branch%3Amain) |
 | npm transport | [![npm transport](https://github.com/Eris-Margeta/dctx/actions/workflows/npm.yml/badge.svg?branch=main)](https://github.com/Eris-Margeta/dctx/actions/workflows/npm.yml?query=branch%3Amain) |
 | Python packages | [![Python packages](https://github.com/Eris-Margeta/dctx/actions/workflows/python-packages.yml/badge.svg?branch=main)](https://github.com/Eris-Margeta/dctx/actions/workflows/python-packages.yml?query=branch%3Amain) |
 | Performance regression guard | [![Performance regression guard](https://github.com/Eris-Margeta/dctx/actions/workflows/performance.yml/badge.svg?branch=main)](https://github.com/Eris-Margeta/dctx/actions/workflows/performance.yml?query=branch%3Amain) |
 | Parser fuzz smoke | [![Parser fuzz smoke](https://github.com/Eris-Margeta/dctx/actions/workflows/fuzz-smoke.yml/badge.svg?branch=main)](https://github.com/Eris-Margeta/dctx/actions/workflows/fuzz-smoke.yml?query=branch%3Amain) |
-| Windows map find latency | [![Windows map find latency](https://github.com/Eris-Margeta/dctx/actions/workflows/win-latency.yml/badge.svg?branch=main)](https://github.com/Eris-Margeta/dctx/actions/workflows/win-latency.yml?query=branch%3Amain) |
 | Reproducible Linux release archive | [![Reproducible Linux release archive](https://github.com/Eris-Margeta/dctx/actions/workflows/reproducible.yml/badge.svg?branch=main)](https://github.com/Eris-Margeta/dctx/actions/workflows/reproducible.yml?query=branch%3Amain) |
 
 Release-only workflows (they run on release tags or by hand, never per commit): [Release](https://github.com/Eris-Margeta/dctx/actions/workflows/release.yml), [Release Desktop App](https://github.com/Eris-Margeta/dctx/actions/workflows/release-desktop.yml), [Deploy website](https://github.com/Eris-Margeta/dctx/actions/workflows/deploy-site.yml).
@@ -92,8 +91,9 @@ Release-only workflows (they run on release tags or by hand, never per commit): 
 **System binary — available now.** Download the archive for your OS and architecture
 from [GitHub Releases](https://github.com/Eris-Margeta/dctx/releases/tag/v1.3.2),
 compare its SHA-256 with the matching entry in `SHA256SUMS`, extract it, and put
-`dctx` (`dctx.exe` on Windows) on `PATH`. Archives cover Linux x64/ARM64,
-macOS x64/ARM64 and Windows x64. Releases after 1.2.0 also ship cosign signatures,
+`dctx` on `PATH`. The maintained targets are Linux and macOS on x64 and
+ARM64. The v1.3.2 release also shipped a legacy Windows x64 archive.
+Releases after 1.2.0 also ship cosign signatures,
 a CycloneDX SBOM, build provenance and offline bundles; see
 [verification, provenance and offline installation](docs/VERIFYING.md).
 
@@ -107,8 +107,8 @@ dctx --version
 - **Python.** Install the [wrapper and matching platform wheels](packages/python/README.md)
   from CI wheel artifacts. PyPI publication is pending.
 - **Node.** Run `npm install @tejl/dctx`, then `npx @tejl/dctx --version` to
-  check it. The [shim](packaging/npm/dctx/README.md) pins five optional native
-  packages, and npm selects the matching platform package.
+  check it. The [shim](packaging/npm/dctx/README.md) pins optional native packages for Linux and macOS.
+  npm selects the package for your architecture.
 - **Rust.** Use the [facade](docs/MODALITIES.md#rust-library-embed-the-facade)
   from tagged Git.
 
@@ -290,7 +290,7 @@ Read the [philosophy](docs/WHY-DCTX.md) and its
 
 ## Quick Start
 
-Create an empty directory named `dctx-demo` and run this inside it (POSIX shell; on Windows use Git Bash):
+Create an empty directory named `dctx-demo` and run this inside it (POSIX shell):
 
 ```sh runnable
 printf 'def hello(name):\n    return f"Hello, {name}!"\n' > hello.py
@@ -335,10 +335,8 @@ cargo build --locked --release -p dctx-cli
 alias dctx="$PWD/target/release/dctx-cli"
 ```
 
-Cargo builds `dctx-cli` (`dctx-cli.exe` on Windows); release archives supply
-`dctx`. For a local source installation, use
+Cargo builds `dctx-cli`. Release archives supply `dctx`. For a local source installation, use
 `cargo install --locked --path crates/dctx-cli` and `alias dctx=dctx-cli`.
-On Windows, invoke the executable directly or create a PowerShell alias.
 See [CI coverage and desktop exclusions](docs/TESTING.md).
 
 ## Use as a library
@@ -532,7 +530,7 @@ parsed or cached, and is checked again before output leaves the engine.
 | `.gitignore`, `.dctxignore`, global ignore file | Excluded from normal selection; `--debug-ignored` shows ignored path metadata without reading content |
 
 The global ignore file is `<config dir>/dctx/ignore`: `$XDG_CONFIG_HOME/dctx/ignore`
-or `~/.config/dctx/ignore` on Linux and macOS, `%APPDATA%\dctx\ignore` on Windows.
+or `~/.config/dctx/ignore`.
 dctx does not read Git metadata, so `.git/info/exclude` and Git's
 `core.excludesFile` are **not** applied: copy those patterns into `.dctxignore` or
 the global ignore file when they must keep files out of a pack.
@@ -557,7 +555,9 @@ see [current plugin limits](docs/guides/PLUGINS.md#what-is-not-yet-available).
 
 ## Open source and maintenance
 
-dctx and its desktop app are [Apache-2.0](LICENSE), copyright Eris Margeta.
+dctx and its desktop app are licensed under [Apache-2.0](LICENSE).
+Copyright © 2026 Eris Margeta Kurdali. For licensing inquiries, contact
+[eris.margeta@gmail.com](mailto:eris.margeta@gmail.com).
 Every modality stays open. [GitHub Sponsors](https://github.com/sponsors/Eris-Margeta)
 and [maintenance agreements](MAINTENANCE.md) fund upkeep without changing the
 license. See [trademark policy](TRADEMARK.md), [NOTICE](NOTICE),

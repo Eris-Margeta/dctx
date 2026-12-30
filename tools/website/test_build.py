@@ -47,7 +47,9 @@ class DeploymentCheck(unittest.TestCase):
 
 class PublisherCredit(unittest.TestCase):
     ENTITY = "TEJL - tvornica elektroničkih jedinica i logike"
-    FOOTER = (f'<footer><p>© 2026 {ENTITY}</p>'
+    HOLDER = "Eris Margeta Kurdali"
+    LICENSING = '<a href="mailto:eris.margeta@gmail.com">Licensing contact</a>'
+    FOOTER = (f'<footer><p>© 2026 {HOLDER}</p>{LICENSING}'
               '<a href="https://tejl.com/">TEJL.com</a>'
               '<a href="https://tejl.hr/">TEJL.hr</a>'
               '<a href="https://tejl.com/" aria-label="TEJL"><img alt=""></a></footer>')
@@ -74,7 +76,10 @@ class PublisherCredit(unittest.TestCase):
                     self.assertNotRegex(path.read_bytes(), rb"(?i)d\.o\.o|>tejl\.hr<|>TEJL</a>")
         for name in ("humans.txt", "llms.txt", "llms-small.txt", "llms-full.txt"):
             with self.subTest(file=name):
-                self.assertIn(self.ENTITY, (site / name).read_text())
+                text = (site / name).read_text()
+                self.assertIn(self.ENTITY, text)
+                self.assertIn(self.HOLDER, text)
+                self.assertIn("eris.margeta@gmail.com", text)
 
     def test_final_footer_requires_exact_copyright_and_links(self):
         self.assertEqual(self.errors(self.FOOTER), [])
@@ -82,7 +87,9 @@ class PublisherCredit(unittest.TestCase):
             "<main>No footer</main>",
             self.FOOTER.replace("</footer>", ""),
             self.FOOTER + "<footer>Missing credit</footer>",
-            self.FOOTER.replace(self.ENTITY, "TEJL"),
+            self.FOOTER.replace(self.HOLDER, self.ENTITY),
+            self.FOOTER.replace(self.LICENSING, ""),
+            self.FOOTER.replace("eris.margeta@gmail.com", "info@tejl.com"),
             self.FOOTER.replace("© 2026", "© 2025–2026"),
             self.FOOTER.replace("TEJL.com</a>", "tejl.com</a>"),
             self.FOOTER.replace("TEJL.hr</a>", "tejl.hr</a>"),
@@ -94,7 +101,7 @@ class PublisherCredit(unittest.TestCase):
         ):
             with self.subTest(html=broken):
                 self.assertTrue(self.errors(broken))
-        self.assertTrue(self.errors(self.FOOTER.replace(self.ENTITY, "TEJL") + self.ENTITY))
+        self.assertTrue(self.errors(self.FOOTER.replace(self.HOLDER, self.ENTITY) + self.HOLDER))
         self.assertEqual(self.errors("<footer>Earlier footer</footer>" + self.FOOTER), [])
 
     def test_forbidden_wording_is_rejected_in_html_and_machine_files(self):

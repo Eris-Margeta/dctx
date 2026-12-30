@@ -36,11 +36,6 @@ curl -fsSL https://bun.sh/install | bash
 xcode-select --install
 ```
 
-**Windows**:
-1. Install Rust: https://rustup.rs
-2. Install Bun: https://bun.sh
-3. Install Visual Studio Build Tools
-
 **Linux**:
 ```bash
 # Install Rust
@@ -91,7 +86,6 @@ bun run tauri:dev
 
 **Small (fast)**:
 - macOS: `/Applications/Utilities`
-- Windows: `C:\Windows\System32\drivers`
 - Linux: `/usr/local/bin`
 
 **Medium**:

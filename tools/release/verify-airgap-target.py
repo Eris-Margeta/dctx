@@ -17,7 +17,6 @@ TARGETS = (
     "aarch64-unknown-linux-musl",
     "x86_64-apple-darwin",
     "aarch64-apple-darwin",
-    "x86_64-pc-windows-msvc",
 )
 WORKFLOW = "https://github.com/Eris-Margeta/dctx/.github/workflows/release.yml@refs/tags/"
 ISSUER = "https://token.actions.githubusercontent.com"

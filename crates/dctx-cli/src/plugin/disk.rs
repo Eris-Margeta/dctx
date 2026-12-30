@@ -3,8 +3,8 @@
 //! Implements PLUGINS.md §5.4 locations: owner-only directories, atomic registry replace.
 //! Linux pins traversal with directory descriptors: children are `/proc/self/fd/<fd>/<child>`,
 //! so a later rename or symlink swap of the path does not retarget an open handle.
-//! macOS and other non-Linux Unix targets cannot walk `/dev/fd/<fd>/<child>` (ENOTDIR).
-//! Those targets use the canonical root, `symlink_metadata` on every component below it,
+//! macOS cannot walk `/dev/fd/<fd>/<child>` (ENOTDIR). Its adapter uses the canonical root,
+//! `symlink_metadata` on every component below it,
 //! rejection of `..` and absolute components, and a parent re-check immediately before
 //! create and rename. Locks are create-exclusive. Publication is write, sync, rename, and
 //! directory sync. A gap remains between each check and the following system call: same-user
@@ -13,8 +13,6 @@
 //! Reads are bounded before allocation.
 //! Depends on std and the distribution store port; used by the CLI entry.
 //! The product binary has no TLS stack, so refresh and URL installs refuse with `Unreachable`.
-//! Windows permits bounded read-only registry access; mutations refuse because replacement,
-//! directory sync and ACL semantics for the plugin installation store are not qualified.
 
 #![forbid(unsafe_code)]
 
@@ -38,7 +36,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use dctx_plugin_distribution::{
     Clock, DistributionError, HttpsUrl, InstallKey, Network, NetworkError, Response, Target,
 };
-#[cfg(any(target_os = "linux", not(unix)))]
+#[cfg(target_os = "linux")]
 use dctx_plugin_distribution::{LockToken, SafeFileName, Store};
 
 /// Clock from the system wall time. Failure to read it yields zero, which freshness treats as stale.
@@ -69,8 +67,6 @@ pub fn host_target() -> Result<Target, super::UnsupportedTarget> {
         "gnu"
     } else if cfg!(target_env = "musl") {
         "musl"
-    } else if cfg!(target_env = "msvc") {
-        "msvc"
     } else if cfg!(target_env = "uclibc") {
         "uclibc"
     } else if cfg!(target_env = "") {
@@ -89,13 +85,10 @@ pub(crate) fn target_for(
 ) -> Result<Target, super::UnsupportedTarget> {
     use super::UnsupportedTarget::{Cpu, Libc, Os};
     let platform = || format!("{os}-{arch}-{env}");
-    if !matches!(os, "macos" | "linux" | "windows") {
+    if !matches!(os, "macos" | "linux") {
         return Err(Os(platform()));
     }
-    if !matches!(
-        (os, arch),
-        ("macos" | "linux", "aarch64" | "x86_64") | ("windows", "x86_64")
-    ) {
+    if !matches!((os, arch), ("macos" | "linux", "aarch64" | "x86_64")) {
         return Err(Cpu(platform()));
     }
     match (os, arch, env) {
@@ -103,7 +96,6 @@ pub(crate) fn target_for(
         ("macos", "x86_64", "") => Ok(Target::AppleX64),
         ("linux", "x86_64", "gnu") => Ok(Target::LinuxX64),
         ("linux", "aarch64", "gnu") => Ok(Target::LinuxArm64),
-        ("windows", "x86_64", "msvc") => Ok(Target::WindowsX64),
         _ => Err(Libc(platform())),
     }
 }
@@ -132,18 +124,12 @@ pub(crate) fn root_from(
     }
     let home = absolute("HOME");
     let missing = || {
-        "no plugin root: HOME (APPDATA on Windows) is unset or not absolute, and DCTX_PLUGIN_ROOT is not set"
-            .to_owned()
+        "no plugin root: HOME is unset or not absolute, and DCTX_PLUGIN_ROOT is not set".to_owned()
     };
     match os {
         "macos" => Ok(home
             .ok_or_else(missing)?
             .join("Library/Application Support/dctx/plugin-config")),
-        "windows" => Ok(absolute("APPDATA")
-            .or(home)
-            .ok_or_else(missing)?
-            .join("dctx")
-            .join("Plugins")),
         _ => {
             let config = match absolute("XDG_CONFIG_HOME") {
                 Some(config) => config,
@@ -166,24 +152,10 @@ fn next_token() -> u64 {
 }
 type Ownership = Option<(u64, String)>;
 
-/// Whether this build can change the plugin store. Windows stores are read-only (registry reads
-/// only) until replacement, directory sync and ACL semantics are qualified there.
-pub(crate) const STORE_WRITABLE: bool = cfg!(unix);
-
-/// The platform named in read-only store refusals.
-pub(crate) fn read_only_platform() -> &'static str {
-    if cfg!(windows) {
-        "Windows"
-    } else {
-        std::env::consts::OS
-    }
-}
-
 /// Managed private root. Parents must not be controlled by hostile same-user code.
 /// OFFLINE takeover: stop ALL CLI/app clients, preserve registry.json, remove registry.lock
 /// and registry.json.tmp, then restart. Never infer takeover safety from PID/age/liveness.
 /// Crashes retain a synced owner record; Drop deliberately does not unlock.
-/// Windows refuses until native replacement, directory sync and ACL semantics are qualified.
 pub struct FsStore {
     root: PathBuf,
     held: Mutex<Ownership>,
@@ -246,25 +218,17 @@ pub(crate) fn resolve_ancestors(root: &Path) -> io::Result<PathBuf> {
 #[cfg(target_os = "linux")]
 impl FsStore {
     fn root(&self, create: bool) -> io::Result<File> {
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::PermissionsExt;
-            let absolute = if self.root.is_absolute() {
-                self.root.clone()
-            } else {
-                std::env::current_dir()?.join(&self.root)
-            };
-            let root = descend(File::open("/")?, &absolute, create)?;
-            if create {
-                root.set_permissions(fs::Permissions::from_mode(0o700))?;
-            }
-            Ok(root)
+        use std::os::unix::fs::PermissionsExt;
+        let absolute = if self.root.is_absolute() {
+            self.root.clone()
+        } else {
+            std::env::current_dir()?.join(&self.root)
+        };
+        let root = descend(File::open("/")?, &absolute, create)?;
+        if create {
+            root.set_permissions(fs::Permissions::from_mode(0o700))?;
         }
-        #[cfg(not(unix))]
-        {
-            let _ = create;
-            Err(io::Error::other("native store semantics are not qualified"))
-        }
+        Ok(root)
     }
 
     #[allow(
@@ -497,41 +461,24 @@ fn private_options() -> OpenOptions {
 #[cfg(target_os = "linux")]
 #[allow(
     clippy::unnecessary_wraps,
-    reason = "Retain the shared platform entry interface: unsupported platforms refuse, while Linux constructs its descriptor-relative path infallibly."
+    reason = "Preserve the existing error flow at descriptor-relative store operations."
 )]
 fn entry(directory: &File, name: impl AsRef<Path>) -> Result<PathBuf, DistributionError> {
-    #[cfg(unix)]
-    {
-        use std::os::fd::AsRawFd;
-        let prefix = if cfg!(target_os = "linux") {
-            "/proc/self/fd"
-        } else {
-            "/dev/fd"
-        };
-        Ok(PathBuf::from(prefix)
-            .join(directory.as_raw_fd().to_string())
-            .join(name))
-    }
-    #[cfg(not(unix))]
-    {
-        let _ = (directory, name);
-        Err(DistributionError::Interrupted)
-    }
+    use std::os::fd::AsRawFd;
+    Ok(PathBuf::from("/proc/self/fd")
+        .join(directory.as_raw_fd().to_string())
+        .join(name))
 }
+
 #[cfg(unix)]
 fn same_file(before: &fs::Metadata, after: &fs::Metadata) -> Result<(), DistributionError> {
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::MetadataExt;
-        if before.is_file() && before.nlink() != 1 {
-            return Err(DistributionError::Interrupted);
-        }
-        if before.dev() == after.dev() && before.ino() == after.ino() {
-            return Ok(());
-        }
+    use std::os::unix::fs::MetadataExt;
+    if before.is_file() && before.nlink() != 1 {
+        return Err(DistributionError::Interrupted);
     }
-    #[cfg(not(unix))]
-    let _ = (before, after);
+    if before.dev() == after.dev() && before.ino() == after.ino() {
+        return Ok(());
+    }
     Err(DistributionError::Interrupted)
 }
 // Open each component through a retained directory descriptor; compare identities before use.
@@ -671,76 +618,6 @@ fn install_key(id: &str, version: &str, digest: &str) -> Result<InstallKey, Dist
     })
 }
 
-#[cfg(not(unix))]
-impl FsStore {
-    /// Typed refusal until Windows replacement, directory sync and ACLs are qualified.
-    fn unsupported<T>(&self) -> io::Result<T> {
-        let _ = (&self.root, &self.held);
-        Err(io::Error::other("unsupported on this platform"))
-    }
-}
-
-#[cfg(not(unix))]
-impl Store for FsStore {
-    fn try_lock(&self) -> Result<LockToken, DistributionError> {
-        disk(self.unsupported())
-    }
-    fn unlock(&self, _token: LockToken) {
-        let _ = self.unsupported::<()>();
-    }
-    fn load_registry(&self) -> Result<Option<Vec<u8>>, DistributionError> {
-        #[cfg(windows)]
-        return disk_readonly::load_registry(&self.root);
-        #[cfg(not(windows))]
-        disk(self.unsupported())
-    }
-    fn save_registry(&self, _token: LockToken, _bytes: &[u8]) -> Result<(), DistributionError> {
-        disk(self.unsupported())
-    }
-    fn stage_append(
-        &self,
-        _token: LockToken,
-        _key: &InstallKey,
-        _file: &SafeFileName,
-        _bytes: &[u8],
-    ) -> Result<(), DistributionError> {
-        disk(self.unsupported())
-    }
-    fn publish(&self, _token: LockToken, _key: &InstallKey) -> Result<(), DistributionError> {
-        disk(self.unsupported())
-    }
-    fn discard_staging(
-        &self,
-        _token: LockToken,
-        _key: &InstallKey,
-    ) -> Result<(), DistributionError> {
-        disk(self.unsupported())
-    }
-    fn staged(&self) -> Result<Vec<InstallKey>, DistributionError> {
-        disk(self.unsupported())
-    }
-    fn installed(&self) -> Result<Vec<InstallKey>, DistributionError> {
-        disk(self.unsupported())
-    }
-    fn read_installed(
-        &self,
-        _key: &InstallKey,
-        _file: &SafeFileName,
-    ) -> Result<Vec<u8>, DistributionError> {
-        disk(self.unsupported())
-    }
-    fn remove_installed(
-        &self,
-        _token: LockToken,
-        _key: &InstallKey,
-    ) -> Result<(), DistributionError> {
-        disk(self.unsupported())
-    }
-}
-
-#[cfg(windows)]
-mod disk_readonly;
-
 #[cfg(all(unix, not(target_os = "linux")))]
 #[path = "disk_portable.rs"]
 mod disk_portable;
@@ -775,7 +652,7 @@ mod root_tests {
 
     #[test]
     fn missing_or_relative_home_refuses_instead_of_using_the_working_directory() {
-        for os in ["linux", "macos", "windows"] {
+        for os in ["linux", "macos"] {
             for vars in [&[][..], &[("HOME", "")], &[("HOME", "relative/home")]] {
                 let error = root_from(env(vars), os).unwrap_err();
                 assert!(error.contains("HOME"), "{os}: {error}");
@@ -787,11 +664,7 @@ mod root_tests {
 
     #[test]
     fn absolute_locations_and_the_explicit_override_resolve() {
-        let home = if cfg!(windows) {
-            "C:\\home\\u"
-        } else {
-            "/home/u"
-        };
+        let home = "/home/u";
         let root = root_from(env(&[("HOME", home)]), "linux").unwrap();
         assert_eq!(
             root,
@@ -804,8 +677,6 @@ mod root_tests {
         assert!(root.starts_with(home));
         let root = root_from(env(&[("HOME", home)]), "macos").unwrap();
         assert!(root.starts_with(home));
-        let root = root_from(env(&[("APPDATA", home)]), "windows").unwrap();
-        assert_eq!(root, PathBuf::from(home).join("dctx").join("Plugins"));
         let root = root_from(env(&[("DCTX_PLUGIN_ROOT", "chosen")]), "linux").unwrap();
         assert_eq!(root, PathBuf::from("chosen"));
     }

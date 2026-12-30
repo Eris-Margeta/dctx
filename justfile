@@ -157,14 +157,10 @@ msrv-check: desktop-frontend
     print(f"MSRV check passed on Rust {version}")
 
 # Check everything including desktop app
-check-all: architecture-check test-win-latency fmt-check lint desktop-lint msrv-check
+check-all: architecture-check fmt-check lint desktop-lint msrv-check
 
-# Run CI checks locally, starting with the Python latency harness
-ci: architecture-check test-win-latency fmt-check lint test desktop-lint msrv-check
-
-# Run the Windows latency workflow's unit tests on the local host.
-test-win-latency:
-    python3 -B -m unittest scripts.test_win_latency scripts.test_win_latency_ab scripts.test_win_latency_control -v
+# Run CI checks locally, starting with the architecture checks
+ci: architecture-check fmt-check lint test desktop-lint msrv-check
 
 # Clean build artifacts
 clean:

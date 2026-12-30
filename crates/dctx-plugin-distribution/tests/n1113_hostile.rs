@@ -304,10 +304,10 @@ fn semver_prerelease_rules_agree_with_protocol_and_build_zeros_remain_valid() {
         Target::AppleX64,
         Target::LinuxX64,
         Target::LinuxArm64,
-        Target::WindowsX64,
     ] {
         assert_eq!(Target::parse(target.as_str()).unwrap(), target);
     }
+    assert!(Target::parse("x86_64-pc-windows-msvc").is_err());
     assert!(Target::parse("").is_err());
     assert!(Target::parse("x").is_err());
 }

@@ -30,7 +30,7 @@ proposed behavior.
 ## Scopes
 
 - [System binary](START.md#two-scopes-one-binary): you and your interactive agents own the executable on PATH.
-- [Project binary](START.md#agent-builder-embedding-a-library) covers Go from a checkout with a local module replacement and a matching executable, Python from CI wheel artifacts, and `@tejl/dctx` from npm with five pinned optional native packages.
+- [Project binary](START.md#agent-builder-embedding-a-library) covers Go from a checkout with a local module replacement and a matching executable, Python from CI wheel artifacts, and `@tejl/dctx` from npm with pinned optional native packages for Linux and macOS.
 - [Coexistence](START.md#two-scopes-one-binary): per-engine-version cache namespaces.
 - [Scopes, coexistence and `dctx doctor`](SCOPES.md): binary ownership, cache namespaces and the doctor command.
 

@@ -372,7 +372,6 @@ bun run tauri:build
 | Platform | Output Location |
 |----------|----------------|
 | **macOS** | `src-tauri/target/release/bundle/macos/dctx Desktop.app` |
-| **Windows** | `src-tauri/target/release/bundle/msi/dctx-desktop_*.msi` |
 | **Linux** | `src-tauri/target/release/bundle/deb/dctx-desktop_*.deb` |
 
 ### Build Optimization
@@ -396,7 +395,7 @@ strip = true        # Remove debug symbols
 
 **Open DevTools in app:**
 - macOS: `Cmd+Option+I`
-- Windows/Linux: `Ctrl+Shift+I`
+- Linux: `Ctrl+Shift+I`
 
 **Or in browser mode:**
 ```bash
