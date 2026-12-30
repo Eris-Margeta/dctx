@@ -58,4 +58,12 @@ jobs:
           cargo test --no-run --locked -p dctx-cli --test evidence
           cargo test --no-run --locked -p dctx-cli --test managed_evidence
       - name: Run positive checks, named counterexamples and Rust replay
-        run: bash scripts/holy-trinity.sh
+        shell: bash
+        run: |
+          if [[ "${{ runner.environment }}" == self-hosted && "$RUNNER_OS" == Linux ]]; then
+            fixtures=$(mktemp -d /tmp/dctx-trinity.XXXXXXXX)
+            trap 'rm -rf -- "$fixtures"' EXIT
+            chmod 700 "$fixtures"
+            export DCTX_TRINITY_FIXTURE_TMPDIR="$fixtures"
+          fi
+          bash scripts/holy-trinity.sh

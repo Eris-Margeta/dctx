@@ -71,7 +71,7 @@ HOME="$TMPDIR" exec bun "$DCTX_BEND_MAIN" "$@"
 BEND
 chmod +x "$work/bin/bend"
 export DCTX_BEND_MAIN="$work/bend2/main.ts" PATH="$work/bin:$PATH"
-export BEND_NO_TELEMETRY=1 DO_NOT_TRACK=1 TMPDIR="$work"
+export BEND_NO_TELEMETRY=1 DO_NOT_TRACK=1 TMPDIR="${DCTX_TRINITY_FIXTURE_TMPDIR:-$work}"
 export JAVA_TOOL_OPTIONS="-Xmx512m -XX:ActiveProcessorCount=2 -Djava.io.tmpdir=$work"
 export CARGO_NET_OFFLINE=true
 bun "$work/packages/cli/src/cli.ts" check --dir "$suite" --headers strict --pairs strict | tee "$work/gate.log"
