@@ -469,20 +469,20 @@
   },
   "examples": {
     "gif": {
-      "bytes": 149239,
+      "bytes": 142459,
       "file": "examples.gif",
-      "sha256": "759faa811211cf0f99ff183ef129bd973ea0eeb6fa5fed92980e8303381bf177"
+      "sha256": "d47844f15e49b07e914c308b845e1a86617a4a6377c5c6b73b18f78d908ee8d0"
     },
-    "inputs_sha256": "b83cff1fdfca0101887de111b421e96a68c7c6615d08de0c39c49a007fd0cb71",
+    "inputs_sha256": "f2b70392560193c679e3feae7abeb7b888ead554499e5ddccd1765080831f087",
     "png": {
-      "bytes": 170974,
+      "bytes": 160594,
       "file": "examples.png",
-      "sha256": "86c2851c6edfc8f0277e9ee50a2e3422415d5c767c3bdc66f04abb0b44c0c791"
+      "sha256": "85195e02b8f39f5f327c0ce0fe714f61248087e62b2a7def87fdae6fafc11987"
     },
     "twitter": {
-      "bytes": 120507,
+      "bytes": 120674,
       "file": "examples.twitter.png",
-      "sha256": "abc55ef0f1705831aaa19fdd39ee7cea4a53cdc37e4743e5332b26e0df551124"
+      "sha256": "08a533ced3d2d8c7d1eadd40116b6156e3a00652eecf5f1997fd4787841a9230"
     }
   },
   "for-ai-evaluators": {

@@ -240,7 +240,7 @@ size of its GIF, PNG and Twitter PNG. The input digest covers exactly the title,
 description, route-order seed, scene geometry and raw `og.py`, `browser/social.js` and
 `browser/social.css` bytes. Copy and geometry are canonical JSON (sorted keys, UTF-8,
 compact separators); it and each source are prefixed by their eight-byte big-endian length.
-The initial manifest records the existing D1110-GO triplets; their artwork is unchanged.
+The manifest records each card’s input digest and its three generated images.
 
 `build.py` validates every card before writing any output, copies the committed bytes and
 uses the manifest's file names and hashes in the head tags. Missing or stale cards fail with
