@@ -4,8 +4,8 @@
 
 ## About this file
 
-- Website revision: 95e6a6e96188e5a5c5b8f3e5e037db734f34d7513263b4b12538f5c6266492a5
-- Latest page update: 2026-12-30T14:26:41+01:00. See https://www.dctx.internet.technology/build.json and https://www.dctx.internet.technology/sitemap.xml.
+- Website revision: ffc40c6ce079cefcf3076727682d33923fe9547e135c91634c241eddcad2f2f0
+- Latest page update: 2026-12-30T14:53:12+01:00. See https://www.dctx.internet.technology/build.json and https://www.dctx.internet.technology/sitemap.xml.
 - Copyright © 2026 Eris Margeta Kurdali. Author profile: https://github.com/Eris-Margeta. Apache-2.0. Licensing contact <eris.margeta@gmail.com>.
 - Publisher: TEJL - tvornica elektroničkih jedinica i logike. TEJL.com: https://tejl.com/; TEJL.hr: https://tejl.hr/.
 - This is llms-small.txt: the facts and the route table, with an outline of the start documents. The other entry points: https://www.dctx.internet.technology/llms.txt, https://www.dctx.internet.technology/llms-full.txt.
@@ -75,7 +75,7 @@ These existed before 1.2.0 and no longer work. A transcript that uses them descr
 ### How to verify a claim
 
 - Test suite: `cargo test --workspace --locked --exclude dctx-desktop --exclude dctx-desktop-api` https://github.com/Eris-Margeta/dctx/blob/main/docs/TESTING.md
-- CI: CI runs on pushes to main, pull requests and manual dispatch (optional stage range and test filter). The full test matrix pairs each OS label (`ubuntu-24.04`, `macos-15`, `macos-15-intel`) with stable Rust and MSRV 1.91 for six jobs. Linux test jobs use self-hosted dctx-fast runners for upstream pushes and GitHub-hosted runners for pull requests, fork runs and manual dispatch. The Linux quality job uses GitHub-hosted ubuntu-24.04. A separate Holy Trinity Testing workflow runs TLA+, Lean 4 and Bend 2 checks. https://github.com/Eris-Margeta/dctx/actions
+- CI: CI runs on pushes to main, pull requests and manual dispatch (optional stage range and test filter). The full test matrix pairs each OS label (`ubuntu-24.04`, `macos-15`, `macos-15-intel`) with stable Rust and MSRV 1.91 for six jobs. Linux x64 CI uses self-hosted dctx-fast runners for upstream main pushes and manual runs of that revision. GitHub hosts pull requests, forks, macOS, ARM64 and signed release jobs. A separate Holy Trinity Testing workflow runs TLA+, Lean 4 and Bend 2 checks. https://github.com/Eris-Margeta/dctx/actions
 - No network calls: `scripts/release-check.sh --quick target/release/dctx-cli` https://github.com/Eris-Margeta/dctx/blob/main/scripts/release-check.sh
 - Byte stability: `python3 docs/research/stability-20261105/verify.py` https://www.dctx.internet.technology/docs/stability/
 - Historical benchmark: `docs/research/bench-3way-20261030/run-3way.sh target/release/dctx-cli` https://github.com/Eris-Margeta/dctx/tree/main/docs/research/bench-3way-20261030

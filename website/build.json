@@ -1,17 +1,17 @@
 {
  "version": "1.4.0",
- "build_id": "95e6a6e96188e5a5c5b8f3e5e037db734f34d7513263b4b12538f5c6266492a5",
- "source_sha256": "e989fba3a81d00088535c032129fb0ee1daffa9a6264992c4068e3322053a75c",
- "sources": 70,
+ "build_id": "ffc40c6ce079cefcf3076727682d33923fe9547e135c91634c241eddcad2f2f0",
+ "source_sha256": "af77b8d55848573cf8acbb5fd49f276bdd6d5bb483f9eeb47efa4bdb717070e3",
+ "sources": 80,
  "sources_updated": "2026-12-30",
- "latest_page_update": "2026-12-30T14:26:41+01:00",
+ "latest_page_update": "2026-12-30T14:53:12+01:00",
  "crawler_sha256": {
-  "llms-small.txt": "8f7ce64f5dd09b5c0199be96ffe204823a3b0c97fa61415c334cb65d3da94fbb",
-  "llms.txt": "5afac414057d60b9553db349c529ace6c252df6e749f813afd3e6d91a76eae4d",
-  "llms-full.txt": "1d4864cc6b4235cb0e9449d7bb0c919d0712de876fd7c58e9fd00e62fdbc48d1",
-  "sitemap.xml": "e377cb5838fccc4496cd1b9347c4581f8f61f6c796f635148b633658c2646f5b",
-  "robots.txt": "4bdf1017b81466bcb0f8776d34a7d3dbdceb788f56f456f549ad813cdc0b0f97",
-  "humans.txt": "6b47031862a64d8a5b569f6c8e98b4927393206b29f45c0a32f7dd1cacf7473b",
+  "llms-small.txt": "db28989564acccfb878e05f6688e0065d458ded9eac806a4b2cfe1391c1d9dfa",
+  "llms.txt": "d615bf1ca0608a00153b3be0d7dd5501b4d0afb268ad8d5aadfba3b67cd03846",
+  "llms-full.txt": "e28466497820b55df7d4fc82d84b96bf6d8ced5a68116d7639fdb81fcd5c8049",
+  "sitemap.xml": "ec755e6cb0679f2ed8b1afb3757472a93410f410d21d351d88dbf1c04008669d",
+  "robots.txt": "2802ae082929f2579773a0383f11615ea3722707b9f61ca4b5f3d64e38888fa7",
+  "humans.txt": "f76386ad0e28c9362ec591f1e5f421c4ef00aec7adf981784d285a00fd6b374c",
   "news/feed.xml": "3a30a94b76f462258c3e6c7f9550c7596c83f7f9b0f48b46e796bda039f982f4",
   "changelog/feed.xml": "8ce9cc08733af6b5d06ba4043b5e4ff65edaf8d9d7e3d2ec83bd0538e8c78586",
   "opensearch.xml": "37736823a63eae51fa33d8019a6f099045a67253357a9b8361ec9d07a8b98902",
@@ -23,5 +23,5 @@
  },
  "pages": 47,
  "files": 262,
- "bytes": 26534592
+ "bytes": 26534487
 }
