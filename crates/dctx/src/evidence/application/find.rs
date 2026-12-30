@@ -39,6 +39,7 @@ impl FunctionMatch {
 
 /// Single-use accumulator. The sole retained candidate is reauthorized at release.
 pub struct FunctionScan<'a> {
+    needle: String,
     cache: Option<&'a mut cache::Cache>,
     name: &'a str,
     remaining: u64,
@@ -68,6 +69,12 @@ impl FunctionScan<'_> {
         self.remaining.min(self.per_file)
     }
 
+    /// Maximum entries a host can still list, before allocation.
+    #[must_use]
+    pub fn entries_left(&self) -> u64 {
+        self.entries
+    }
+
     /// Submit one complete, approved Rust file. Never use a truncated prefix.
     /// # Errors
     /// Rejects invalid paths, ambiguity, exhausted limits and inconclusive syntax.
@@ -85,9 +92,10 @@ impl FunctionScan<'_> {
             return Err(Reason::Unavailable);
         }
         let text = std::str::from_utf8(&bytes).map_err(|_| Reason::Incomplete)?;
-        if !text
-            .match_indices("pub fn ")
-            .any(|(i, _)| (i == 0 || bytes[i - 1] == b'\n') && plain(&text[i..], self.name))
+        if !text.contains(&self.needle)
+            || !text
+                .match_indices("pub fn ")
+                .any(|(i, _)| (i == 0 || bytes[i - 1] == b'\n') && plain(&text[i..], self.name))
         {
             return Ok(());
         }
@@ -252,6 +260,7 @@ fn search(
         return Err(Reason::Limit);
     }
     let mut scan = FunctionScan {
+        needle: format!("pub fn {name}"),
         cache,
         name,
         remaining: READ_LIMIT

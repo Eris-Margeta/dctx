@@ -52,7 +52,7 @@ pub(super) fn open_root(path: &Path) -> Result<File, CoreError> {
 /// Opens a regular file under `parent`. The entry's type is checked without opening it first, so a device node,
 /// FIFO or socket is refused before `open` can reach a driver. After opening, one handle stat checks
 /// both type and size, including when the name was swapped after the first check.
-fn open_content(parent: &File, name: &str, max_bytes: u64) -> Result<File, CoreError> {
+fn open_content(parent: &File, name: &str, max_bytes: u64) -> Result<(File, u64), CoreError> {
     let listed = statat(parent, name, AtFlags::SYMLINK_NOFOLLOW).map_err(error)?;
     if FileType::from_raw_mode(listed.st_mode) != FileType::RegularFile {
         return Err(CoreError::PolicyDenied);
@@ -67,7 +67,7 @@ fn open_content(parent: &File, name: &str, max_bytes: u64) -> Result<File, CoreE
     if metadata.len() > max_bytes {
         return Err(file_bytes_limit(max_bytes));
     }
-    Ok(file)
+    Ok((file, metadata.len()))
 }
 
 fn file_bytes_limit(limit: u64) -> CoreError {
@@ -85,8 +85,46 @@ impl FsSource {
     pub fn directory_reader(
         &self,
         path: &RelativePath,
+        entries: &mut Vec<SourceEntry>,
+        remaining: u64,
     ) -> Result<impl Fn(&ReadGrant, u64) -> Result<Vec<u8>, CoreError> + use<>, CoreError> {
         let directory = self.directory(path)?;
+        // The directory-entry type is only a traversal hint. Every actual
+        // read still goes through statat, NOFOLLOW and a handle check.
+        let cap = crate::domain::entries_ceiling()
+            .map_err(|_| CoreError::InvalidRequest {
+                reason: "invalid DCTX_MAX_ENTRIES ceiling",
+            })?
+            .min(remaining);
+        entries.clear();
+        let mut reader = Dir::read_from(&directory).map_err(error)?;
+        while let Some(entry) = reader.read() {
+            let entry = entry.map_err(error)?;
+            let raw = entry.file_name().to_bytes();
+            if matches!(raw, b"." | b"..") {
+                continue;
+            }
+            if entries.len() as u64 >= cap {
+                return Err(CoreError::ResourceLimit {
+                    resource: Resource::Entries,
+                    limit: cap,
+                });
+            }
+            let name = std::str::from_utf8(raw).map_err(|_| CoreError::SourceUnavailable)?;
+            let kind = match entry.file_type() {
+                FileType::Unknown => FileType::from_raw_mode(
+                    statat(&directory, name, AtFlags::SYMLINK_NOFOLLOW)
+                        .map_err(error)?
+                        .st_mode,
+                ),
+                known => known,
+            };
+            entries.push(if kind == FileType::Directory {
+                SourceEntry::directory(name)
+            } else {
+                SourceEntry::file(name)
+            });
+        }
         let prefix = path.as_str().to_owned();
         Ok(move |grant: &ReadGrant, cap| {
             let (parent, name) = grant
@@ -300,8 +338,10 @@ impl Source for FsSource {
 }
 
 fn read_content(parent: &File, name: &str, max_bytes: u64) -> Result<Vec<u8>, CoreError> {
-    let file = open_content(parent, name, max_bytes)?;
-    let mut bytes = Vec::new();
+    let (file, length) = open_content(parent, name, max_bytes)?;
+    // Reserve room for the EOF probe. Avoid repeated growing reads on regular
+    // files while bounding speculative allocation even for very sparse files.
+    let mut bytes = Vec::with_capacity(length.min(1 << 20) as usize + 1);
     file.take(max_bytes.saturating_add(1))
         .read_to_end(&mut bytes)
         .map_err(map_io)?;
@@ -346,6 +386,27 @@ mod tests {
             true,
         )
         .unwrap()
+    }
+
+    #[test]
+    fn directory_batch_checks_quota_parent_and_live_type() {
+        let root = tempfile::tempdir().unwrap();
+        fs::create_dir(root.path().join("src")).unwrap();
+        let path = root.path().join("src/a.rs");
+        fs::write(&path, b"example").unwrap();
+        let source = FsSource::open(root.path()).unwrap();
+        let dir = RelativePath::parse("src").unwrap();
+        let mut entries = Vec::new();
+        assert!(source.directory_reader(&dir, &mut entries, 0).is_err());
+        let read = source.directory_reader(&dir, &mut entries, 1).unwrap();
+        assert_eq!(entries.len(), 1);
+        assert_eq!(read(&grant("src/a.rs"), 7).unwrap(), b"example");
+        assert!(read(&grant("src/a.rs"), 6).is_err());
+        assert!(read(&grant("other/a.rs"), 7).is_err());
+        fs::remove_file(&path).unwrap();
+        fs::write(root.path().join("other"), b"bad").unwrap();
+        symlink("../other", path).unwrap();
+        assert!(read(&grant("src/a.rs"), 7).is_err());
     }
 
     #[test]
@@ -424,6 +485,7 @@ mod tests {
         let mut bytes = Vec::new();
         open_content(&parent, "a.rs", 64)
             .unwrap()
+            .0
             .read_to_end(&mut bytes)
             .unwrap();
         assert_eq!(bytes, b"inside");

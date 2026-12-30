@@ -119,20 +119,34 @@ impl dctx::evidence::FunctionSource for EvidenceDirectory {
         use dctx_core::{datatypes::NodeType, filter, ItemContext};
         let source = self.checked()?;
         let root = RelativePath::parse(root).map_err(|_| Reason::Invalid)?;
-        let mut stack = vec![(root, 0, None)];
+        if root.as_str().split('/').any(filter::is_secret_shaped_name) {
+            return Err(Reason::Unavailable);
+        }
+        // A separate local policy cannot re-include an ancestor forbidden by
+        // another file. In that case run the independent ancestor checks.
+        let independent = local(source, ".dctxignore")?.is_some();
+        let initial = std::rc::Rc::new(policy(source, &format!("{}/_", root.as_str()))?.policy());
+        let mut stack = vec![(root, 0, initial)];
+        let mut entries = Vec::new();
         while let Some((dir, depth, inherited)) = stack.pop() {
             scan.visit(depth)?;
-            let entries = source.entries(&dir).map_err(|_| Reason::Unavailable)?;
+            let read = source
+                .directory_reader(&dir, &mut entries, scan.entries_left())
+                .map_err(|error| {
+                    if matches!(error, DctxError::ResourceLimit { .. }) {
+                        Reason::Limit
+                    } else {
+                        Reason::Unavailable
+                    }
+                })?;
             // Share only inside this traversal. Reload when a nested rule file
             // occurs. A selected hit is independently reauthorized on release.
-            let rules = match inherited {
-                Some(parent) if !entries.iter().any(|e| e.name == ".gitignore") => parent,
-                _ => std::rc::Rc::new(policy(source, &format!("{}/_", dir.as_str()))?.policy()),
+            let rules = if depth > 0 && entries.iter().any(|e| e.name == ".gitignore") {
+                std::rc::Rc::new(policy(source, &format!("{}/_", dir.as_str()))?.policy())
+            } else {
+                inherited
             };
-            let read = source
-                .directory_reader(&dir)
-                .map_err(|_| Reason::Unavailable)?;
-            for item in entries {
+            for item in entries.drain(..) {
                 scan.visit(depth)?;
                 let directory = item.kind == NodeType::Directory;
                 if !directory && !item.name.ends_with(".rs") {
@@ -154,7 +168,10 @@ impl dctx::evidence::FunctionSource for EvidenceDirectory {
                     continue;
                 }
                 if directory {
-                    stack.push((path, depth + 1, Some(std::rc::Rc::clone(&rules))));
+                    if independent {
+                        policy(source, &format!("{}/_", path.as_str()))?;
+                    }
+                    stack.push((path, depth + 1, std::rc::Rc::clone(&rules)));
                 } else {
                     let grant =
                         ReadGrant::authorize(&path, decision, true).ok_or(Reason::Unavailable)?;

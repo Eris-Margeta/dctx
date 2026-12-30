@@ -46,11 +46,12 @@ def describe(binary):
                 version=subprocess.check_output([binary, "--version"], text=True).splitlines()[0])
 
 
-def search(rg, name, root, env):
+def search(rg, name, root, env, single=False):
     pattern = f"^pub fn {name}[(<]"
     def call(args):
         return subprocess.check_output(args, cwd=root, env=env, timeout=10)
-    path = call([rg, "--no-config", "--no-ignore", "--color=never", "-l", "-g", "*.rs", pattern, "src"])
+    flags = ["-j1"] if single else []
+    path = call([rg, *flags, "--no-config", "--no-ignore", "--color=never", "-l", "-g", "*.rs", pattern, "src"])
     file, = path.decode().splitlines()
     return path + call(["/usr/bin/sed", "-n", f"/{pattern}/,/^}}$/p", file])
 
@@ -66,8 +67,8 @@ def measure(arm, root, name, gold, tools, warm):
         try:
             for i in range(warm + 1):
                 started = time.perf_counter_ns()
-                if arm == "rg":
-                    got = search(tools["rg"], name, root, env)
+                if arm in ("rg", "rg1"):
+                    got = search(tools["rg"], name, root, env, single=arm == "rg1")
                 elif arm == "cli":
                     got = subprocess.check_output(command, cwd=root, env=env, timeout=10)
                 else:
@@ -122,6 +123,7 @@ def main():
         parser.add_argument("--"+key, required=True, type=Path)
     parser.add_argument("--stream", action="store_true")
     parser.add_argument("--signature", action="store_true")
+    parser.add_argument("--single", action="store_true", help="also measure ripgrep with one thread")
     parser.add_argument("--blocks", type=int, default=5, choices=range(1, 21))
     parser.add_argument("--warm", type=int, default=5, choices=range(1, 11))
     args = parser.parse_args()
@@ -149,6 +151,8 @@ def main():
             arms = ["rg", "cli"] + (["stream"] if args.stream else [])
             if args.signature:
                 arms.append("signature")
+            if args.single:
+                arms.append("rg1")
             rng.shuffle(arms)
             for arm in arms:
                 # Only for the frozen fixtures. Their signatures contain no brace.
