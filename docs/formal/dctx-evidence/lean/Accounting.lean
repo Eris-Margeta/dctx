@@ -1,7 +1,7 @@
 /-
 SPDX-License-Identifier: Apache-2.0
 SPDX-FileCopyrightText: 2026 Eris Margeta Kurdali
-MODELS: crates/dctx/src/evidence/domain/accounting.rs:UsageCounters.normalize at ad19ed81c0e7ea5f205c20f4690c51544c63c7c4
+MODELS: crates/dctx/src/evidence/domain/accounting.rs:UsageCounters.normalize at 8f4852a58e0fe1a0c1ca67374252a30ff03548e7
 -/
 /-! Pricing rules from crates/dctx/src/evidence/domain/accounting.rs:
     UsageCounters.normalize and ReceiptLedger.record.

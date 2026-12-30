@@ -1,6 +1,6 @@
 ------------------------ MODULE EvidenceLifecycle ------------------------
 EXTENDS Naturals, FiniteSets
-\* MODELS: crates/dctx/src/evidence/domain/delivery.rs:ReceiverLedger.can_reference at 72e478c5f68b0f3a3bf22313f79d3303bbd1e182
+\* MODELS: crates/dctx/src/evidence/domain/delivery.rs:ReceiverLedger.can_reference at 8f4852a58e0fe1a0c1ca67374252a30ff03548e7
 
 CONSTANT Mutation
 Roots == {"a", "b"}

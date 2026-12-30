@@ -7,6 +7,13 @@ checks [expected.tsv](expected.tsv) against the source revisions in the model
 headers. Each positive model has a deliberately broken control. A missing
 tool, unexpected result, stale model header or failed Rust replay fails the run.
 
+The [development dependency manifest](../../../tools/testing-dependencies.json)
+pins `holy-trinity` 0.1.2 (MIT) from the upstream project. The runner checks
+the Git revision and package metadata and exports only files from that revision.
+The installed dctx binary has no dependency on the verification toolchain.
+Update the manifest, rerun preparation in a clean checkout and review each
+control before adopting a new tool revision.
+
 | Tool | Question | Scope |
 |---|---|---|
 | [TLA+ and TLC](EvidenceLifecycle.tla) | Can event order, revocation or a crash invalidate an accepted promise? | Two roots, bounded generations, one reader, one writer and its competitor. Thirteen counterexamples. |

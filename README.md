@@ -61,7 +61,9 @@ to check questions like this. **TLA+** explores event orderings, **Lean 4**
 proves rules for reuse and accounting, and **Bend 2** predicts outcomes that
 Rust tests replay. Each check has a deliberately broken case that must fail.
 See the [models and local commands](docs/formal/dctx-evidence/README.md)
-to run `just trinity`.
+to run `just trinity`. The [testing dependencies](tools/testing-dependencies.json)
+pin the upstream CLI, Bend interpreter and TLC. Only dctx-specific models,
+failure cases and integration code live here.
 
 ## Project status
 

@@ -311,12 +311,12 @@ test-linux:
     docker run --rm -v "$PWD":/app -w /app rust:latest cargo test --all
 
 # Website: build, then check (isolated rebuild, capture drift, links, budgets). Needs tools/website/.venv.
-site: test-win-latency
+site:
     tools/website/.venv/bin/python tools/website/build.py
     DCTX_BIN=target/release/dctx-cli tools/website/.venv/bin/python tools/website/check.py
 
 # Re-record the CLI outputs the website shows (after a CLI change), then rebuild.
-site-capture: test-win-latency
+site-capture:
     DCTX_BIN=target/release/dctx-cli python3 tools/website/capture.py
     DCTX_BIN=target/release/dctx-cli python3 tools/website/capture.py --llms
     tools/website/.venv/bin/python tools/website/build.py

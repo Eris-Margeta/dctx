@@ -1,0 +1,19 @@
+{
+  "holy-trinity": {
+    "role": "verification CLI",
+    "repository": "https://github.com/Eris-Margeta/holy-trinity-testing.git",
+    "version": "0.1.2",
+    "revision": "1cbb903e994a0270ff1692e81ae54a35c1005b30",
+    "license": "MIT"
+  },
+  "bend2": {
+    "role": "prediction interpreter",
+    "repository": "https://github.com/HigherOrderCO/Bend.git",
+    "revision": "624dd9f4607cd29b0871a9b96d413bfb11e92f52"
+  },
+  "tlc": {
+    "role": "TLA+ model checker",
+    "url": "https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar",
+    "sha256": "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88"
+  }
+}

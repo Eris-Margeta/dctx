@@ -9,9 +9,14 @@ suite=docs/formal/dctx-evidence
 htt="$repo/target/holy-trinity-testing"
 bend="$repo/target/bend-tools/Bend-v2.0.40"
 export TLA2TOOLS_JAR="$repo/target/dctx-tla2tools.jar"
-readonly harness_rev=1cbb903e994a0270ff1692e81ae54a35c1005b30
-readonly bend_rev=624dd9f4607cd29b0871a9b96d413bfb11e92f52
-readonly jar_hash=936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88
+manifest="$repo/tools/testing-dependencies.json"
+dependency() {
+    python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))[sys.argv[2]][sys.argv[3]])' "$manifest" "$1" "$2"
+}
+harness_rev=$(dependency holy-trinity revision)
+bend_rev=$(dependency bend2 revision)
+jar_hash=$(dependency tlc sha256)
+[[ "$harness_rev" =~ ^[0-9a-f]{40}$ && "$bend_rev" =~ ^[0-9a-f]{40}$ && "$jar_hash" =~ ^[0-9a-f]{64}$ ]]
 prepare=false
 case "${1:-}" in
     --prepare) prepare=true ;;
@@ -23,6 +28,7 @@ work=$(mktemp -d "$repo/target/holy-trinity.XXXXXXXX")
 trap 'rm -rf "$work"' EXIT
 prepare_source() {
     local dir=$1 url=$2 revision=$3 path=$4
+    [[ "$url" =~ ^https://github.com/[A-Za-z0-9.-]+/[A-Za-z0-9.-]+\.git$ ]]
     if "$prepare" && [[ ! -e "$dir" ]]; then
         mkdir -p "$(dirname "$dir")"
         git init -q "$dir"
@@ -39,10 +45,17 @@ prepare_source() {
     mkdir -p "$work/$path"
     GIT_NO_LAZY_FETCH=1 git -C "$dir" archive "$revision:$path" | tar -x -C "$work/$path"
 }
-prepare_source "$htt" https://github.com/Eris-Margeta/holy-trinity-testing.git "$harness_rev" packages/cli/src
-prepare_source "$bend" https://github.com/HigherOrderCO/Bend.git "$bend_rev" bend2
+prepare_source "$htt" "$(dependency holy-trinity repository)" "$harness_rev" packages/cli/src
+GIT_NO_LAZY_FETCH=1 git -C "$htt" show "$harness_rev:packages/cli/package.json" |
+    python3 -c 'import json,sys
+expected = json.load(open(sys.argv[1]))["holy-trinity"]
+actual = json.load(sys.stdin)
+if actual["name"] != "holy-trinity" or any(actual[k] != expected[k] for k in ("version", "license")):
+    sys.exit("Holy Trinity package does not match the declared dependency")
+print("Verified holy-trinity", actual["version"], expected["revision"])' "$manifest"
+prepare_source "$bend" "$(dependency bend2 repository)" "$bend_rev" bend2
 if "$prepare" && [[ ! -e "$TLA2TOOLS_JAR" ]]; then
-    curl -fsSL --retry 2 -o "$work/tlc.jar" https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar
+    curl --proto '=https' --proto-redir '=https' -fsSL --retry 2 -o "$work/tlc.jar" "$(dependency tlc url)"
     echo "$jar_hash  $work/tlc.jar" | shasum -a 256 -c -
     mv "$work/tlc.jar" "$TLA2TOOLS_JAR"
 fi
