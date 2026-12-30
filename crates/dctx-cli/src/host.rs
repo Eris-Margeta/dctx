@@ -41,6 +41,16 @@ pub use policy::*;
 
 pub(crate) use cache::with_ledger;
 
+/// Resolve one explicit local path to the same numeric namespace as map and evidence.
+/// The caller still has to check registration in the active ledger.
+pub(crate) fn registered_place_candidate(path: &Path) -> Option<u64> {
+    let canonical = path.canonicalize().ok()?;
+    if !canonical.is_dir() {
+        return None;
+    }
+    place_root_id(&canonical).ok()
+}
+
 pub(crate) use rules::project_rules;
 
 use cache::{place_root_id, MAP_AUTO_CLEAN};

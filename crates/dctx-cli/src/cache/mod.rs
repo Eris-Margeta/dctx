@@ -158,13 +158,27 @@ fn execute(args: &[String], env: CacheEnv<'_>) -> Result<String, String> {
 }
 
 fn persisted(command: Command, root: &Path) -> Result<String, Failure> {
+    // Resolve only the requested project, outside the coordinator lock. Numeric
+    // tokens retain their original meaning even when a sibling directory exists.
+    let mut roots = RootTable::default();
+    if let Command::Purge {
+        scope: Scope::Root(token),
+        ..
+    } = &command
+    {
+        if token.parse::<u64>().is_err() {
+            if let Some(raw) = host::registered_place_candidate(Path::new(token)) {
+                roots.paths.insert(token.clone(), RootId::new(raw));
+            }
+        }
+    }
     let commit = matches!(
         command,
         Command::Gc { dry_run: false, .. } | Command::Purge { dry_run: false, .. }
     );
     let mut refused = None;
     let report = host::with_ledger(root, |life| {
-        let roots = RootTable::default();
+        roots.paths.retain(|_, id| life.last_use(*id).is_some());
         let now = host::unix_millis();
         let clock = ClockSample {
             wall: dctx::Timestamp(now),

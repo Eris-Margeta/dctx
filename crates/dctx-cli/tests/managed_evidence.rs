@@ -5,7 +5,7 @@
 mod common;
 
 use dctx_adapter_cache::adapters::FsLedgerStore;
-use dctx_adapter_cache::{CacheError, ClockSample, DAY_MS, Lifecycle, Quota};
+use dctx_adapter_cache::{CacheError, ClockSample, Lifecycle, Quota, DAY_MS};
 use dctx_core::ids::Timestamp;
 use std::fs::{self, File, FileTimes};
 use std::path::{Path, PathBuf};
@@ -185,6 +185,32 @@ fn shared_ledger_keeps_map_and_evidence_independent_until_scoped_purge() {
 }
 
 #[test]
+fn purge_by_project_path_matches_the_registered_namespace_only() {
+    let fixture = Fixture::new();
+    evidence_read(&fixture.evidence(&fixture.alpha, "lib.rs", "a"), false);
+    let purge = |place: &Path, flag: &str| {
+        fixture
+            .command(&fixture.alpha)
+            .args(["cache", "purge", "--root"])
+            .arg(place)
+            .args(["--json", flag])
+            .output()
+            .expect("project path purge")
+    };
+    assert_eq!(purge(&fixture.bravo, "--dry-run").status.code(), Some(1));
+    evidence_read(&fixture.evidence(&fixture.bravo, "lib.rs", "a"), false);
+    let dry = frame(&purge(Path::new("."), "--dry-run"), 0);
+    assert!(dry["dropped"].as_u64().unwrap() > 0);
+    evidence_read(&fixture.evidence(&fixture.alpha, "lib.rs", "a"), true);
+    assert_eq!(
+        frame(&purge(&fixture.alpha, "--yes"), 0)["dropped"],
+        dry["dropped"]
+    );
+    evidence_read(&fixture.evidence(&fixture.alpha, "lib.rs", "a"), false);
+    evidence_read(&fixture.evidence(&fixture.bravo, "lib.rs", "a"), true);
+}
+
+#[test]
 fn unpublished_objects_are_invisible_and_replacing_a_slot_keeps_other_facts() {
     let fixture = Fixture::new();
     write(&fixture.alpha, "other.rs", "pub fn b() {}\n");
@@ -253,12 +279,10 @@ fn refused_manifest_publication_keeps_the_previous_generation_readable() {
     write(&fixture.alpha, "lib.rs", "pub fn a() { }\n");
     let refused = fixture.evidence(&fixture.alpha, "lib.rs", "a");
     assert_eq!(frame(&refused, 1)["reason"], "unavailable");
-    assert!(
-        cache
-            .join("objects")
-            .join((newest + 1).to_string())
-            .is_file()
-    );
+    assert!(cache
+        .join("objects")
+        .join((newest + 1).to_string())
+        .is_file());
     assert_eq!(
         fs::read(&ledger).expect("unmodified ledger after refusal"),
         previous
@@ -327,10 +351,8 @@ fn configured_shorter_ttl_expires_facts_before_maintenance() {
     assert_eq!(frame(&config, 0)["ttl_days"], 1);
     evidence_read(&fixture.evidence(&fixture.alpha, "lib.rs", "a"), false);
     evidence_read(&fixture.evidence(&fixture.alpha, "lib.rs", "a"), true);
-    assert!(
-        dctx_cli::host::load_ledger(&fixture.scoped_cache())
-            .expect("ledger")
-            .last_auto_clean()
-            .is_none()
-    );
+    assert!(dctx_cli::host::load_ledger(&fixture.scoped_cache())
+        .expect("ledger")
+        .last_auto_clean()
+        .is_none());
 }
