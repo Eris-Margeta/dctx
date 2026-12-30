@@ -9,7 +9,7 @@ mod domain;
 mod ports;
 
 pub use adapters::managed::ManagedFacts;
-pub use application::{EvidenceSession, Reply, Statistics, Stream};
+pub use application::{Channel, EvidenceSession, Reply, Statistics, Stream};
 pub use domain::accounting;
 pub use domain::delivery;
 pub use domain::{

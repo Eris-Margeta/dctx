@@ -4,6 +4,7 @@
 mod input;
 mod packet;
 mod proof;
+mod transfer;
 mod wire;
 
 use super::{EvidenceSource, FRAME_LIMIT, Mode, PacketRequest, Reason, domain::READ_LIMIT};
@@ -11,7 +12,14 @@ use input::{Capture, Facts, Work};
 use packet::Packet;
 use std::time::Instant;
 
+pub use transfer::Channel;
 pub use wire::{Reply, Stream};
+
+struct Prepared {
+    capture: Capture,
+    work: Work,
+    host: crate::OperationLimits,
+}
 
 /// Per-operation metrics kept outside the stable evidence bytes.
 #[derive(Clone, Copy, Default, Debug, Eq, PartialEq)]
@@ -73,6 +81,17 @@ impl<S: EvidenceSource> EvidenceSession<S> {
     /// # Errors
     /// Never returns partial evidence. Refuses stale, denied, unsupported and oversized inputs.
     pub fn packet(&mut self, req: &PacketRequest) -> Result<Vec<u8>, Reason> {
+        let mut prepared = self.capture(req)?;
+        let bytes =
+            Packet::assemble(req, &prepared.capture, &self.source, &mut prepared.work)?.encode()?;
+        self.check_size(req, prepared.host, &bytes, &bytes)?;
+        self.validate_release(req, &prepared.capture, &mut prepared.work)?;
+        self.stats.wire_bytes = bytes.len() as u64;
+        self.stats.expanded_bytes = self.stats.wire_bytes;
+        Ok(bytes)
+    }
+
+    fn capture(&mut self, req: &PacketRequest) -> Result<Prepared, Reason> {
         self.stats = Statistics::default();
         req.validate()?;
         let epoch = self.source.epoch()?;
@@ -113,31 +132,54 @@ impl<S: EvidenceSource> EvidenceSession<S> {
             &mut self.facts,
             &mut self.stats,
         )?;
-        let packet = Packet::assemble(req, &capture, &self.source, &mut work)?;
-        let bytes = packet.encode()?;
+        Ok(Prepared {
+            capture,
+            work,
+            host,
+        })
+    }
+
+    fn check_size(
+        &self,
+        req: &PacketRequest,
+        host: crate::OperationLimits,
+        bytes: &[u8],
+        expanded: &[u8],
+    ) -> Result<(), Reason> {
+        let limits = req.limits;
         let cap = limits
             .expanded_bytes
-            .min(limits.wire_bytes)
             .min(host.encoded_bytes.unwrap_or(u64::MAX))
             .min(FRAME_LIMIT as u64);
         let token_cap = limits
             .estimated_tokens
             .unwrap_or(u64::MAX)
             .min(host.estimated_tokens.unwrap_or(u64::MAX));
-        if bytes.len() as u64 > cap || (bytes.len() as u64 * 2).div_ceil(7) > token_cap {
-            return Err(Reason::Budget);
-        }
-        if let Some(max) = limits.exact_tokens
-            && self.source.tokens(&bytes).ok_or(Reason::Unsupported)? > max
+        if bytes.len() as u64 > limits.wire_bytes
+            || expanded.len() as u64 > cap
+            || (expanded.len() as u64 * 2).div_ceil(7) > token_cap
         {
             return Err(Reason::Budget);
         }
-        if req.source.mode == Mode::StrictLive {
-            capture.recheck(&mut self.source, &mut work, &mut self.stats)?;
+        if let Some(max) = limits.exact_tokens
+            && (self.source.tokens(expanded).ok_or(Reason::Unsupported)? > max
+                || (bytes != expanded
+                    && self.source.tokens(bytes).ok_or(Reason::Unsupported)? > max))
+        {
+            return Err(Reason::Budget);
         }
-        work.checkpoint(&self.source)?;
-        self.stats.wire_bytes = bytes.len() as u64;
-        self.stats.expanded_bytes = self.stats.wire_bytes;
-        Ok(bytes)
+        Ok(())
+    }
+
+    fn validate_release(
+        &mut self,
+        req: &PacketRequest,
+        capture: &Capture,
+        work: &mut Work,
+    ) -> Result<(), Reason> {
+        if req.source.mode == Mode::StrictLive {
+            capture.recheck(&mut self.source, work, &mut self.stats)?;
+        }
+        work.checkpoint(&self.source)
     }
 }

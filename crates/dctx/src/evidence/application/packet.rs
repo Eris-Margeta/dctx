@@ -44,6 +44,10 @@ pub(super) struct Packet<'a> {
     objective: &'static str,
     optimality: &'static str,
     evaluations: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    offer: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    receiver_epoch: Option<u64>,
 }
 
 impl<'a> Packet<'a> {
@@ -70,6 +74,8 @@ impl<'a> Packet<'a> {
             objective: "wire",
             optimality: "optimal",
             evaluations: 1,
+            offer: None,
+            receiver_epoch: None,
         };
         let mut selected: BTreeMap<String, usize> = BTreeMap::new();
         let mut remaining = req.limits.expanded_bytes as usize;
@@ -112,6 +118,27 @@ impl<'a> Packet<'a> {
             packet.witnesses.push(proof.witness);
         }
         Ok(packet)
+    }
+
+    pub fn payloads(&self) -> impl Iterator<Item = &str> {
+        self.fragments.iter().map(|f| f.payload_id.as_str())
+    }
+
+    pub fn bind(&mut self, epoch: u64, offer: Option<super::super::delivery::OfferId>) {
+        self.receiver_epoch = Some(epoch);
+        self.offer = offer.map(|id| {
+            let (incarnation, sequence) = id.parts();
+            format!("{incarnation:016x}{sequence:016x}")
+        });
+    }
+
+    pub fn substitute(&mut self, references: &std::collections::BTreeSet<String>) {
+        for fragment in &mut self.fragments {
+            if references.contains(&fragment.payload_id) {
+                fragment.mode = "ref";
+                fragment.content = None;
+            }
+        }
     }
 
     pub fn encode(&self) -> Result<Vec<u8>, Reason> {

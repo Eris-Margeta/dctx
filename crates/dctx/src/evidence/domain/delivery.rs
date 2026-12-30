@@ -372,6 +372,26 @@ impl ReceiverLedger {
         })
     }
 
+    /// Validate the current grant and a short, exclusive use window before any read or transfer.
+    /// # Errors
+    /// Refuses revoked grants, clock regressions, expiry and excessively long windows.
+    pub fn check_grant(
+        &mut self,
+        grant: &ReceiverGrant,
+        now: u64,
+        until: u64,
+    ) -> Result<(), DeliveryError> {
+        self.observe_time(now)?;
+        self.receiver(grant)?;
+        if now >= until {
+            return Err(DeliveryError::Stale);
+        }
+        if !valid_window(now, until) {
+            return Err(DeliveryError::Invalid);
+        }
+        Ok(())
+    }
+
     /// Checks reference eligibility. Recheck under the release guard and at use.
     ///
     /// A successful check is instantaneous evidence for the requested interval.
