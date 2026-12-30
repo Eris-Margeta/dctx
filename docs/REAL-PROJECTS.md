@@ -15,20 +15,18 @@ and shows cold / warm. Cold is the first request with fresh tool state,
 including process startup. Warm repeats the identical request. The resident
 finder keeps its process and bounded syntax cache, while the CLI and shell
 methods start fresh processes per request. The OS page cache stayed enabled
-and was left in its normal state. Load cells show the one-minute load average
-before → after each suite. CPU counts are the logical CPUs reported to the
-harness. Load snapshots show system activity during each run.
+and was left in its normal state.
 
-| Environment | Logical CPUs | Load, 10 | Load, 30 | `rg` + sed | `rg1` + sed | dctx CLI | dctx full resident |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| mac-a · M3 | 8 | 4.26 → 4.30 | 4.30 → 4.25 | 441.49 / 416.63 | 393.95 / 351.01 | 331.09 / 289.43 | 323.94 / 128.42 |
-| mac-b · M1 | 8 | 1.96 → 2.07 | 2.06 → 2.17 | 1119.20 / 1172.18 | 747.73 / 704.59 | 361.20 / 289.72 | 360.92 / 138.61 |
-| mac-c · M1 | 8 | 1.22 → 1.12 | 1.19 → 1.45 | 1059.86 / 1196.70 | 704.31 / 706.76 | 378.18 / 302.40 | 384.21 / 145.18 |
-| linux-a · VM | 36 | 9.55 → 9.16 | 7.86 → 7.34 | 386.45 / 373.65 | 299.52 / 291.15 | 262.95 / 257.84 | 264.13 / 108.81 |
-| linux-b · VM | 16 | 5.59 → 5.38 | 5.70 → 5.98 | 308.21 / 299.73 | 230.32 / 225.93 | 192.54 / 186.15 | 185.75 / 70.51 |
-| linux-c · container | 22 | 17.60 → 19.58 | 20.84 → 22.40 | 414.47 / 418.38 | 331.13 / 325.04 | 296.51 / 293.36 | 289.38 / 130.94 |
-| linux-d · bare metal | 48 | 1.08 → 1.30 | 1.32 → 1.42 | 418.71 / 400.91 | 315.55 / 324.28 | 303.57 / 311.12 | 290.31 / 112.79 |
-| linux-e · older desktop | 4 | 0.04 → 0.18 | 0.15 → 0.34 | 441.29 / 410.23 | 365.61 / 359.50 | 340.93 / 325.96 | 327.46 / 134.51 |
+| Environment | Resident dctx | dctx CLI | `rg` + sed | `rg1` + sed |
+|---|---:|---:|---:|---:|
+| mac-a · M3 | 323.94 / 128.42 | 331.09 / 289.43 | 441.49 / 416.63 | 393.95 / 351.01 |
+| mac-b · M1 | 360.92 / 138.61 | 361.20 / 289.72 | 1119.20 / 1172.18 | 747.73 / 704.59 |
+| mac-c · M1 | 384.21 / 145.18 | 378.18 / 302.40 | 1059.86 / 1196.70 | 704.31 / 706.76 |
+| linux-a · VM | 264.13 / 108.81 | 262.95 / 257.84 | 386.45 / 373.65 | 299.52 / 291.15 |
+| linux-b · VM | 185.75 / 70.51 | 192.54 / 186.15 | 308.21 / 299.73 | 230.32 / 225.93 |
+| linux-c · container | 289.38 / 130.94 | 296.51 / 293.36 | 414.47 / 418.38 | 331.13 / 325.04 |
+| linux-d · bare metal | 290.31 / 112.79 | 303.57 / 311.12 | 418.71 / 400.91 | 315.55 / 324.28 |
+| linux-e · older desktop | 327.46 / 134.51 | 340.93 / 325.96 | 441.29 / 410.23 | 365.61 / 359.50 |
 
 The Mac environments are arm64 and the Linux environments are x86_64.
 `rg1` adds `-j1`. Both shell methods search the same Rust source scope and use
@@ -49,6 +47,23 @@ the request timer. Comparisons apply within each environment and to this
 small public Rust corpus. The brace-bearing headers and directory omission
 cases are covered by targeted regression tests.
 [Final validation data](research/finder-v1/rules.json)
+
+### Machine load during the two suites
+
+The table shows logical CPUs and the one-minute load average before and
+after each suite. Load includes background work. On virtual machines and
+containers, CPU counts describe the environment visible to the test process.
+
+| Environment | CPUs | 10 functions | 30 functions |
+|---|---:|---:|---:|
+| mac-a · M3 | 8 | 4.26 → 4.30 | 4.30 → 4.25 |
+| mac-b · M1 | 8 | 1.96 → 2.07 | 2.06 → 2.17 |
+| mac-c · M1 | 8 | 1.22 → 1.12 | 1.19 → 1.45 |
+| linux-a · VM | 36 | 9.55 → 9.16 | 7.86 → 7.34 |
+| linux-b · VM | 16 | 5.59 → 5.38 | 5.70 → 5.98 |
+| linux-c · container | 22 | 17.60 → 19.58 | 20.84 → 22.40 |
+| linux-d · bare metal | 48 | 1.08 → 1.30 | 1.32 → 1.42 |
+| linux-e · older desktop | 4 | 0.04 → 0.18 | 0.15 → 0.34 |
 
 ### Finder stages and replay
 
@@ -111,13 +126,14 @@ the 30 additional questions per route. A resident Qwen3-0.6B Q8_0 ran locally
 on Apple Silicon using llama.cpp build 11960 (`8642541b2`), greedy decoding,
 thinking off and fresh context for each call. Grammar constraints restricted
 the tool request and answer format. Success required the exact relative path
-and named parameter count. All attempts counted toward cost. The USD columns
+and named parameter count. All attempts counted toward cost. In / out counts input and generated
+tokens. The USD columns
 apply a fixed reference rate of $0.05 per million input tokens and $0.15 per
 million generated tokens. No paid calls occurred. These estimates exclude
 local electricity and equipment costs.
 [Frozen trial plan and Boardwalk rate source](../tools/bench/agent-plan.md)
 
-| Route | Accepted | Input / generated tokens | Total s | Median / p95 ms | Reference USD per attempt | Reference USD per accepted answer |
+| Route | Accepted | In / out | Total s | p50 / p95 ms | USD / try | USD / success |
 |---|---:|---:|---:|---:|---:|---:|
 | `rg` + sed, full | 72/90 | 19,446 / 1,518 | 25.16 | 258.5 / 381.0 | 0.00001333 | 0.00001667 |
 | dctx full resident | 72/90 | 19,446 / 1,518 | 25.19 | 262.6 / 394.0 | 0.00001333 | 0.00001667 |
