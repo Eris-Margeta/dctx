@@ -31,8 +31,9 @@ STATIC = {".gitignore", "assets/tejl-logo-off-black.svg"}  # committed inputs in
 
 
 def refresh_dates(root: Path) -> int:
+    from common import BENCHMARK_INPUTS
     from routes import DOCS, POLICIES
-    files = sorted({f for _, f, *_ in DOCS} | {f for _, f, *_ in POLICIES} | {"CHANGELOG.md", "README.md"})
+    files = sorted({f for _, f, *_ in DOCS} | {f for _, f, *_ in POLICIES} | {"CHANGELOG.md", "README.md", *BENCHMARK_INPUTS})
     out = {}
     for f in files:
         iso = subprocess.run(["git", "-C", str(root), "log", "-1", "--format=%cI", "--", f], check=True,

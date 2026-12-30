@@ -38,11 +38,13 @@ from urllib.parse import unquote, urljoin, urlsplit
 ROOT = Path(__file__).resolve().parents[2]
 HERE = ROOT / "tools/website"
 sys.path.insert(0, str(HERE))
-from common import COPYRIGHT_HOLDER, LICENSING_CONTACT, SUPPORTED_PLATFORMS
+from common import (
+    APP_ID, AUTHOR_PROFILE, COPYRIGHT_HOLDER, LICENSE_URL, LICENSING_CONTACT, ORG_ID, ORIGIN,
+    PERSON_ID, PRODUCT_NAME, PUBLISHER, REPO, SITE_ID, SOURCE_ID, SUPPORTED_PLATFORMS,
+)
 from llms import LLMS_LIMIT
 from glyphs import FORBIDDEN, plain as plain_glyphs
 
-ORIGIN = "https://www.dctx.internet.technology"
 HOST = urlsplit(ORIGIN).hostname
 STATIC = {".gitignore", "assets/tejl-logo-off-black.svg"}
 ALLOWED_EXTERNAL = ("https://github.com/Eris-Margeta", "https://github.com/sponsors/Eris-Margeta", "https://tejl.com",
@@ -58,7 +60,6 @@ HTML_LIMIT = {"docs/spec/index.html": 450_000, "cli/index.html": 300_000, "docs/
 SALES = re.compile(r"(?i)free forever|(?<!not )enterprise|pricing|trusted by|world[- ]class|revolutionary|best[- ]in[- ]class")
 LEGACY_RULES = re.compile(r"(?i)\.legacyignore|\.dctxomitcontent|config/dctx/omitcontent")
 LEGACY_CALL = re.compile(r"dctx \.(?:\s+-[a-zA-Z]|[ \t]*$)", re.M)
-PUBLISHER = "TEJL - tvornica elektroničkih jedinica i logike"
 FORBIDDEN_PUBLISHER = re.compile(
     r"\b(?:j\s*\.\s*)?d\s*\.\s*o\s*\.\s*o\b"
     r"|\bTEJL\b[\s\S]{0,80}\bobrt\b|\bobrt\b[\s\S]{0,80}\bTEJL\b"
@@ -353,6 +354,7 @@ class Doc(HTMLParser):
         self.headings: list[int] = []
         self.titles: list[str] = []
         self.canonicals: list[str] = []
+        self.authors: list[str] = []
         self.json_ld: list[tuple[int, str]] = []
         self.inline_scripts: list[str] = []
         self.problems: list[str] = []
@@ -401,8 +403,13 @@ class Doc(HTMLParser):
                 self.viewport = True
         if tag == "link":
             self.links.append(a)
-            if "canonical" in (a.get("rel") or "").split():
+            rel = (a.get("rel") or "").split()
+            if "canonical" in rel:
                 self.canonicals.append(a.get("href") or "")
+            if "author" in rel:
+                self.authors.append(a.get("href") or "")
+            if {"canonical", "author"}.intersection(rel) and not self.in_head:
+                self.problems.append(f"{line}: canonical and author metadata must be in head")
         if re.fullmatch(r"h[1-6]", tag):
             level = int(tag[1])
             self.h1s += level == 1
@@ -458,31 +465,51 @@ REQUIRED = {
     "Organization": ("name", "url", "founder", "sameAs", "logo"),
     "Person": ("name", "url", "sameAs", "jobTitle", "worksFor"),
     "WebSite": ("url", "name", "publisher"),
-    "SoftwareApplication": ("name", "softwareVersion", "author", "publisher", "url", "license", "codeRepository", "releaseNotes"),
-    "BlogPosting": ("headline", "datePublished", "author", "publisher", "mainEntityOfPage"),
-    "WebPage": ("url", "name", "isPartOf"),
-    "TechArticle": ("headline", "about", "author", "publisher", "mainEntityOfPage"),
+    "SoftwareApplication": ("name", "softwareVersion", "author", "publisher", "url", "license", "releaseNotes"),
+    "BlogPosting": ("headline", "datePublished", "image", "author", "publisher", "mainEntityOfPage"),
+    "WebPage": ("url", "name", "isPartOf", "publisher"),
+    "TechArticle": ("headline", "about", "image", "author", "publisher", "mainEntityOfPage"),
     "Dataset": ("name", "description", "creator", "distribution", "measurementTechnique", "temporalCoverage"),
     "WebAPI": ("name", "documentation", "provider"),
-    "SoftwareSourceCode": ("name", "programmingLanguage", "codeSampleType"),
+    "SoftwareSourceCode": ("name", "programmingLanguage", "targetProduct"),
     "BreadcrumbList": ("itemListElement",),
 }
-BINDING = {
-    "Organization": {"name": "TEJL", "url": "https://tejl.com/", "sameAs": ["https://tejl.hr/"]},
-    "SoftwareApplication": {"operatingSystem": SUPPORTED_PLATFORMS},
-    "Person": {"name": COPYRIGHT_HOLDER, "url": "https://tejl.com/", "sameAs": ["https://github.com/Eris-Margeta"], "jobTitle": "Founder"},
+PERSON = {"@id": PERSON_ID}
+ORG = {"@id": ORG_ID}
+SITE = {"@id": SITE_ID}
+APP = {"@id": APP_ID}
+BINDINGS = {
+    "Organization": {"@id": ORG_ID, "alternateName": PUBLISHER, "url": "https://tejl.com/",
+                     "sameAs": ["https://tejl.hr/"], "founder": PERSON,
+                     "logo": ORIGIN + "/assets/tejl-logo-off-black.svg"},
+    "Person": {"@id": PERSON_ID, "name": COPYRIGHT_HOLDER, "url": AUTHOR_PROFILE, "sameAs": [AUTHOR_PROFILE],
+               "jobTitle": "Founder", "worksFor": ORG},
+    "WebSite": {"@id": SITE_ID, "url": ORIGIN + "/", "name": "dctx", "about": APP, "publisher": ORG,
+                "copyrightHolder": PERSON},
+    "SoftwareApplication": {"@id": APP_ID, "name": "dctx", "alternateName": PRODUCT_NAME, "url": ORIGIN + "/",
+                            "license": LICENSE_URL, "operatingSystem": SUPPORTED_PLATFORMS, "isAccessibleForFree": True,
+                            "author": PERSON, "creator": PERSON, "copyrightHolder": PERSON, "publisher": ORG,
+                            "hasPart": {"@id": SOURCE_ID}, "softwareHelp": {"@type": "WebPage", "url": ORIGIN + "/docs/"}},
+    "WebPage": {"isPartOf": SITE, "publisher": ORG, "copyrightHolder": PERSON},
+    "TechArticle": {"about": APP, "author": PERSON, "publisher": ORG, "isPartOf": SITE},
+    "BlogPosting": {"about": APP, "author": PERSON, "publisher": ORG, "isPartOf": SITE},
+    "Dataset": {"about": APP, "creator": ORG},
+    "WebAPI": {"provider": ORG},
+    "SoftwareSourceCode": {"targetProduct": APP},
 }
 
 
-def check_ld(label: str, data, version: str, errors: list[str]) -> None:
+def check_ld(label: str, data, version: str, errors: list[str], *, route=None, static_image: str | None = None) -> None:
     if FORBIDDEN_PUBLISHER.search(json.dumps(data, ensure_ascii=False)):
         errors.append(f"{label}: forbidden publisher wording in JSON-LD")
     graph = data.get("@graph") if isinstance(data, dict) else None
     if not isinstance(graph, list):
         errors.append(f"{label}: JSON-LD has no @graph")
         return
-    ids = {n.get("@id") for n in graph}
-    counts: dict[str, int] = {}
+    if data.get("@context") != "https://schema.org":
+        errors.append(f"{label}: JSON-LD context must be https://schema.org")
+    nodes = {}
+    by_kind: dict[str, list[dict]] = {}
 
     def refs(v):
         if isinstance(v, dict):
@@ -495,41 +522,113 @@ def check_ld(label: str, data, version: str, errors: list[str]) -> None:
             for x in v:
                 yield from refs(x)
     for node in graph:
+        if not isinstance(node, dict):
+            errors.append(f"{label}: JSON-LD graph entry must be an object")
+            continue
         kind = node.get("@type")
-        counts[kind] = counts.get(kind, 0) + 1
+        node_id = node.get("@id")
+        if not isinstance(kind, str) or not kind or not isinstance(node_id, str) or not node_id.startswith(ORIGIN + "/"):
+            errors.append(f"{label}: JSON-LD node requires a type and an @id under {ORIGIN}/")
+            continue
+        if node_id in nodes:
+            errors.append(f"{label}: duplicate JSON-LD @id {node_id}")
+        nodes[node_id] = node
+        by_kind.setdefault(kind, []).append(node)
         for f in REQUIRED.get(kind, ()):
-            if f not in node:
+            if node.get(f) is None:
                 errors.append(f"{label}: JSON-LD {kind} lacks {f}")
-        for k, want in BINDING.get(kind, {}).items():
-            if kind == "Organization" and k == "name" and node.get(k) in ("TEJL", PUBLISHER):
-                continue
+        for k, want in BINDINGS.get(kind, {}).items():
             if node.get(k) != want:
                 errors.append(f"{label}: JSON-LD {kind}.{k} is {node.get(k)!r}, binding value {want!r}")
-        if kind == "Person" and node.get("worksFor") != {"@id": ORIGIN + "/#organization"}:
-            errors.append(f"{label}: Person.worksFor must be the Organization")
-        if kind == "Organization" and node.get("founder") != {"@id": ORIGIN + "/#author"}:
-            errors.append(f"{label}: Organization.founder must be the Person")
-        if kind == "Organization" and "legalName" in node and node["legalName"] not in ("TEJL", PUBLISHER):
-            errors.append(f"{label}: Organization.legalName must be TEJL or the exact publisher entity")
+        if kind == "Organization":
+            for key in ("name", "legalName"):
+                if key in node and node[key] not in ("TEJL", PUBLISHER):
+                    errors.append(f"{label}: Organization.{key} must be TEJL or the exact publisher entity")
         if kind == "SoftwareApplication":
             if node.get("softwareVersion") != version:
                 errors.append(f"{label}: softwareVersion {node.get('softwareVersion')} != VERSION {version}")
-            if node.get("author") != {"@id": ORIGIN + "/#author"}:
-                errors.append(f"{label}: SoftwareApplication.author must be the Person")
-            if node.get("copyrightHolder") != {"@id": ORIGIN + "/#author"}:
-                errors.append(f"{label}: SoftwareApplication.copyrightHolder must be the Person")
-            if "downloadUrl" in node:
-                errors.append(f"{label}: SoftwareApplication has downloadUrl, but there are no binaries")
+            if node.get("releaseNotes") != ORIGIN + "/changelog/#v" + version.replace(".", "-"):
+                errors.append(f"{label}: SoftwareApplication.releaseNotes must identify the current release")
+            if "codeRepository" in node or "programmingLanguage" in node:
+                errors.append(f"{label}: put repository and language metadata on SoftwareSourceCode")
+        if kind == "SoftwareSourceCode" and node_id != SOURCE_ID and not node.get("codeSampleType"):
+            errors.append(f"{label}: JSON-LD source sample lacks codeSampleType")
+        if kind == "SoftwareSourceCode" and "codeRepository" in node and node["codeRepository"] != REPO:
+            errors.append(f"{label}: SoftwareSourceCode.codeRepository must be the project repository")
+        v = node.get("url")
+        if isinstance(v, str) and "dctx.internet.technology" in v and not v.startswith(ORIGIN + "/"):
+            errors.append(f"{label}: JSON-LD {kind}.url {v} is not on {ORIGIN}")
+    for node in nodes.values():
         for t in refs({k: v for k, v in node.items() if k != "@id"}):
-            if t not in ids:
+            if not isinstance(t, str) or t not in nodes:
                 errors.append(f"{label}: JSON-LD @id {t} does not resolve")
-        for k in ("@id", "url"):
-            v = node.get(k)
-            if isinstance(v, str) and "dctx.internet.technology" in v and not v.startswith(ORIGIN):
-                errors.append(f"{label}: JSON-LD {kind}.{k} {v} is not on {ORIGIN}")
     for kind in ("Organization", "Person", "SoftwareApplication", "WebSite"):
-        if counts.get(kind) != 1:
-            errors.append(f"{label}: {counts.get(kind, 0)} {kind} nodes, expected exactly 1")
+        count = len(by_kind.get(kind, []))
+        if count != 1:
+            errors.append(f"{label}: {count} {kind} nodes, expected exactly 1")
+    source = nodes.get(SOURCE_ID, {})
+    for k, want in {"@type": "SoftwareSourceCode", "url": REPO, "codeRepository": REPO, "programmingLanguage": "Rust",
+                    "license": LICENSE_URL, "creator": PERSON, "copyrightHolder": PERSON}.items():
+        if source.get(k) != want:
+            errors.append(f"{label}: project source metadata must bind {k} to {want!r}")
+    if route is not None:
+        check_page_ld(label, route, static_image, nodes, by_kind, errors)
+
+
+def check_page_ld(label: str, route, static_image: str | None, nodes: dict, by_kind: dict, errors: list[str]) -> None:
+    url = ORIGIN + route.path
+    page_id = url + "#webpage"
+    page = nodes.get(page_id, {})
+    expected = {"@type": "WebPage", "url": url, "name": plain_glyphs(route.title), "description": plain_glyphs(route.desc)}
+    if route.indexable:
+        expected["about"] = APP
+    if route.kind == "home":
+        expected["mainEntity"] = APP
+    else:
+        crumb_id = url + "#breadcrumb"
+        expected["breadcrumb"] = {"@id": crumb_id}
+        crumb = nodes.get(crumb_id, {})
+        items = crumb.get("itemListElement")
+        if (crumb.get("@type") != "BreadcrumbList" or not isinstance(items, list) or not items
+                or not isinstance(items[-1], dict) or items[-1].get("item") != url):
+            errors.append(f"{label}: JSON-LD breadcrumb must end at the canonical page")
+    if len(by_kind.get("WebPage", [])) != 1:
+        errors.append(f"{label}: JSON-LD requires one canonical WebPage")
+
+    article_type = None
+    if route.kind == "post":
+        article_type = "BlogPosting"
+    elif route.kind == "doc" or route.path == "/cli/":
+        article_type = "TechArticle"
+    if article_type:
+        article_id = url + "#article"
+        article = nodes.get(article_id, {})
+        if (article.get("@type") != article_type or article.get("url") != url
+                or article.get("mainEntityOfPage") != {"@id": page_id}):
+            errors.append(f"{label}: JSON-LD {article_type} must identify the canonical page")
+        if not static_image or article.get("image") != static_image:
+            errors.append(f"{label}: JSON-LD {article_type}.image must match the static social card")
+        expected["mainEntity"] = {"@id": article_id}
+
+    mentions = [{"@id": node["@id"]} for node in nodes.values() if node["@type"] in ("Dataset", "WebAPI")]
+    if mentions:
+        expected["mentions"] = mentions
+    for path, kind in (("/benchmarks/", "Dataset"), ("/playground/", "WebAPI")):
+        if route.path == path and not by_kind.get(kind):
+            errors.append(f"{label}: JSON-LD requires a {kind}")
+    if route.path == "/playground/":
+        api = nodes.get(url + "#api", {})
+        if api.get("@type") != "WebAPI" or api.get("url") != url or api.get("documentation") != ORIGIN + "/assets/openapi.json":
+            errors.append(f"{label}: JSON-LD WebAPI must identify the playground page and the static OpenAPI document")
+    if route.path in ("/examples/", "/templates/"):
+        samples = [{"@id": node["@id"]} for node in by_kind.get("SoftwareSourceCode", []) if node["@id"] != SOURCE_ID]
+        if not samples:
+            errors.append(f"{label}: JSON-LD requires the rendered source samples")
+        expected["hasPart"] = samples
+
+    for k, want in expected.items():
+        if page.get(k) != want:
+            errors.append(f"{label}: canonical WebPage.{k} must be {want!r}")
 
 
 def contrast(css: str, errors: list[str]) -> list[str]:
@@ -762,7 +861,7 @@ def check_site(site: Path, errors: list[str], report: dict) -> None:
     routes = build_routes(NEWS)
     forbidden_glyphs(site, errors)
     publisher_credits(site, errors)
-    kinds = {page_label(r.path): r.kind for r in routes}
+    route_by_label = {page_label(r.path): r for r in routes}
     docs: dict[Path, Doc] = {}
     for path in sorted(site.rglob("*.html")):
         d = Doc()
@@ -774,15 +873,19 @@ def check_site(site: Path, errors: list[str], report: dict) -> None:
     theme_hash = None
     for path, d in docs.items():
         label = path.relative_to(site).as_posix()
-        url = ORIGIN + "/" + label.removesuffix("index.html")
+        route = route_by_label.get(label)
+        route_kind = route.kind if route else None
+        url = ORIGIN + (route.path if route else "/" + label)
         if d.h1s != 1:
             errors.append(f"{label}: {d.h1s} h1 elements")
         if d.lang != "en" or not d.viewport:
             errors.append(f"{label}: missing lang or viewport")
         if not any(t.strip() for t in d.titles):
             errors.append(f"{label}: empty title")
-        if len(d.canonicals) != 1 or not d.canonicals[0].startswith(ORIGIN + "/"):
-            errors.append(f"{label}: canonical must be one link under {ORIGIN}/")
+        if d.canonicals != [url]:
+            errors.append(f"{label}: canonical must be exactly {url}")
+        if d.authors != [AUTHOR_PROFILE]:
+            errors.append(f"{label}: rel=author must identify the personal author profile")
         errors.extend(f"{label}:{p}" for p in d.problems)
         if len(d.inline_scripts) != 1:
             errors.append(f"{label}: {len(d.inline_scripts)} inline scripts; only the theme script is allowed")
@@ -791,20 +894,27 @@ def check_site(site: Path, errors: list[str], report: dict) -> None:
             theme_hash = theme_hash or h
             if h != theme_hash:
                 errors.append(f"{label}: inline script differs from the theme script")
-        if not d.json_ld:
-            errors.append(f"{label}: no JSON-LD")
-        for line, text in d.json_ld:
-            try:
-                check_ld(f"{label}:{line}", json.loads(text), version, errors)
-            except ValueError as error:
-                errors.append(f"{label}:{line}: invalid JSON-LD: {error}")
         metas = {(m.get("property") or m.get("name")): m.get("content") for m in d.meta}
         og_images = [m.get("content") for m in d.meta if m.get("property") == "og:image"]
+        static_image = next((img for img in og_images if img and img.split("?", 1)[0].endswith(".png")), None)
+        if len(d.json_ld) != 1:
+            errors.append(f"{label}: expected exactly one JSON-LD graph")
+        for line, text in d.json_ld:
+            try:
+                check_ld(f"{label}:{line}", json.loads(text), version, errors, route=route, static_image=static_image)
+            except ValueError as error:
+                errors.append(f"{label}:{line}: invalid JSON-LD: {error}")
+        if route:
+            robots = (metas.get("robots") or "").split(",")
+            directives = {directive.strip() for directive in robots}
+            index = "index" if route.indexable else "noindex"
+            if directives.intersection({"index", "noindex"}) != {index}:
+                errors.append(f"{label}: robots metadata must say {index}")
         check_social_head(label, d.meta, site, errors)
         for key in ("og:title", "og:description", "og:url", "og:image:alt", "twitter:card", "twitter:image", "twitter:image:alt", "description"):
             if not metas.get(key):
                 errors.append(f"{label}: no {key}")
-        if metas.get("og:url") != d.canonicals[0] if d.canonicals else True:
+        if metas.get("og:url") != url:
             errors.append(f"{label}: og:url differs from the canonical link")
         if (metas.get("twitter:image") or "").endswith(".gif"):
             errors.append(f"{label}: twitter:image must be static")
@@ -860,12 +970,12 @@ def check_site(site: Path, errors: list[str], report: dict) -> None:
         plain = re.sub(r"<[^>]+>", " ", text)
         if LEGACY_RULES.search(text):
             errors.append(f"{label}: mentions a legacy rule file")
-        handwritten = kinds.get(label) != "doc" and label != "cli/index.html"
+        handwritten = route_kind != "doc" and label != "cli/index.html"
         if handwritten and LEGACY_CALL.search(re.sub(r"<[^>]+>", "", text)):
             errors.append(f"{label}: a hand-written page shows a legacy `dctx .` command")
-        if kinds.get(label) not in ("doc", "changelog", "post"):
+        if route_kind not in ("doc", "changelog", "post"):
             removed_outside_list(label, html.unescape(re.sub(r"<[^>]+>", "", text)), errors)
-        if kinds.get(label) != "doc" and SALES.search(plain):
+        if route_kind != "doc" and SALES.search(plain):
             errors.append(f"{label}: sales wording: {SALES.search(plain).group(0)!r}")
     report["pages_checked"] = len(docs)
     nginx = (ROOT / "tools/playground/nginx.conf").read_text()
@@ -937,9 +1047,11 @@ def check_site(site: Path, errors: list[str], report: dict) -> None:
     report["twins"] = len(twins)
     indexable = {ORIGIN + r.path for r in routes if r.indexable}
     try:
-        locs = {e.text for e in ET.parse(site / "sitemap.xml").getroot().iter("{http://www.sitemaps.org/schemas/sitemap/0.9}loc")}
-        if locs != indexable:
-            errors.append(f"sitemap.xml differs from the indexable pages: {sorted(locs ^ indexable)[:4]}")
+        locs = [e.text or "" for e in ET.parse(site / "sitemap.xml").getroot().iter("{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
+        if len(locs) != len(set(locs)):
+            errors.append("sitemap.xml has duplicate URLs")
+        if set(locs) != indexable:
+            errors.append(f"sitemap.xml differs from the indexable pages: {sorted(set(locs) ^ indexable)[:4]}")
         for feed in ("news/feed.xml", "changelog/feed.xml"):
             if not ET.parse(site / feed).getroot().findall("{http://www.w3.org/2005/Atom}entry"):
                 errors.append(f"{feed}: no entries")

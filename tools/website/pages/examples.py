@@ -6,7 +6,7 @@ import json
 import re
 
 import highlight
-from common import BLOB, ORIGIN, VERSION, demo, e, fmt, read, rec, src
+from common import BLOB, ORIGIN, REPO, VERSION, demo, e, fmt, read, rec, src
 from components import command, pretty, term, transcript
 
 GROUPS = [("pack", "Pack"), ("map", "Map, text"), ("json", "Map, JSON"), ("graph", "Graph export"),
@@ -141,7 +141,7 @@ def templates() -> tuple[str, list]:
     parts = []
     for name, text in (("default.dctx_template", default_src), ("stamped.dctx_template", stamped_src)):
         node = {"@type": "SoftwareSourceCode", "@id": ORIGIN + "/templates/#" + name.split(".")[0] + "-h", "name": name,
-                "programmingLanguage": "DTS (dctx template)", "codeSampleType": "full", "codeRepository": BLOB.rstrip("/"),
+                "programmingLanguage": "DTS (dctx template)", "codeSampleType": "full", "codeRepository": REPO,
                 "url": f"{BLOB}{TEMPLATE_DIR}/{name}", "encodingFormat": "text/plain"}
         if len(text.encode()) <= 2048:
             node["text"] = text

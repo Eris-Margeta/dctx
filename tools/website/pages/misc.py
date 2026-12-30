@@ -92,7 +92,7 @@ def news_post(n: dict) -> tuple[str, list]:
     path = f"/news/{n['slug']}/"
     art = {"@type": "BlogPosting", "@id": ORIGIN + path + "#article", "headline": n["title"], "description": n["summary"],
            "datePublished": n["date"], "inLanguage": "en", "mainEntityOfPage": {"@id": ORIGIN + path + "#webpage"},
-           "author": {"@id": PERSON_ID}, "publisher": {"@id": ORG_ID}, "image": ORIGIN + f"/assets/og/news-{n['slug']}.dark.png"}
+           "author": {"@id": PERSON_ID}, "publisher": {"@id": ORG_ID}}
     body = f"""<div class="wrap"><article class="prose">{{{{crumbs}}}}<span class="eyebrow">{n['kind']}</span>
 <h1>{e(n['title'])}</h1><p class="lede">{e(n['summary'])}</p>
 <p class="meta"><time datetime="{n['date']}">{human_date(n['date'])}</time><span>The dctx project</span></p>

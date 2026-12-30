@@ -69,8 +69,8 @@ def playground() -> tuple[str, list]:
 {recorded}
 </div>"""
     api = {"@type": "WebAPI", "@id": ORIGIN + "/playground/#api", "name": "dctx playground API",
-           "description": openapi["info"]["summary"], "documentation": ORIGIN + "/api/v1/openapi.json",
-           "url": ORIGIN + "/api/v1/", "provider": {"@id": ORG_ID}, "termsOfService": ORIGIN + "/playground/"}
+           "description": openapi["info"]["summary"], "documentation": ORIGIN + "/assets/openapi.json",
+           "url": ORIGIN + "/playground/", "provider": {"@id": ORG_ID}}
     return body, [api]
 
 

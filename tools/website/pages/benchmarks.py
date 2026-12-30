@@ -12,7 +12,7 @@ RAW = "docs/research/bench-3way-20261030/"
 SAMPLES = {f"docs/research/real-v1/{name}.json": f"/benchmarks/samples/{name}.json"
            for name in ("macos", "linux", "discovery", "scale")}
 SAMPLES.update({f"docs/research/finder-v1/{name}.json": f"/benchmarks/samples/{name}.json"
-                for name in ("fleet", "stages", "agent", "validation", "policy", "rules")})
+                for name in ("fleet", "stages", "agent", "validation", "policy", "rules", "sol", "partition")})
 
 
 def benchmarks() -> tuple[str, list]:
@@ -87,4 +87,16 @@ def benchmarks() -> tuple[str, list]:
                "measurementTechnique": "70-question task protocol (docs/BENCHMARK-20261030.md)", "temporalCoverage": "2026-10-31",
                "url": ORIGIN + "/benchmarks/",
                "distribution": {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": f"{BLOB}{data.RUN7}"}}
-    return body, [dataset]
+    measured = {
+        "@type": "Dataset", "@id": ORIGIN + "/benchmarks/#finder-data",
+        "name": "Rust function discovery, agent observations and recovery",
+        "description": "Paired lookups on public Rust projects, local and hosted model observations, and a two-host interruption.",
+        "measurementTechnique": "Pinned source fixtures, repeated name lookups, exact answer checks and per-session token counters",
+        "temporalCoverage": "2026-12-30", "creator": {"@id": ORG_ID},
+        "url": ORIGIN + "/benchmarks/#real-projects", "isAccessibleForFree": True,
+        "license": dataset["license"],
+        "distribution": [{"@type": "DataDownload", "name": url.rsplit("/", 1)[1],
+                          "encodingFormat": "application/json", "contentUrl": ORIGIN + url}
+                         for source, url in SAMPLES.items() if "/finder-v1/" in source],
+    }
+    return body, [dataset, measured]

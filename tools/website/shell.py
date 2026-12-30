@@ -3,7 +3,11 @@ from __future__ import annotations
 
 import json
 
-from common import (APP_ID, BLOB, CONTACT, COPYRIGHT_HOLDER, ICON, LICENSING_CONTACT, LICENSE_URL, ORG_ID, ORIGIN, PERSON_ID, PRODUCT_NAME, PUBLISHER, REPO, SITE_ID, SUPPORTED_PLATFORMS, VERSION, e)
+from common import (
+    APP_ID, AUTHOR_PROFILE, BLOB, CONTACT, COPYRIGHT_HOLDER, ICON, LICENSING_CONTACT, LICENSE_URL,
+    ORG_ID, ORIGIN, PERSON_ID, PRODUCT_NAME, PUBLISHER, REPO, SITE_ID, SOURCE_ID, SUPPORTED_PLATFORMS,
+    VERSION, e,
+)
 from routes import NAV, Route
 
 
@@ -14,23 +18,27 @@ def ld(graph: list) -> str:
 def base_graph() -> list:
     """The binding entities, identical on every page."""
     return [
-        {"@type": "Organization", "@id": ORG_ID, "name": "TEJL", "url": "https://tejl.com/",
+        {"@type": "Organization", "@id": ORG_ID, "name": "TEJL", "alternateName": PUBLISHER, "url": "https://tejl.com/",
          "logo": ORIGIN + "/assets/tejl-logo-off-black.svg", "email": CONTACT, "sameAs": ["https://tejl.hr/"],
          "founder": {"@id": PERSON_ID}},
-        {"@type": "Person", "@id": PERSON_ID, "name": COPYRIGHT_HOLDER, "url": "https://tejl.com/",
-         "sameAs": ["https://github.com/Eris-Margeta"], "jobTitle": "Founder", "worksFor": {"@id": ORG_ID}},
+        {"@type": "Person", "@id": PERSON_ID, "name": COPYRIGHT_HOLDER, "url": AUTHOR_PROFILE,
+         "sameAs": [AUTHOR_PROFILE], "jobTitle": "Founder", "worksFor": {"@id": ORG_ID}},
         {"@type": "WebSite", "@id": SITE_ID, "url": ORIGIN + "/", "name": "dctx", "inLanguage": "en",
-         "publisher": {"@id": ORG_ID},
+         "about": {"@id": APP_ID}, "publisher": {"@id": ORG_ID}, "copyrightHolder": {"@id": PERSON_ID},
          "potentialAction": {"@type": "SearchAction", "target": ORIGIN + "/search/?q={search_term_string}",
                              "query-input": "required name=search_term_string"}},
         {"@type": "SoftwareApplication", "@id": APP_ID, "name": "dctx", "softwareVersion": VERSION,
          "applicationCategory": "DeveloperApplication", "operatingSystem": SUPPORTED_PLATFORMS,
          "alternateName": PRODUCT_NAME,
          "description": "Retrieve source evidence and assemble bounded project context locally.",
-         "url": ORIGIN + "/", "license": LICENSE_URL, "isAccessibleForFree": True, "codeRepository": REPO,
-         "programmingLanguage": "Rust", "releaseNotes": ORIGIN + "/changelog/#v" + VERSION.replace(".", "-"),
-         "softwareHelp": {"@type": "CreativeWork", "url": ORIGIN + "/docs/"},
-         "author": {"@id": PERSON_ID}, "copyrightHolder": {"@id": PERSON_ID}, "publisher": {"@id": ORG_ID}},
+         "url": ORIGIN + "/", "license": LICENSE_URL, "isAccessibleForFree": True,
+         "releaseNotes": ORIGIN + "/changelog/#v" + VERSION.replace(".", "-"),
+         "softwareHelp": {"@type": "WebPage", "url": ORIGIN + "/docs/"},
+         "author": {"@id": PERSON_ID}, "creator": {"@id": PERSON_ID}, "copyrightHolder": {"@id": PERSON_ID},
+         "publisher": {"@id": ORG_ID}, "hasPart": {"@id": SOURCE_ID}},
+        {"@type": "SoftwareSourceCode", "@id": SOURCE_ID, "name": "dctx source code", "url": REPO,
+         "codeRepository": REPO, "programmingLanguage": "Rust", "license": LICENSE_URL,
+         "creator": {"@id": PERSON_ID}, "copyrightHolder": {"@id": PERSON_ID}, "targetProduct": {"@id": APP_ID}},
     ]
 
 
@@ -101,12 +109,15 @@ def og_tags(route: Route, assets) -> tuple[str, str]:
 def page(route: Route, body: str, assets, *, graph: list | None = None, parents=None, script: str = "page.js", head_extra: str = "",
          og_type: str = "website", main_class: str = "", article_times: tuple[str | None, str | None] = (None, None),
          webpage_extra: dict | None = None) -> str:
-    url = ORIGIN + route.path.replace("index.html", "")
+    url = ORIGIN + route.path
     g = base_graph()
     webpage = {"@type": "WebPage", "@id": url + "#webpage", "url": url, "name": route.title, "description": route.desc,
-               "inLanguage": "en", "isPartOf": {"@id": SITE_ID}}
-    if route.kind == "home":
+               "inLanguage": "en", "isPartOf": {"@id": SITE_ID}, "publisher": {"@id": ORG_ID},
+               "copyrightHolder": {"@id": PERSON_ID}}
+    if route.indexable:
         webpage["about"] = {"@id": APP_ID}
+    if route.kind == "home":
+        webpage["mainEntity"] = {"@id": APP_ID}
     crumbs = None
     if route.kind != "home":
         crumbs = crumbs_of(route, parents or [])
@@ -115,7 +126,26 @@ def page(route: Route, body: str, assets, *, graph: list | None = None, parents=
             {"@type": "ListItem", "position": i + 1, "name": n, "item": ORIGIN + p} for i, (p, n) in enumerate(crumbs)]})
     webpage.update(webpage_extra or {})
     g.append(webpage)
-    g += graph or []
+    mentions = []
+    for node in graph or []:
+        node = node.copy()
+        match node["@type"]:
+            case "TechArticle" | "BlogPosting":
+                if node["mainEntityOfPage"] == {"@id": webpage["@id"]}:
+                    webpage["mainEntity"] = {"@id": node["@id"]}
+                node.update(url=url, about={"@id": APP_ID}, isPartOf={"@id": SITE_ID})
+                card = assets.social[route.slug]["png"]["file"]
+                node["image"] = ORIGIN + assets.url("/assets/og/" + card)
+            case "Dataset":
+                node["about"] = {"@id": APP_ID}
+                mentions.append({"@id": node["@id"]})
+            case "WebAPI":
+                mentions.append({"@id": node["@id"]})
+            case "SoftwareSourceCode":
+                node["targetProduct"] = {"@id": APP_ID}
+        g.append(node)
+    if mentions:
+        webpage["mentions"] = mentions
     title = f"dctx · {route.title}" if route.kind == "home" else f"{route.title} · dctx"
     robots = "noindex, follow" if not route.indexable else "index, follow, max-image-preview:large"
     og, twitter = og_tags(route, assets)
@@ -131,7 +161,7 @@ def page(route: Route, body: str, assets, *, graph: list | None = None, parents=
             f'<li><a href="{p}"{" aria-current=\"page\"" if i == len(crumbs) - 1 else ""}>{e(n)}</a></li>'
             for i, (p, n) in enumerate(crumbs)) + "</ol></nav>")
     body = body.replace("{{crumbs}}", crumb_html)
-    me = '<link rel="me" href="https://github.com/Eris-Margeta">\n' if route.kind == "home" else ""
+    me = f'<link rel="me" href="{AUTHOR_PROFILE}">\n' if route.kind == "home" else ""
     script_tags = f'<script src="{assets.url(script)}" defer></script>\n'
     nav = nav_links(route.section)
     return f"""<!doctype html>
@@ -168,7 +198,7 @@ def page(route: Route, body: str, assets, *, graph: list | None = None, parents=
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="license" href="{LICENSE_URL}">
-<link rel="author" href="https://tejl.com/">
+<link rel="author" href="{AUTHOR_PROFILE}">
 <link rel="help" href="/docs/">
 <link rel="search" type="application/opensearchdescription+xml" title="dctx" href="/opensearch.xml">
 <link rel="alternate" type="application/atom+xml" title="dctx news" href="/news/feed.xml">

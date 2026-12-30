@@ -65,6 +65,7 @@ class PublisherCredit(unittest.TestCase):
 
     def test_every_built_page_and_machine_file_has_valid_publisher_credit(self):
         import check
+        from common import AUTHOR_PROFILE
         site = ROOT / "website"
         self.assertTrue(list(site.rglob("*.html")))
         errors = []
@@ -79,7 +80,22 @@ class PublisherCredit(unittest.TestCase):
                 text = (site / name).read_text()
                 self.assertIn(self.ENTITY, text)
                 self.assertIn(self.HOLDER, text)
+                self.assertIn(AUTHOR_PROFILE, text)
                 self.assertIn("eris.margeta@gmail.com", text)
+
+    def test_atom_and_composite_page_metadata(self):
+        from common import AUTHOR_PROFILE, BENCHMARK_INPUTS, ORIGIN, date_of
+        from xml.etree import ElementTree as ET
+        for channel in ("news", "changelog"):
+            feed = ET.parse(ROOT / "website" / channel / "feed.xml")
+            self.assertEqual(feed.findtext("{*}author/{*}uri"), AUTHOR_PROFILE)
+            self.assertEqual(feed.findtext("{*}author/{*}name"), self.HOLDER)
+        sitemap = ET.parse(ROOT / "website/sitemap.xml")
+        entries = [u for u in sitemap.findall("{*}url")
+                   if u.findtext("{*}loc") == ORIGIN + "/benchmarks/"]
+        self.assertEqual(len(entries), 1)
+        self.assertEqual(entries[0].findtext("{*}lastmod"),
+                         max(date_of(p) for p in BENCHMARK_INPUTS))
 
     def test_final_footer_requires_exact_copyright_and_links(self):
         self.assertEqual(self.errors(self.FOOTER), [])
@@ -119,20 +135,186 @@ class PublisherCredit(unittest.TestCase):
         import check
         import json
         import shell
+        from common import VERSION
         graph = shell.base_graph()
         for field in ("name", "legalName"):
             for name in ("TEJL", self.ENTITY):
                 graph[0][field] = name
                 errors = []
-                check.check_ld("test", {"@graph": graph}, graph[-1]["softwareVersion"], errors)
+                check.check_ld("test", json.loads(shell.ld(graph)), VERSION, errors)
                 self.assertEqual(errors, [])
             for name in ("Other publisher", "TEJL d.o.o.", self.ENTITY.replace(" - ", " — ")):
                 graph[0][field] = name
                 errors = []
-                encoded = json.dumps({"@graph": graph}, ensure_ascii=True)
-                check.check_ld("test", json.loads(encoded), graph[-1]["softwareVersion"], errors)
+                encoded = json.dumps(json.loads(shell.ld(graph)), ensure_ascii=True)
+                check.check_ld("test", json.loads(encoded), VERSION, errors)
                 self.assertTrue(errors)
             graph[0][field] = "TEJL"
+
+
+class StructuredData(unittest.TestCase):
+    ORIGIN = "https://www.dctx.internet.technology"
+    AUTHOR = "https://github.com/Eris-Margeta"
+
+    @classmethod
+    def setUpClass(cls):
+        import json
+        from assets import Assets
+
+        cls.routes = {route.path: route for route in build_routes(NEWS)}
+        cls.assets = Assets()
+        cls.assets.load()
+        cls.assets.social = json.loads((HERE / "social-manifest.json").read_text())
+        for card in cls.assets.social.values():
+            for kind in ("gif", "png", "twitter"):
+                image = card[kind]
+                url = "/assets/og/" + image["file"]
+                cls.assets.urls[url] = f"{url}?v={image['sha256'][:12]}"
+
+    def render(self, path, body="", graph=None):
+        import check
+        import json
+        import shell
+        from glyphs import vectorize
+
+        route = self.routes[path]
+        nodes = [node for node in graph or [] if "@merge" not in node]
+        extra = {key: value for node in graph or [] if "@merge" in node for key, value in node.items() if key != "@merge"}
+        html = shell.page(route, body, self.assets, graph=nodes, webpage_extra=extra)
+        doc = check.Doc()
+        doc.feed(vectorize(html))
+        doc.close()
+        self.assertEqual(len(doc.json_ld), 1)
+        payload = json.loads(doc.json_ld[0][1])
+        static_image = self.ORIGIN + self.assets.url("/assets/og/" + self.assets.social[route.slug]["png"]["file"])
+        return route, doc, payload, static_image
+
+    def checked(self, path, body="", graph=None):
+        import check
+        from common import VERSION
+
+        route, doc, payload, static_image = self.render(path, body, graph)
+        errors = []
+        check.check_ld(path, payload, VERSION, errors, route=route, static_image=static_image)
+        self.assertEqual(errors, [])
+        self.assertEqual(doc.canonicals, [self.ORIGIN + path])
+        self.assertEqual(doc.authors, [self.AUTHOR])
+        self.assertIn({"property": "og:url", "content": self.ORIGIN + path}, doc.meta)
+        return {node["@id"]: node for node in payload["@graph"]}
+
+    def test_core_entities_keep_distinct_identity_and_roles(self):
+        from common import APP_ID, ORG_ID, PERSON_ID, SITE_ID, SOURCE_ID
+
+        for path in ("/", "/docs/", "/search/", "/404.html"):
+            with self.subTest(path=path):
+                graph = self.checked(path)
+                person, organization = graph[PERSON_ID], graph[ORG_ID]
+                self.assertEqual(person["name"], PublisherCredit.HOLDER)
+                self.assertEqual(person["url"], self.AUTHOR)
+                self.assertEqual(person["sameAs"], [self.AUTHOR])
+                self.assertEqual(person["worksFor"], {"@id": ORG_ID})
+                self.assertEqual(organization["alternateName"], PublisherCredit.ENTITY)
+                self.assertEqual(organization["url"], "https://tejl.com/")
+                self.assertEqual(organization["sameAs"], ["https://tejl.hr/"])
+                self.assertEqual(organization["founder"], {"@id": PERSON_ID})
+                page = graph[self.ORIGIN + path + "#webpage"]
+                self.assertEqual(page["publisher"], {"@id": ORG_ID})
+                self.assertEqual(page["copyrightHolder"], {"@id": PERSON_ID})
+                self.assertEqual(page["isPartOf"], {"@id": SITE_ID})
+                if self.routes[path].indexable:
+                    self.assertEqual(page["about"], {"@id": APP_ID})
+                else:
+                    self.assertNotIn("about", page)
+                if path == "/":
+                    self.assertEqual(page["mainEntity"], {"@id": APP_ID})
+                software, source = graph[APP_ID], graph[SOURCE_ID]
+                self.assertEqual(software["creator"], {"@id": PERSON_ID})
+                self.assertEqual(software["publisher"], {"@id": ORG_ID})
+                self.assertEqual(software["hasPart"], {"@id": SOURCE_ID})
+                self.assertEqual(source["codeRepository"], self.AUTHOR + "/dctx")
+                self.assertEqual(source["targetProduct"], {"@id": APP_ID})
+
+    def test_rendered_articles_datasets_api_and_source_samples_keep_their_roles(self):
+        from common import APP_ID, ORG_ID, PERSON_ID
+        from pages import benchmarks, docs, examples, misc, playground, reference
+
+        post = NEWS[0]
+        post_path = f"/news/{post['slug']}/"
+        doc_path = "/docs/evidence/"
+        doc_route = self.routes[doc_path]
+        document = md.render(doc_route.source, md.Linker({}))
+        doc, doc_nodes, _ = docs.doc_page(doc_route, document, None, None)
+        for path, (body, nodes) in ((doc_path, (doc, doc_nodes)), (post_path, misc.news_post(post)), ("/cli/", reference.cli())):
+            with self.subTest(path=path):
+                graph = self.checked(path, body, nodes)
+                url = self.ORIGIN + path
+                article = graph[url + "#article"]
+                self.assertEqual(article["author"], {"@id": PERSON_ID})
+                self.assertEqual(article["publisher"], {"@id": ORG_ID})
+                self.assertEqual(article["about"], {"@id": APP_ID})
+                self.assertEqual(article["mainEntityOfPage"], {"@id": url + "#webpage"})
+                self.assertEqual(graph[url + "#webpage"]["mainEntity"], {"@id": url + "#article"})
+                self.assertRegex(article["image"], r"\.png\?v=[0-9a-f]{12}$")
+        for path, render, fragment, role in (("/benchmarks/", benchmarks.benchmarks, "#dataset", "creator"),
+                                             ("/playground/", playground.playground, "#api", "provider")):
+            with self.subTest(path=path):
+                graph = self.checked(path, *render())
+                url = self.ORIGIN + path
+                self.assertIn({"@id": url + fragment}, graph[url + "#webpage"]["mentions"])
+                self.assertEqual(graph[url + fragment][role], {"@id": ORG_ID})
+                if path == "/playground/":
+                    self.assertEqual(graph[url + fragment]["url"], url)
+                    self.assertEqual(graph[url + fragment]["documentation"], self.ORIGIN + "/assets/openapi.json")
+        for path, render in (("/examples/", examples.examples), ("/templates/", examples.templates)):
+            with self.subTest(path=path):
+                body, nodes = render()
+                graph = self.checked(path, body, nodes)
+                parts = graph[self.ORIGIN + path + "#webpage"]["hasPart"]
+                self.assertEqual(len(parts), len(nodes) - 1)
+                for part in parts:
+                    self.assertEqual(graph[part["@id"]]["@type"], "SoftwareSourceCode")
+                    self.assertEqual(graph[part["@id"]]["targetProduct"], {"@id": APP_ID})
+
+    def test_gate_rejects_lost_links_identity_collisions_and_stale_social_assets(self):
+        from copy import deepcopy
+        import check
+        from common import APP_ID, ORG_ID, PERSON_ID, VERSION
+        from pages import misc
+
+        post = NEWS[0]
+        path = f"/news/{post['slug']}/"
+        route, _, payload, static_image = self.render(path, *misc.news_post(post))
+        url = self.ORIGIN + path
+        cases = (
+            (PERSON_ID, "url", "https://tejl.com/", "Person.url"),
+            (ORG_ID, "founder", {"@id": ORG_ID}, "Organization.founder"),
+            (APP_ID, "hasPart", {"@id": self.ORIGIN + "/#missing"}, "does not resolve"),
+            (APP_ID, "@id", PERSON_ID, "duplicate JSON-LD @id"),
+            (url + "#webpage", "url", self.ORIGIN + "/news/", "canonical WebPage.url"),
+            (url + "#webpage", "mainEntity", {"@id": APP_ID}, "canonical WebPage.mainEntity"),
+            (url + "#article", "publisher", {"@id": PERSON_ID}, "BlogPosting.publisher"),
+            (url + "#article", "image", self.ORIGIN + "/assets/og/old.dark.png", "static social card"),
+        )
+        for node_id, field, value, message in cases:
+            with self.subTest(node=node_id, field=field):
+                data = deepcopy(payload)
+                node = next(node for node in data["@graph"] if node["@id"] == node_id)
+                node[field] = value
+                errors = []
+                check.check_ld(path, data, VERSION, errors, route=route, static_image=static_image)
+                self.assertTrue(any(message in error for error in errors), errors)
+
+    def test_api_cannot_point_to_the_unserved_service_root(self):
+        import check
+        from common import VERSION
+        from pages import playground
+
+        route, _, payload, static_image = self.render("/playground/", *playground.playground())
+        api = next(node for node in payload["@graph"] if node["@type"] == "WebAPI")
+        api["url"] = self.ORIGIN + "/api/v1/"
+        errors = []
+        check.check_ld(route.path, payload, VERSION, errors, route=route, static_image=static_image)
+        self.assertTrue(any("WebAPI must identify the playground page" in error for error in errors), errors)
 
 
 class PageScripts(unittest.TestCase):
@@ -224,7 +406,11 @@ class Routes(unittest.TestCase):
 
     def test_real_project_results_are_available_without_github(self):
         from pages.benchmarks import SAMPLES, benchmarks
-        page, _ = benchmarks()
+        page, nodes = benchmarks()
+        from common import ORIGIN
+        measured, = [node for node in nodes if node["@id"].endswith("#finder-data")]
+        self.assertEqual({d["contentUrl"] for d in measured["distribution"]},
+                         {ORIGIN + u for s, u in SAMPLES.items() if "/finder-v1/" in s})
         self.assertIn('id="real-projects"', page)
         for source, url in SAMPLES.items():
             with self.subTest(source=source):
