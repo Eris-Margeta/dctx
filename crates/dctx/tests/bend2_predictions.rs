@@ -210,12 +210,12 @@ fn bend2_prediction_table() {
         serde_json::from_str(&json).expect("Bend 2 list of input/output pairs");
     assert_eq!(rows.len(), 24, "all pinned scenarios must be replayed");
     for (input, expected) in rows {
-        let actual = match input.as_slice() {
-            &[0, stage, binding, now, until, lease] => reference(stage, binding, now, until, lease),
-            &[1, transferred, now, expiry] => acknowledge(transferred, now, expiry),
-            &[2, prior, increment] => observed(prior, increment),
-            &[3, left, right, rate] => priced(left, right, rate),
-            &[4, total, read, write] => inclusive(total, read, write),
+        let actual = match *input.as_slice() {
+            [0, stage, binding, now, until, lease] => reference(stage, binding, now, until, lease),
+            [1, transferred, now, expiry] => acknowledge(transferred, now, expiry),
+            [2, prior, increment] => observed(prior, increment),
+            [3, left, right, rate] => priced(left, right, rate),
+            [4, total, read, write] => inclusive(total, read, write),
             _ => panic!("unrecognized Bend 2 scenario: {input:?}"),
         };
         assert_eq!(actual, expected, "Bend 2 scenario {input:?}");

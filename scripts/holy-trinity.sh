@@ -36,7 +36,8 @@ prepare_source() {
         exit 1
     fi
     # Export only pinned objects, independent of tool working tree edits.
-    GIT_NO_LAZY_FETCH=1 git -C "$dir" archive "$revision" "$path" | tar -x -C "$work"
+    mkdir -p "$work/$path"
+    GIT_NO_LAZY_FETCH=1 git -C "$dir" archive "$revision:$path" | tar -x -C "$work/$path"
 }
 prepare_source "$htt" https://github.com/Eris-Margeta/holy-trinity-testing.git "$harness_rev" packages/cli/src
 prepare_source "$bend" https://github.com/HigherOrderCO/Bend.git "$bend_rev" bend2

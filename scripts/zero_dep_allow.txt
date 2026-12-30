@@ -32,7 +32,7 @@ fastrand 2.5.0 # Required by locked path: dctx-cli -> tempfile -> fastrand.
 fiat-crypto 0.2.9 # Required by locked path: dctx-cli -> dctx-plugin-distribution -> dctx-ed25519 -> ed25519-dalek -> curve25519-dalek -> fiat-crypto.
 find-msvc-tools 0.1.14 # Required by locked path: dctx-cli -> dctx-map-query -> dctx-map-parse -> tree-sitter -> cc -> find-msvc-tools.
 foldhash 0.2.0 # Required by locked path: dctx -> serde_json -> indexmap -> hashbrown -> foldhash.
-form_urlencoded 1.2.2 # Required by locked path: dctx -> schemars -> url -> form_urlencoded.
+form_urlencoded 1.2.3 # Required by locked path: dctx -> schemars -> url -> form_urlencoded.
 futures-core 0.3.34 # Required by locked path: dctx -> schemars -> uuid -> js-sys -> futures-util -> futures-core.
 futures-io 0.3.34 # Required by locked path: dctx -> schemars -> uuid -> js-sys -> futures-util -> futures-io.
 futures-macro 0.3.34 # Required by locked path: dctx -> schemars -> uuid -> js-sys -> futures-util -> futures-macro.
@@ -117,7 +117,7 @@ tree-sitter-rust 0.24.0 # Required by locked path: dctx-cli -> dctx-map-query ->
 tree-sitter-typescript 0.23.2 # Required by locked path: dctx-cli -> dctx-map-query -> dctx-map-parse -> tree-sitter-typescript.
 typenum 1.20.1 # Required by locked path: dctx-cli -> dctx-plugin-distribution -> dctx-ed25519 -> ed25519-dalek -> curve25519-dalek -> digest -> crypto-common -> typenum.
 unicode-ident 1.0.27 # Required by locked path: dctx -> dctx-lex-rust -> proc-macro2 -> unicode-ident.
-url 2.5.8 # Required by locked path: dctx -> schemars -> url.
+url 2.5.9 # Required by locked path: dctx -> schemars -> url.
 utf8_iter 1.0.4 # Required by locked path: dctx -> schemars -> url -> idna -> utf8_iter.
 uuid 1.28.0 # Required by locked path: dctx -> schemars -> uuid.
 vcpkg 0.2.15 # Required by locked path: dctx-cli -> dctx-map-query -> dctx-map-store -> rusqlite -> libsqlite3-sys -> vcpkg.
