@@ -207,6 +207,47 @@ pub fn ensure_cache_dir(root: &Path) -> Result<(), String> {
     }
 }
 
+/// Open the opt-in evidence store only outside the selected source.
+/// # Errors
+/// Fail closed on overlapping paths, policy errors and storage failures.
+pub fn evidence_store(
+    place: &Path,
+    requested: Option<u64>,
+) -> Result<dctx::evidence::ManagedFacts, dctx::evidence::Reason> {
+    use dctx::evidence::{ManagedFacts, Reason};
+    let place = place.canonicalize().map_err(|_| Reason::Unavailable)?;
+    let root = cache_root_dir().map_err(|_| Reason::Unavailable)?;
+    let ancestor = root
+        .ancestors()
+        .find(|p| p.symlink_metadata().is_ok())
+        .ok_or(Reason::Unavailable)?;
+    let resolved = ancestor
+        .canonicalize()
+        .map_err(|_| Reason::Unavailable)?
+        .join(
+            root.strip_prefix(ancestor)
+                .map_err(|_| Reason::Unavailable)?,
+        );
+    if resolved.starts_with(&place) || place.starts_with(&resolved) || !place.is_dir() {
+        return Err(Reason::Unavailable);
+    }
+    ensure_cache_dir(&root).map_err(|_| Reason::Unavailable)?;
+    if root.canonicalize().map_err(|_| Reason::Unavailable)? != resolved {
+        return Err(Reason::Unavailable);
+    }
+    let policy = load_policy(&root).map_err(|_| Reason::Corrupt)?;
+    let cap = requested
+        .unwrap_or(HARD_CAP_BYTES)
+        .min(policy.auto.system_cap_bytes)
+        .min(HARD_CAP_BYTES);
+    ManagedFacts::open(
+        &root,
+        place_root_id(&place).map_err(|_| Reason::Unavailable)?,
+        place.as_os_str().as_encoded_bytes(),
+        cap,
+    )
+}
+
 /// Loads the facade ledger. A missing file is an empty product ledger. Corruption is returned.
 /// # Errors
 /// Returns cache-root, lock, ledger I/O, or invalid/corrupt ledger failures.

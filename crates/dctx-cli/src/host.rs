@@ -143,7 +143,10 @@ pub fn read_included_file(place: &Path, relative: &str) -> Result<Option<Vec<u8>
     read_included_file_bounded(place, relative, 8 * 1024 * 1024)
 }
 
-fn read_included_file_bounded(
+/// Read a selected file within the caller's remaining source budget.
+/// # Errors
+/// Refuses invalid paths, broken policy inputs and reads over the ceiling.
+pub fn read_included_file_bounded(
     place: &Path,
     relative: &str,
     cap: u64,

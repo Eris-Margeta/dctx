@@ -11,6 +11,8 @@ mod build;
 mod cache_op;
 mod context_source;
 mod dotted_op;
+#[cfg(feature = "evidence")]
+mod evidence_op;
 mod export_op;
 mod export_order_op;
 mod grep_op;

@@ -136,22 +136,18 @@ impl PersistedCache {
         if written.is_empty() {
             return;
         }
-        let named = self
+        // A subsequent publisher can reuse an uncommitted ID. Never release the
+        // ledger lock between the membership check and unlink.
+        let _ = self
             .ledger
-            .read(Quota::product_default(), |life| {
-                Ok::<_, DctxError>(
-                    written
-                        .iter()
-                        .map(|id| life.object_state(*id).is_some())
-                        .collect::<Vec<_>>(),
-                )
-            })
-            .unwrap_or_else(|_| vec![true; written.len()]);
-        for (id, named) in written.iter().zip(named) {
-            if !named {
-                let _ = self.objects.unlink_object(*id);
-            }
-        }
+            .update_reclaiming(Quota::product_default(), &self.objects, |life| {
+                for id in written {
+                    if life.object_state(*id).is_none() {
+                        let _ = self.objects.unlink_object(*id);
+                    }
+                }
+                Ok::<_, DctxError>(((), false))
+            });
     }
 
     /// Drops unleased retention, unlinks those bytes, and leaves an active lease untouched.

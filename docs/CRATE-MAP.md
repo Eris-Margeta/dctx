@@ -92,7 +92,7 @@ external-free closure from the header wording.
 | dctx | Stable library facade for pack, map, templates, cache and optional plugin host. | facade | dctx-adapter-cache, dctx-core, dctx-hash, dctx-lex-js, dctx-lex-md, dctx-map-model, dctx-pack, dctx-ports, dctx-template; optional: dctx-lex-rust, dctx-plugin-host, dctx-plugin-platform, dctx-plugin-protocol | first-party only |
 | dctx-cli | Library surface for cache administration; dctx binary wires the same modules. | surface | dctx, dctx-adapter-cache, dctx-core, dctx-map-query, dctx-plugin-distribution, dctx-plugin-protocol, dctx-template; optional: dctx-plugin-git | first-party only |
 | dctx-desktop-api | Desktop engine seam for snapshots, settings, recent projects and plugin management. | surface | dctx, dctx-plugin-distribution, dctx-template | serde, serde_json |
-| dctx-desktop (`apps/dctx-desktop/src-tauri/`) | Cross-platform GUI for dctx — Directory Context Generator (app README). | surface | dctx-desktop-api, dctx-plugin-distribution, dctx-plugin-protocol | tauri, tauri-plugin-shell, tauri-plugin-dialog, tauri-plugin-clipboard-manager, serde, serde_json, tokio, chrono, dirs |
+| dctx-desktop (`apps/dctx-desktop/src-tauri/`) | Cross-platform GUI for dctx — Deterministic Evidence and Context Engine (app README). | surface | dctx-desktop-api, dctx-plugin-distribution, dctx-plugin-protocol | tauri, tauri-plugin-shell, tauri-plugin-dialog, tauri-plugin-clipboard-manager, serde, serde_json, tokio, chrono, dirs |
 | architecture-bench (`tools/architecture-bench/`) | Baseline for current dctx map mode. | tool | dctx-map-query | serde, serde_json, sha2, thiserror |
 | plugin-index (`tools/plugin-index/`) | Local public-index validator for plugins. | tool | dctx-ed25519, dctx-hash | thiserror |
 

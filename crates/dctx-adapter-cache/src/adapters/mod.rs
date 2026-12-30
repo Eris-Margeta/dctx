@@ -122,8 +122,20 @@ impl FsLedgerStore {
         empty_quota: Quota,
         body: impl FnOnce(&Lifecycle) -> Result<T, E>,
     ) -> Result<T, LedgerUpdateError<E>> {
-        let _guard =
-            lock::LockGuard::acquire_shared(&self.root).map_err(LedgerUpdateError::Cache)?;
+        self.read_within(empty_quota, lock::LOCK_WAIT, body)
+    }
+
+    /// Read a consistent image, limiting time spent waiting for ledger admission.
+    /// # Errors
+    /// Returns busy on timeout, a ledger fault or the reader's error.
+    pub fn read_within<T, E>(
+        &self,
+        empty_quota: Quota,
+        wait: std::time::Duration,
+        body: impl FnOnce(&Lifecycle) -> Result<T, E>,
+    ) -> Result<T, LedgerUpdateError<E>> {
+        let _guard = lock::LockGuard::acquire_within(&self.root, true, wait)
+            .map_err(LedgerUpdateError::Cache)?;
         let loaded = self
             .load_locked(empty_quota)
             .map_err(LedgerUpdateError::Cache)?;

@@ -97,7 +97,21 @@ impl FsLedgerStore {
         objects: &FsObjectStore,
         body: impl FnOnce(&mut Lifecycle) -> Result<(T, bool), E>,
     ) -> Result<(T, Lifecycle), LedgerUpdateError<E>> {
-        let _guard = lock::LockGuard::acquire(&self.root).map_err(LedgerUpdateError::Cache)?;
+        self.update_reclaiming_within(empty_quota, objects, lock::LOCK_WAIT, body)
+    }
+
+    /// Use the same publication and recovery protocol with a caller-bounded lock wait.
+    /// # Errors
+    /// Returns busy on timeout, a storage fault or the edit's own error.
+    pub fn update_reclaiming_within<T, E>(
+        &self,
+        empty_quota: Quota,
+        objects: &FsObjectStore,
+        wait: std::time::Duration,
+        body: impl FnOnce(&mut Lifecycle) -> Result<(T, bool), E>,
+    ) -> Result<(T, Lifecycle), LedgerUpdateError<E>> {
+        let _guard = lock::LockGuard::acquire_within(&self.root, false, wait)
+            .map_err(LedgerUpdateError::Cache)?;
         let loaded = self
             .load_locked(empty_quota)
             .map_err(LedgerUpdateError::Cache)?;

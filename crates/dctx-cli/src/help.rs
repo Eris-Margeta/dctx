@@ -14,7 +14,7 @@ use std::fmt::Write as _;
     reason = "Preserve the existing public API's caller lint behavior; adding must_use would change that contract."
 )]
 pub fn create_main_menu(context: &MenuContext) -> Menu {
-    let mut menu = Menu::new("dctx - Directory Context Generator");
+    let mut menu = Menu::new("dctx - Deterministic Evidence and Context Engine");
 
     menu.add_item(
         '1',
@@ -77,6 +77,9 @@ pub fn text() -> String {
     let mut out = String::from(
         "\
 Usage: dctx <COMMAND> [OPTIONS]
+       dctx evidence --place PATH --range FILE START END [--max-bytes N]
+       dctx evidence --place PATH --declaration FILE SYMBOL [--max-bytes N]
+       dctx evidence --place PATH --request - | --stdio
        dctx pack [PATH] [--output PATH] [--clipboard] [--json]
        dctx pack [PATH] --for <TEXT> [--budget TOKENS]
        dctx map <map|find|neighbors|explain|read|skeleton|grep|hubs|path|export> [--json]
@@ -99,6 +102,8 @@ Usage: dctx <COMMAND> [OPTIONS]
        dctx plugin search|install|list|info|enable|disable|remove|update|verify
        dctx git <status|protect>
 
+The Deterministic Evidence and Context Engine
+`dctx evidence` returns verified source and citations, or a typed reason the request could not be satisfied.
 `dctx languages` lists every supported language with its tier: full (symbols and call edges), outline (symbols only) or docs (sections).
 `dctx rpc` serves the versioned engine protocol for language packages (send hello first; docs/protocol/README.md).
 `dctx read` uses `dctx map read`.

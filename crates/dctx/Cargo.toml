@@ -9,7 +9,7 @@ homepage.workspace = true
 readme.workspace = true
 keywords.workspace = true
 categories.workspace = true
-description = "Stable dctx library facade for pack, map, templates and cache"
+description = "Deterministic Evidence and Context Engine for verified source packets, maps and templates"
 
 # `default` includes the optional plugin runtime; sessions still require an explicit host.
 # Strict composition selects the six engine features without `plugin-runtime`.
@@ -17,7 +17,8 @@ description = "Stable dctx library facade for pack, map, templates and cache"
 # `UnsupportedCapability`. `syntax-rust` is in the shipped default: PARSERS-v1 requires
 # syn for Rust. A build without that feature refuses it instead of scanning Rust lines.
 [features]
-default = ["pack", "map", "templates", "fs", "segments", "cache", "plugin-runtime", "syntax-rust"]
+default = ["pack", "map", "templates", "fs", "segments", "cache", "plugin-runtime", "syntax-rust", "evidence"]
+evidence = ["dep:serde", "dep:serde_json"]
 plugin-runtime = ["dep:dctx-plugin-host", "dep:dctx-plugin-platform", "dep:dctx-plugin-protocol"]
 pack = []
 map = []

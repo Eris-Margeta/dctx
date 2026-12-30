@@ -5,6 +5,7 @@
 
 mod agent_setup;
 mod context_cmd;
+mod evidence;
 mod map;
 mod pack_for;
 mod plugin;
@@ -69,6 +70,7 @@ fn run() {
     }
     // Every command but plugin and git follows docs/CLI-EXIT-CODES.md.
     let result = match head {
+        Some("evidence") => evidence::run(&args[2..]),
         Some("agent-setup") => agent_setup::run(&args[2..]),
         Some("doctor") => doctor::run(&args[2..]),
         Some("map") => {

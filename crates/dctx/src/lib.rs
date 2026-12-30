@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-//! Stable dctx library facade for pack, map, templates, cache and an optional plugin host.
+//! dctx, the Deterministic Evidence and Context Engine.
 //! Implements ARCHITECTURE-PROPOSAL §2 and §4 (DX-D1, DX-D3): explicit ports, no home-directory discovery.
 //! Depends on dctx-core, dctx-ports, dctx-adapter-cache, dctx-lex-js and dctx-lex-md.
 //! Every surface calls this crate. It does not discover a home directory, a global config or a git binary.
@@ -16,6 +16,8 @@
 mod adapters;
 pub mod context;
 mod domain;
+#[cfg(feature = "evidence")]
+pub mod evidence;
 mod index;
 pub mod languages;
 mod plugins;

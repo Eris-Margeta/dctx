@@ -154,7 +154,10 @@ mod menu_contract {
         let context = MenuContext::new("/tmp".to_string());
         let menu = create_main_menu(&context);
 
-        assert_eq!(menu.title, "dctx - Directory Context Generator");
+        assert_eq!(
+            menu.title,
+            "dctx - Deterministic Evidence and Context Engine"
+        );
         assert_eq!(menu.items.len(), 5); // Options 1-4 + 0 (Exit)
         assert!(menu.footer.is_some());
 

@@ -173,9 +173,9 @@ def check_ready(v, raw):
     frame = (HERE / "range-ready.json").read_bytes()
     answer = json.loads(frame)
     encoded = json.dumps(answer, separators=(",", ":"), ensure_ascii=False).encode() + b"\n"
-    check(frame == encoded and len(frame) == 1030, "wire format")
+    check(frame == encoded and len(frame) == 1145, "wire format")
     check(hashlib.sha256(frame).hexdigest() ==
-          "af882d36d318282a4efd7ec3d4c3202086b457091fced58f06eb2b2501779200",
+          "2f0e8d4f10129b253ef61718a3dbbe0853f98839cfb36ebf332f6183f939a972",
           "golden response drift")
     check(answer["id"] == v["request"]["id"] and answer["status"] == "ready", "correlation")
     claim, = answer["claims"]

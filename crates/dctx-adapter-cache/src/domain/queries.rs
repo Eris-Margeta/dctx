@@ -11,6 +11,32 @@ use dctx_core::ids::Timestamp;
 use std::collections::BTreeSet;
 
 impl Lifecycle {
+    /// Published overlay objects for one root, newest first. Hold the ledger's read
+    /// lock through the last object read. Payload format is the consumer's concern.
+    pub fn overlays(
+        &self,
+        root: super::RootId,
+    ) -> impl Iterator<Item = (super::ManifestId, ObjectId, &[ObjectId])> {
+        self.manifests
+            .values()
+            .rev()
+            .filter(move |m| {
+                m.root == root
+                    && m.kind == super::ids::ManifestKind::Overlay
+                    && m.available
+                    && self.is_published(m)
+            })
+            .map(|m| (m.id, m.object, m.refs.as_slice()))
+    }
+
+    /// Retire the exact overlay that an authorized writer replaced. Pins and leases win.
+    pub fn retire_overlay(&mut self, root: super::RootId, id: super::ManifestId) -> bool {
+        self.manifests
+            .get(&id)
+            .is_some_and(|m| m.root == root && m.kind == super::ids::ManifestKind::Overlay)
+            && self.retire_manifest(id)
+    }
+
     /// Ledger revision. Dry-runs do not move it.
     #[allow(
         clippy::must_use_candidate,

@@ -22,7 +22,7 @@ The proposed engine accepts an explicit list of claims. It returns a small packe
 
 Run `python3 docs/design/evidence-v1/verify.py` from the checkout. It checks the proposal against synthetic data only. It never opens a project for indexing, runs dctx, or contacts a provider.
 
-**First implementation cut.** Support one local file range from explicit input through a verified answer and refusal. The [example request](PROTOCOL.md) selects 14 source bytes. Its complete JSON response takes 1,030 bytes. Send only the cited 29-byte payload to a reader that needs the source, keeping the proof with a trusted host when policy permits. For a human who knows the location, a direct read can be cheaper. Measure that comparison before building a cache.
+**First implementation cut.** Support one local file range from explicit input through a verified answer and refusal. The [example request](PROTOCOL.md) selects 14 source bytes. Its complete JSON response takes 1,145 bytes. Send only the cited 29-byte payload to a reader that needs the source, keeping the proof with a trusted host when policy permits. For a human who knows the location, a direct read can be cheaper. Measure that comparison before building a cache.
 
 ## Source audit
 
