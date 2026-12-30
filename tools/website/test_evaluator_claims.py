@@ -3,11 +3,17 @@
 import html
 import re
 import unittest
+from unittest.mock import patch
 
 import llms
+from common import VERSION
 from glyphs import plain
 from pages import home, paths
 from routes import build_routes
+
+
+# npm is published separately from the engine release.
+NPM_RELEASE = "1.3.2"
 
 
 def visible(markup):
@@ -45,9 +51,10 @@ class EvaluatorClaims(unittest.TestCase):
         return self.one(rf'<section\b[^>]* aria-labelledby="{heading}">(.*?)</section>', body)
 
     def install_claim(self, entry):
-        self.has(r"npm install @tejl/dctx@1\.3\.2 --save-exact", entry)
+        self.has(rf"npm install @tejl/dctx@{re.escape(NPM_RELEASE)} --save-exact", entry)
         self.has(r"Python (?:with|from) matching wrapper and platform CI wheels", entry)
-        self.has(r"\bGo\b.*v1\.3\.2.*source checkout.*local .*replace.*go\.mod.*matching .*1\.3\.2.*engine.*DCTX_BIN", entry)
+        engine = re.escape(VERSION)
+        self.has(rf"\bGo\b.*v{engine}.*source checkout.*local .*replace.*go\.mod.*matching .*{engine}.*engine.*DCTX_BIN", entry)
         self.lacks(r"Python and Go from CI|CI artifacts for Python and Go|Go (?:from|via) CI", entry)
 
     def scope_claim(self, entry):
@@ -121,7 +128,8 @@ class EvaluatorClaims(unittest.TestCase):
         ways = self.one(r'<figure class="ways">(.*?)</figure>', body)
         library_way = self.one(r"(<b>Library and wrappers</b>.*?)</li>", ways)
         status = self.one(r'<p class="way-st">(.*?)</p>', library_way)
-        self.has(r"Rust facade from Git, Node 1\.3\.2 on npm, Python CI wheels, Go source checkout with local replace", visible(status))
+        self.has(rf"Rust facade from Git, Node {re.escape(NPM_RELEASE)} on npm, Python CI wheels, Go source checkout with local replace",
+                 visible(status))
         scope = self.section(body, "scopes-h")
         self.scope_claim(visible(self.one(r"<li>(Project binary:.*?)</li>", scope)))
         self.responsibility_claims(body)
@@ -154,6 +162,14 @@ class EvaluatorClaims(unittest.TestCase):
                 benchmarks = self.one(r"^[^\n]*Benchmarks(?:\*\*)?\n(.*?)^[^\n]*Removed in ", block)
                 self.benchmark_claims(re.findall(r"^- ([^\n]*)$", benchmarks, re.M))
                 self.ci_claim(self.one(r"^- CI: ([^\n]*)$", block))
+
+    def test_go_pin_advances_independently_of_the_npm_release(self):
+        entry = (f"npm install @tejl/dctx@{NPM_RELEASE} --save-exact. Python from matching wrapper and platform CI wheels. "
+                 "Go from a v9.8.7 source checkout with a local replace in go.mod and the matching 9.8.7 engine via DCTX_BIN.")
+        with patch(f"{__name__}.VERSION", "9.8.7"):
+            self.install_claim(entry)
+            with self.assertRaises(AssertionError):
+                self.install_claim(entry.replace("matching 9.8.7", "matching 9.8.6"))
 
     def test_failure_escapes_hostile_rendered_text(self):
         hostile = 'outside\n\x1b[31m"value"'

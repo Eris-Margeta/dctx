@@ -1,12 +1,14 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Guard the hosted website workflow with standard-library-only checks."""
+"""Guard the hosted website workflow and CI test wiring."""
 
 from pathlib import Path
+import re
 from textwrap import dedent
 import unittest
 
 
 WORKFLOW = Path(__file__).resolve().parents[2] / ".github/workflows/deploy-site.yml"
+CI = WORKFLOW.with_name("ci.yml")
 STEP_START = "\n      - "
 BUILD_STEP = "name: Build and check website"
 
@@ -96,6 +98,30 @@ class SiteWorkflowScope(unittest.TestCase):
         self.assertEqual(
             [section for section in self.sections if section.startswith(f"{BUILD_STEP}\n")],
             [APPROVED_BUILD_STEP],
+        )
+
+    def test_quality_discovers_all_website_suites_with_the_built_cli(self):
+        workflow = CI.read_text(encoding="utf-8")
+        quality = re.search(r"(?ms)^  quality:\n(.*?)(?=^  \S|\Z)", workflow)
+        self.assertIsNotNone(quality)
+        steps = quality[1].split(STEP_START)
+        names = [step.partition("\n")[0] for step in steps]
+        required = [
+            "name: Release build",
+            "name: Website dependencies (isolated venv)",
+            "name: Website check",
+            "name: Node for the website npm packaging test",
+            "name: Website unit suites",
+        ]
+        self.assertEqual([name for name in names if name in required], required)
+        self.assertEqual(
+            steps[names.index("name: Website unit suites")].rstrip(),
+            "name: Website unit suites\n"
+            "        env:\n"
+            "          DCTX_BIN: ${{ github.workspace }}/target/release/dctx-cli\n"
+            "        run: >-\n"
+            '          "$RUNNER_TEMP/dctx-website-venv/bin/python" -B -m unittest discover\n'
+            "          -s tools/website -p 'test_*.py' -v",
         )
 
 

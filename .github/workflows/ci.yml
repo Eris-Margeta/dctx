@@ -221,6 +221,18 @@ jobs:
           DCTX_BIN: ${{ github.workspace }}/target/release/dctx-cli
         run: '"$RUNNER_TEMP/dctx-website-venv/bin/python" tools/website/check.py'
 
+      - name: Node for the website npm packaging test
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+
+      - name: Website unit suites
+        env:
+          DCTX_BIN: ${{ github.workspace }}/target/release/dctx-cli
+        run: >-
+          "$RUNNER_TEMP/dctx-website-venv/bin/python" -B -m unittest discover
+          -s tools/website -p 'test_*.py' -v
+
       - name: Playground tests
         run: cargo test --locked --manifest-path tools/playground/Cargo.toml
 
